@@ -215,7 +215,7 @@ def toy_yarn(spec, rmax=None, parts=None):
     toy, lean = _toy(spec)
     d = yarn_width(toy.yarn)
     cols = {}
-    Xs, Cs = [], []
+    Xs, Cs, Ss = [], [], []
     pieces = []
     applique = []                                          # flat pieces sewn on (cheeks, motifs): details.py
     for name, inst in toy.inst.items():
@@ -248,7 +248,7 @@ def toy_yarn(spec, rmax=None, parts=None):
         n0 = sum(len(x) for x in Xs)
         pieces.append(dict(name=name, part=name.split('_')[0], start=n0, end=n0 + len(Xp), counts=list(inst.p.counts[:rmax] if rmax else inst.p.counts),
                            name_ru=next((q.get('name_ru') for q in spec['parts'] if q['id'] == name.split('_')[0]), name)))
-        Xs.append(Xp); Cs.append(cnode)
+        Xs.append(Xp); Cs.append(cnode); Ss.append(np.asarray(sid, np.int64))
     X = np.concatenate(Xs); C = np.concatenate(Cs)
     # the face, felt, embroidery and the pieces sewn on flat, over the finished yarn (details.py)
     det, spheres, blush = build_details(spec, toy, X, cols, d, applique)
@@ -276,6 +276,7 @@ def toy_yarn(spec, rmax=None, parts=None):
     toy.spheres = spheres
     toy.details = det
     toy.yarn_pieces = pieces                                # node ranges of the pieces, for captions and cameras
+    toy.yarn_sid = np.concatenate(Ss)                       # per yarn node: round * 100000 + stitch (lessons)
     return X, directors(X), C, pal, d, toy
 
 
