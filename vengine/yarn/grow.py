@@ -61,7 +61,8 @@ def brighten(c, amount):
 class Grow:
     def __init__(self, spec, size=(1080, 1920), dur=16.0, reveal=3.5, ss=3, soft=1.35, core=0.3, core_shade=0.85,
                  bright=1.0, mblur=4, turn=250.0, max_px=6.0, ao=0.6, fov=FOV, view=None, floor=FLOOR, bg=None,
-                 rest=None, box=None, hook=False, per_stitch=False, live=None, tool_palette=None, hands=None):
+                 rest=None, box=None, hook=False, per_stitch=False, live=None, tool_palette=None, hands=None,
+                 hands_rad=130.0):
         """hook: draw a crochet hook working the newest stitch (hook.py).  view: the final view {az, el[, fov]} (from `vengine yarn match`), default the photo's usual angle.
         tool_palette: extra colours (sRGB 0..1) for tools drawn as capsules (hands, ...); they start at
         self.tool_pal in the palette.  Tools go in self.tools: objects with capsules(t) -> rows (see tool_capsules).
@@ -124,7 +125,7 @@ class Grow:
         self.NB = int(round(self.dur * FPS))
         self.NF = int(round((self.dur + self.reveal) * FPS))
         # with hands in the shot the camera stays back far enough to show them round the work (a radius in mm)
-        self.min_rad = 130.0 if (hook and hands) else 0.0
+        self.min_rad = float(hands_rad) if (hook and hands) else 0.0
         self._plan()
         self._camera()
         self.hook = None

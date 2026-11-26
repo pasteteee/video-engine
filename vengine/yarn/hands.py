@@ -214,7 +214,9 @@ class HandsRig:
             ctr = seg.mean(0)
             if np.linalg.norm(seg - ctr, axis=1).mean() < 3.0:
                 ctr = X[p['start']:n + 1].mean(0)
-            want = hook.P[k] - hook.right[k] * 14.0 - hook.up[k] * 3.0
+            # on a small round (a ring, an arm) the fingers would cover the work: they hold the far side of it
+            rr = float(np.linalg.norm(seg - ctr, axis=1).mean())
+            want = hook.P[k] - hook.right[k] * max(14.0, 2.2 * rr) - hook.up[k] * 3.0
             j = int(np.argmin(np.linalg.norm(seg - want, axis=1)))
             pin[k] = seg[j]
             pout[k] = _unit(seg[j] - ctr)
