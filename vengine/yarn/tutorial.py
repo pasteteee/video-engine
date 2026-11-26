@@ -258,7 +258,7 @@ class Lesson(Grow):
         self._seg_cache = None
         super().__init__(spec, size, dur=dur, reveal=0.0, ss=ss, mblur=mblur, floor=floor, hook=True, per_stitch=True,
                          tool_palette=tool_palette, hands=hands,
-                         hands_rad=95.0)
+                         hands_rad=38.0)
         self._hook_on()
         if any('ring' in sg for sg in self.segs):
             self.tools.append(RingLoop(self))
