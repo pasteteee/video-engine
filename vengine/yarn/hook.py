@@ -136,8 +136,11 @@ class HookRig:
         u = float(np.clip(k - k0, 0, 1))
         return a[k0] * (1 - u) + a[k1] * u
 
-    def capsules(self, t):
-        """Capsule rows (ax, ay, az, bx, by, bz, r, colour, ident) of the hook and the strand at film time t."""
+    def capsules(self, t, strand=True):
+        """Capsule rows (ax, ay, az, bx, by, bz, r, colour, ident) of the hook and the strand at film time t.
+
+        strand=False leaves out the free working strand (the hands draw it to the yarn hand); the pose used is kept in
+        `self.pose` (tip, U shaft, V lip side, roll in radians, u stitch phase, away, colour, throat point)."""
         k = t * self.fps
         away = float(self._at(self.away, k))
         if away >= 219.0:
@@ -148,6 +151,8 @@ class HookRig:
         if V @ self._at(self.right, k) > 0:             # the lip on the lower-left of the shaft (as it hooks yarn)
             V = -V
         loops = 1
+        roll = 0.0
+        u = None
         if self.per_stitch:
             u = float(self._at(self.st, k)) % 1.0
             O = _unit(self._at(self.O, k))
@@ -201,6 +206,10 @@ class HookRig:
                 ring = [c0 + rr * (V * math.cos(a) + W2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)]
                 for a_, b_ in zip(ring[:-1], ring[1:]):
                     rows.append([*a_, *b_, 0.8 * ry, col, 6])
+        self.pose = dict(tip=tip, U=U, V=V, roll=roll, u=u, away=away, col=col, sc=sc, loops=loops,
+                         throat=tip + (U * 4.5 - V * 2.6) * sc, ry=ry)
+        if not strand:
+            return np.asarray(rows, float).reshape(-1, 9)
         # it leaves the shaft after a few millimetres and rises to the left, to the other hand (off the frame)
         W = _unit(0.85 * self._at(self.up, k) - 0.45 * self._at(self.right, k) + 0.25 * U)
         p0, p1 = tip + (U * 3.2 - V * 0.9) * sc, tip + (U * 4.5 - V * 2.6) * sc

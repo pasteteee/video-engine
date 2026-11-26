@@ -61,7 +61,7 @@ def brighten(c, amount):
 class Grow:
     def __init__(self, spec, size=(1080, 1920), dur=16.0, reveal=3.5, ss=3, soft=1.35, core=0.3, core_shade=0.85,
                  bright=1.0, mblur=4, turn=250.0, max_px=6.0, ao=0.6, fov=FOV, view=None, floor=FLOOR, bg=None,
-                 rest=None, box=None, hook=False, per_stitch=False, live=None):
+                 rest=None, box=None, hook=False, per_stitch=False, live=None, hands=None):
         """hook: draw a crochet hook working the newest stitch (hook.py).  view: the final view {az, el[, fov]} (from `vengine yarn match`), default the photo's usual angle.
         floor: strength of the toy's shadow on the floor under it (0: no floor).  bg: (top, bottom) backdrop colours,
         sRGB 0..1.  rest: film seconds when the final turn comes to rest (default the last frame).  box: where the
@@ -88,6 +88,10 @@ class Grow:
         if hook:
             from .hook import METAL, GRIP
             pal2 = pal2 + [list(METAL), list(GRIP)]
+        self.skin_pal = len(pal2)
+        if hook and hands:
+            from .hands import SKIN, NAIL
+            pal2 = pal2 + [list(SKIN), list(NAIL)]
         # a hidden core: the same yarn pushed inwards, only a little darker, so what shows between the stitches is yarn of
         # the same colour in soft shade (as in a real dense amigurumi), never the backdrop or a black hole; bright specks
         # of backdrop were also the worst flicker (the highest-contrast edges)
@@ -115,6 +119,8 @@ class Grow:
         self.spheres = np.asarray(getattr(toy, 'spheres', np.zeros((0, 5))), float).reshape(-1, 5)
         self.NB = int(round(self.dur * FPS))
         self.NF = int(round((self.dur + self.reveal) * FPS))
+        # with hands in the shot the camera stays back far enough to show them round the work (a radius in mm)
+        self.min_rad = 130.0 if (hook and hands) else 0.0
         self._plan()
         self._camera()
         self.hook = None
@@ -122,6 +128,10 @@ class Grow:
             from .hook import HookRig
             self.hook = HookRig(self, self.hook_pal, hook_mm=float((spec.get('yarn') or {}).get('hook_mm', 4.0)),
                                per_stitch=per_stitch)
+            if hands:
+                # hands: 'knife' or 'pencil' grip (True means knife): the hook in a right hand, the yarn on a left hand
+                from .hands import HandsRig
+                self.hook = HandsRig(self.hook, self.skin_pal, grip=hands if isinstance(hands, str) else 'knife')
 
     # --------------------------------------------------------------------------------------------- the clock
     def prog(self, t):
@@ -279,6 +289,7 @@ class Grow:
     def _cam(self, az, el, tg, rad):
         from .render import Camera
         az, el = math.radians(az), math.radians(el)
+        rad = max(rad, getattr(self, 'min_rad', 0.0))
         e = np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)])
         # same framing for any lens: the distance grows as the field of view narrows (3.1 / 2.6 radii at 30 degrees)
         dist = rad * (3.1 if self.H > self.W else 2.6) * math.tan(math.radians(15.0)) / math.tan(math.radians(self.fov) / 2)

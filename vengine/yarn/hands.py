@@ -1,0 +1,344 @@
+"""The crocheter's two hands: the right one holds the hook, the left one holds the work and tensions the yarn.
+
+What a real crocheter does (amigurumi, right-handed), and what this rig copies:
+
+* Hook hand, knife grip (default): the hand lies over the hook, palm down.  The handle runs under the palm with its
+  end against the heel of the hand; the index finger lies along the top of the shaft with its pad on the thumb rest;
+  the thumb presses the flat from the side; middle, ring and little fingers curl round the handle.  The fingers barely
+  move: a stitch is made by the wrist and forearm pushing the hook along its own axis (insert, pull back) and by the
+  thumb and index finger rolling it a little (yarn over turns the throat towards the yarn).  The hand rolls with the
+  hook only about a third of the way; the rest is the hook turning between the finger pads.
+  Pencil grip (`grip='pencil'`): the hook is held like a pen, the shaft lying in the crook between thumb and index
+  finger, the end pointing up past the knuckles, thumb and index pads pinching the thumb rest, the middle finger under
+  the shaft as a support.
+* Yarn hand: thumb and middle finger pinch the work just behind the stitch being made (the thumb outside, the middle
+  finger inside the opening), so the piece does not turn while the hook goes in.  The index finger is raised; the yarn
+  runs from the hook up over its tip, back along its top, down between index and middle finger, and once round the
+  little finger, which (with the ring finger) closes on it to give the drag.  The index finger lifts to take up the
+  slack as the hook pulls a loop up and dips a little towards the hook as it catches the yarn (yarn over).
+* Yarn: under that drag the strand between the hook and the index finger is nearly straight (a tensioned thread);
+  slack, when the hook comes closer to the finger than the strand's rest length, shows as a shallow catenary sag
+  (approximated by a parabola, sag = sqrt(3 d (L - d) / 8) for a strand of length L over a span d).  Where it goes over
+  a finger it wraps the finger's surface.
+
+All lengths are millimetres, like the yarn spec.  The hands are capsules for the renderer (ident 7, skin).
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from .hook import HookRig, _gauss, _smoothstep, _unit
+
+SKIN = (0.86, 0.62, 0.50)        # light warm skin; the renderer adds the reddish scatter in the shade
+NAIL = (0.93, 0.74, 0.68)
+
+# an adult hand (about the 50th percentile), right hand, local frame: +y along the fingers, +z the back of the hand,
+# +x from the thumb side to the little finger.  Wrist centre at the origin.
+MCP = {'index': (-26.0, 92.0, 2.0), 'middle': (-7.0, 96.0, 3.0), 'ring': (11.0, 91.0, 2.0), 'little': (27.0, 82.0, 0.0)}
+SEG = {'index': (40.0, 23.0, 18.0), 'middle': (44.0, 27.0, 19.0), 'ring': (41.0, 26.0, 19.0),
+       'little': (32.0, 19.0, 17.0), 'thumb': (44.0, 31.0, 25.0)}
+RAD = {'index': (8.6, 7.8, 7.0), 'middle': (8.9, 8.1, 7.2), 'ring': (8.4, 7.6, 6.9), 'little': (7.6, 6.9, 6.3),
+       'thumb': (11.5, 9.6, 8.6)}
+CMC = (-22.0, 22.0, -8.0)        # where the thumb's metacarpal starts, low on the thumb side of the palm
+
+
+def _chain(base, target, lengths, start, ratio=(1.0, 0.75)):
+    """Joint points of a finger reaching `target` from `base`.
+
+    The first bone leaves the knuckle along `start` turned by the knuckle angle a; the next two joints bend by c and
+    ratio[1] * c (a finger's middle joint bends most, the last one follows it: the tendons couple them).  a and c are
+    solved so the tip lands on the target, within the joints' range; out of reach it comes as close as it can."""
+    from scipy.optimize import least_squares
+    base = np.asarray(base, float)
+    L = np.asarray(lengths, float)
+    if isinstance(target, dict):                      # a pose by angles: {'a': knuckle, 'c': curl, 'spread': radians}
+        e1 = _unit(np.asarray(start, float))
+        sp = float(target.get('spread', 0.0))
+        e1 = _unit(e1 * math.cos(sp) + np.cross([0.0, 0.0, 1.0], e1) * math.sin(sp))
+        e2 = _unit(np.cross(e1, np.cross([0.0, 0.0, -1.0], e1)) if 'bend' not in target else target['bend'])
+        a, c = float(target['a']), float(target['c'])
+        th = [a, a + ratio[0] * c, a + ratio[0] * c + ratio[1] * c]
+        pts = [base]
+        p = base.copy()
+        for l, t in zip(L, th):
+            p = p + l * (math.cos(t) * e1 + math.sin(t) * e2)
+            pts.append(p)
+        return np.array(pts)
+    target = np.asarray(target, float)
+    v = target - base
+    e1 = _unit(np.asarray(start, float))
+    w = v - e1 * float(np.dot(v, e1))
+    e2 = _unit(w) if np.linalg.norm(w) > 1e-6 else _unit(np.cross(e1, [1.0, 0.0, 0.0]))
+    tx, ty = float(np.dot(v, e1)), float(np.dot(v, e2))
+    r = ratio
+
+    def ang(x):
+        a, c = x
+        return np.array([a, a + r[0] * c, a + r[0] * c + r[1] * c])
+
+    def res(x):
+        th = ang(x)
+        return [(L * np.cos(th)).sum() - tx, (L * np.sin(th)).sum() - ty, 0.05 * L.mean() * x[0] * 0.2]
+
+    sol = least_squares(res, [0.3, 0.6], bounds=([-0.35, 0.0], [1.6, 1.95]))
+    th = ang(sol.x)
+    pts = [base]
+    p = base.copy()
+    for l, t in zip(L, th):
+        p = p + l * (math.cos(t) * e1 + math.sin(t) * e2)
+        pts.append(p)
+    return np.array(pts)
+
+
+def _frame(a, b):
+    """Orthonormal 3x3 (rows) from a main direction a and a second one b (made perpendicular to a)."""
+    a = _unit(a)
+    b = _unit(b - a * float(np.dot(a, b)))
+    return np.array([a, b, np.cross(a, b)])
+
+
+class Hand:
+    """One hand posed by fingertip targets in its own local frame (see the module constants), then placed rigidly."""
+
+    def __init__(self, tips, left=False, starts=None):
+        self.left = left
+        st = {'index': (-0.08, 1.0, 0.0), 'middle': (0.0, 1.0, 0.0), 'ring': (0.06, 1.0, 0.0), 'little': (0.14, 1.0, 0.0),
+              'thumb': (-0.62, 0.5, -0.6)}
+        st.update(starts or {})
+        self.j = {}
+        for f in ('index', 'middle', 'ring', 'little', 'thumb'):
+            self.j[f] = _chain(MCP[f] if f != 'thumb' else CMC, tips[f], SEG[f], st[f])
+
+    def local_rows(self):
+        """Capsules in the right-hand local frame: (a, b, radius, colour 0 skin / 1 nail, blend group).
+
+        Blend groups (the renderer melts capsules of one group together and each finger into the palm): 0 palm and
+        forearm, 1 thumb, 2-5 index to little, 6 nails."""
+        grp = {'thumb': 1, 'index': 2, 'middle': 3, 'ring': 4, 'little': 5}
+        rows = []
+        for f, pts in self.j.items():
+            rr = RAD[f] + (RAD[f][2] * 0.9,)
+            for i in range(3):
+                # each bone as three short capsules tapering from joint to joint: no steps at the knuckles
+                for q in range(3):
+                    u0, u1 = q / 3.0, (q + 1) / 3.0
+                    r = rr[i] * (1 - (u0 + u1) / 2) + rr[i + 1] * (u0 + u1) / 2
+                    if i == 2 and q == 2:
+                        r *= 0.97
+                    rows.append((pts[i] * (1 - u0) + pts[i + 1] * u0, pts[i] * (1 - u1) + pts[i + 1] * u1, r, 0, grp[f]))
+            # the nail: a thin flat shell on the back of the last segment, short of the tip
+            d = _unit(pts[3] - pts[2])
+            back = np.array([0.0, 0.0, 1.0]) if f != 'thumb' else _unit(np.array([-0.5, 0.2, 0.8]))
+            back = _unit(back - d * float(np.dot(back, d)))
+            # which way the back faces follows the finger's own curl: away from the palm side of the bend
+            bend = _unit(np.cross(pts[2] - pts[1], pts[3] - pts[2]) + 1e-9)
+            if f != 'thumb' and np.linalg.norm(np.cross(pts[2] - pts[1], pts[3] - pts[2])) > 1e-3:
+                n = _unit(np.cross(d, bend))
+                back = n if float(np.dot(n, back)) > 0 else -n
+            r = rr[2]
+            a = pts[2] + d * (0.35 * SEG[f][2]) + back * (0.55 * r)
+            b = pts[3] - d * (0.12 * r) + back * (0.45 * r)
+            rows.append((a, b, 0.52 * r, 1, 6))
+        # the palm: a soft slab, rows of capsules across it from the index side to the little finger side, thicker in
+        # the middle and at the heel, plus the knuckle row; it reads as one pad, not as separate bones
+        knuck = [np.array(MCP[f]) for f in ('index', 'middle', 'ring', 'little')]
+        for y, rad, inset in ((14.0, 15.0, 6.0), (32.0, 15.5, 4.0), (50.0, 15.0, 2.0), (68.0, 13.5, 1.0)):
+            a = np.array([-20.0 + inset, y, -1.5])
+            b = np.array([21.0 - inset * 0.5, y + 2.0, -2.0])
+            rows.append((a, b, rad, 0, 0))
+        for f, kn in zip(('index', 'middle', 'ring', 'little'), knuck):
+            rows.append((kn * np.array([1.0, 0.0, 0.0]) + np.array([0.0, 40.0, -2.0]), kn - np.array([0.0, 3.0, 1.0]),
+                         RAD[f][0] + 3.0, 0, 0))
+            rows.append((kn, kn, RAD[f][0] + 1.4, 0, 0))      # the knuckle
+        rows.append((knuck[0], knuck[3], 9.5, 0, 0))           # the row of knuckles, one soft ridge
+        # the ball of the thumb (thenar) and the heel on the little-finger side (hypothenar)
+        t0 = self.j['thumb'][1]
+        rows.append((np.array(CMC) + np.array([2.0, -6.0, 2.0]), t0 + np.array([4.0, -6.0, 3.0]), 14.0, 0, 1))
+        rows.append((np.array([20.0, 10.0, -3.0]), np.array([24.0, 55.0, -3.0]), 12.5, 0, 0))
+        # wrist and forearm, running out of the frame
+        rows.append((np.array([0.0, 6.0, -1.0]), np.array([0.0, -40.0, -2.0]), 24.0, 0, 0))
+        rows.append((np.array([0.0, -40.0, -2.0]), np.array([0.0, -260.0, -6.0]), 28.0, 0, 0))
+        if self.left:
+            m = np.array([-1.0, 1.0, 1.0])
+            rows = [(np.asarray(a) * m, np.asarray(b) * m, r, c, gp) for a, b, r, c, gp in rows]
+        return rows
+
+    def point(self, f, i):
+        p = np.array(self.j[f][i], float)
+        if self.left:
+            p[0] = -p[0]
+        return p
+
+
+def _place(rows, R, t, pal0, ident=7):
+    out = []
+    for a, b, r, c, gp in rows:
+        A = R @ np.asarray(a, float) + t
+        Bp = R @ np.asarray(b, float) + t
+        out.append([*A, *Bp, r, pal0 + c, ident + 0.1 * gp])
+    return out
+
+
+def _sag_path(p0, p1, L, down, n=6):
+    """A strand from p0 to p1 of rest length L: straight when taut, a shallow parabola when it has slack."""
+    d = float(np.linalg.norm(p1 - p0))
+    s = math.sqrt(max(0.0, 3.0 * d * (L - d) / 8.0)) if L > d else 0.0
+    u = np.linspace(0.0, 1.0, n)
+    return [p0 * (1 - x) + p1 * x + down * (4.0 * s * x * (1 - x)) for x in u]
+
+
+class HandsRig:
+    """The hook in a right hand and the working yarn on a left hand; same `capsules(t)` interface as HookRig.
+
+    hook: a HookRig (per-stitch is the natural choice: the hands then do every stitch).  pal0: the palette index of the
+    skin colour (the nail colour follows it)."""
+
+    def __init__(self, hook: HookRig, pal0, grip='knife', hand_roll=0.33):
+        self.hook, self.g, self.pal0 = hook, hook.g, int(pal0)
+        self.grip, self.hand_roll = grip, float(hand_roll)
+        g = self.g
+        X = g.X
+        NF = g.NF
+        # where the yarn hand pinches the work: on the round being made, a little behind the hook and to its left
+        pin = np.zeros((NF, 3)); pout = np.zeros((NF, 3))
+        for k, f in enumerate(g.plan):
+            p = g.pieces[f['pi']]
+            n = int(np.clip(f['n'], p['start'] + 2, p['end'] - 1))
+            nps = (p['end'] - p['start']) / max(1, sum(p['counts']))
+            L = int(max(12, min(n - p['start'], f['count'] * nps)))
+            seg = X[max(0, p['start'], n - L):n + 1]
+            if len(seg) < 3:
+                seg = X[p['start']:p['start'] + 12]
+            ctr = seg.mean(0)
+            if np.linalg.norm(seg - ctr, axis=1).mean() < 3.0:
+                ctr = X[p['start']:n + 1].mean(0)
+            want = hook.P[k] - hook.right[k] * 14.0 - hook.up[k] * 3.0
+            j = int(np.argmin(np.linalg.norm(seg - want, axis=1)))
+            pin[k] = seg[j]
+            pout[k] = _unit(seg[j] - ctr)
+        s = 0.12 * hook.fps
+        self.pin = _gauss(pin, s)
+        self.pout = _unit(_gauss(pout, s))
+        self._pose_hands()
+
+    # ------------------------------------------------------------------------------------------- poses
+    def _pose_hands(self):
+        if self.grip == 'pencil':
+            # pencil: the shaft through the crook of thumb and index, pinched by both pads; middle finger under it
+            tips = {'index': (-36.0, 168.0, -6.0), 'thumb': (-46.0, 150.0, -18.0), 'middle': (-24.0, 160.0, -24.0),
+                    'ring': (-6.0, 140.0, -34.0), 'little': (12.0, 118.0, -34.0)}
+            self.R_hook = Hand(tips)
+            pad = np.array([-41.0, 160.0, -14.0])        # between the two pads: where the thumb rest is held
+            axis = _unit(np.array([0.30, -0.55, 0.78]))  # from the tip back past the knuckles, up out of the hand
+        else:
+            # knife: the handle lies diagonally in the palm, from under the index finger to the heel on the little
+            # finger side; middle, ring and little fingers close round it in the crease at their roots; the index
+            # finger lies along the top of the shaft, the thumb presses its side
+            axis = _unit(np.array([0.34, -0.94, -0.07]))
+            A = np.array([-22.0, 140.0, -14.0])
+            pad = A - axis * 34.0                        # under the index pad
+            tips = {'index': (-30.0, 172.0, -3.0), 'thumb': (-31.0, 128.0, -21.0),
+                    'middle': {'a': 1.0, 'c': 1.3}, 'ring': {'a': 1.05, 'c': 1.35}, 'little': {'a': 1.1, 'c': 1.35}}
+            self.R_hook = Hand(tips)
+        self.pad_l, self.axis_l = pad, axis
+        # yarn hand: thumb and middle pinch, index up (the yarn over it), ring and little closed on the yarn
+        tips = {'thumb': (-30.0, 118.0, -30.0), 'middle': (-28.0, 130.0, -45.0), 'index': (-36.0, 180.0, 14.0),
+                'ring': {'a': 0.9, 'c': 1.3}, 'little': {'a': 1.0, 'c': 1.35}}
+        self.tips_yarn = tips
+        self.L_yarn = Hand(tips, left=True)
+
+    def _hook_xform(self, P):
+        """Rotation and offset that put the hook hand on the hook (tip, shaft U) without rolling with it fully."""
+        tip, U, V, roll = P['tip'], P['U'], P['V'], P['roll']
+        # undo most of the hook's roll so the hand stays steady while the hook turns between the pads
+        W0 = np.cross(U, V)
+        back = -(V * math.cos(-roll * (1 - self.hand_roll)) + W0 * math.sin(-roll * (1 - self.hand_roll)))
+        # the back of the hand faces up and towards the viewer, away from the work
+        k = int(np.clip(round(self._k), 0, len(self.hook.up) - 1))
+        upv = self.hook.up[k] - 0.5 * self.hook.fwd[k]
+        back = _unit(0.35 * back + _unit(upv - U * float(np.dot(upv, U))))
+        Fl = _frame(self.axis_l, np.array([0.0, 0.0, 1.0]))
+        Fw = _frame(U, back)
+        R = Fw.T @ Fl
+        # the hook tip in hand-local: from the pad back down the axis by the pad's distance from the tip
+        d_tip = 45.0 * P['sc'] if self.grip == 'knife' else 38.0 * P['sc']
+        tip_l = self.pad_l - self.axis_l * d_tip
+        return R, tip - R @ tip_l
+
+    def _yarn_xform(self, k, away):
+        """The yarn hand placed so its thumb-middle pinch sits on the rim at the pinch point."""
+        hk = self.hook
+        pin = self.hook._at(self.pin, k)
+        out = _unit(self.hook._at(self.pout, k))
+        right, up, fwd = (_unit(hk._at(a, k)) for a in (hk.right, hk.up, hk.fwd))
+        Lh = self.L_yarn
+        th, mi = Lh.point('thumb', 3), Lh.point('middle', 3)
+        mid_l = 0.5 * (th + mi)
+        # the palm faces the work and the hook hand (to the right, a little away from the camera), the fingers point
+        # up and over the work, the thumb comes round the front of the rim and the middle finger behind it: from the
+        # crocheter's side one sees the thumb side of the hand and the raised index finger, not a flat palm over the toy
+        palm_w = _unit(0.85 * right + 0.35 * fwd - 0.15 * out)
+        Fl = _frame(np.array([0.0, 0.0, -1.0]), np.array([0.0, 1.0, 0.0]))
+        Fw = _frame(palm_w, _unit(0.65 * up + 0.55 * right - 0.15 * fwd))
+        R = Fw.T @ Fl
+        t = pin - out * 5.0 - R @ mid_l                   # the pads on the fabric just inside the rim
+        t = t - right * away * 0.6 - up * away * 0.4        # slides in and out from the lower left with the hook
+        return R, t
+
+    # ------------------------------------------------------------------------------------------- frame
+    def capsules(self, t):
+        hk = self.hook
+        rows_hook = hk.capsules(t, strand=False)
+        if len(rows_hook) == 0 or not hasattr(hk, 'pose'):
+            return rows_hook
+        self._k = t * hk.fps
+        P = hk.pose
+        rows = [list(r) for r in rows_hook]
+        R, tr = self._hook_xform(P)
+        rows += _place(self.R_hook.local_rows(), R, tr, self.pal0)
+        # the yarn hand; its index finger lifts and dips with the stitch (tension / slack)
+        u = P['u']
+        lift = 0.0
+        if u is not None:
+            # dip while the hook catches the yarn (u ~ 0.30 and ~ 0.64), lift while it pulls a loop up (~0.45, ~0.85)
+            lift = (4.0 * math.sin(2 * math.pi * (u - 0.22)) + 2.0 * math.sin(4 * math.pi * (u - 0.1)))
+        tips = dict(self.tips_yarn)
+        ix = np.array(tips['index'])
+        tips['index'] = tuple(ix + np.array([0.0, -0.25 * lift, 1.0 * lift]))
+        Ly = Hand(tips, left=True)
+        self.L_yarn = Ly
+        k = self._k
+        Ry, ty = self._yarn_xform(k, P['away'])
+        rows += _place(Ly.local_rows(), Ry, ty, self.pal0)
+        # the working strand: throat -> over the index fingertip -> along the finger -> between index and middle ->
+        # round the little finger -> away to the ball
+        col, ry = P['col'], P['ry']
+        dn = -_unit(hk._at(hk.up, k))
+
+        def W(p):
+            return Ry @ p + ty
+        r_ix = RAD['index'][2]
+        p2, p3 = Ly.point('index', 2), Ly.point('index', 3)
+        d = _unit(p3 - p2)
+        zl = np.array([0.0, 0.0, 1.0])                       # the back of the finger (local, unchanged by the mirror)
+        zl = _unit(zl - d * float(np.dot(zl, d)))
+        # under tension the yarn presses into the skin a little: centres a bit less than radius + yarn radius out
+        wrap_front = W(p3 + d * (0.55 * r_ix) - zl * (0.55 * r_ix + ry))
+        wrap_top = W(p3 + d * (0.95 * r_ix + ry))
+        over_tip = W(p3 + zl * (0.85 * r_ix + ry) - d * 3.0)
+        over_pip = W(p2 + np.array([0.0, 0.0, 0.85 * 7.8 + ry]))
+        over_mcp = W(Ly.point('index', 1) + np.array([0.0, 0.0, 0.85 * 8.6 + ry]))
+        between = W(0.5 * (Ly.point('index', 1) + Ly.point('middle', 1)) + np.array([0.0, -4.0, -2.0]))
+        pinky = W(Ly.point('little', 1) + np.array([0.0, 0.0, -9.0]))
+        ball = pinky + dn * 120.0 - _unit(hk._at(hk.right, k)) * 60.0
+        throat = P['throat']
+        span = float(np.linalg.norm(wrap_front - throat))
+        # the drag of the little finger keeps it nearly taut; when the index finger dips to give the hook the yarn a
+        # few millimetres of slack show as a sag (a pure function of the stitch phase: frames render in any order)
+        L = span + 0.6 + 2.0 * max(0.0, -lift) / 4.0
+        pts = _sag_path(throat, wrap_front, L, dn) + [wrap_top, over_tip, over_pip, over_mcp, between, pinky, ball]
+        for a, b in zip(pts[:-1], pts[1:]):
+            rows.append([*a, *b, ry, col, 6])
+        return np.asarray(rows, float)
