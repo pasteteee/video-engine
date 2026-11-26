@@ -5,6 +5,7 @@
          growth-shot frames OUTDIR/%04d.png + OUTDIR/plan.json (existing frames are skipped)
   still  SPEC.json OUT.png [--size N] [--views front,34,back]   look check of the finished toy
   probe  SPEC.json OUTDIR [--size WxH]                          frame-to-frame flicker numbers (stable.py)
+  tutorial LESSON OUTDIR [--size 720x1280] [--part i/n] [--still t1,t2]  crochet lessons (tutorial.py; `list`, `mp4 OUTDIR`)
   match  SPEC.json PHOTO [--out match.json] [--sheet look.jpg]   the studio photo's angle (match.py), for grow --view
 """
 from __future__ import annotations
@@ -22,6 +23,9 @@ def main(argv=None):
     if cmd == 'grow':
         from .grow import main as grow_main
         return grow_main(rest)
+    if cmd == 'tutorial':
+        from .tutorial import main as tutorial_main
+        return tutorial_main(rest)
     if cmd == 'match':
         from .match import main as match_main
         return match_main(rest)
