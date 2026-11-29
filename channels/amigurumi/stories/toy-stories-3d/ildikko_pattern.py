@@ -170,6 +170,29 @@ POSES = {
         leg=[[0.25, -0.2, 1], (0.5, [0.2, -0.9, 0.6])],
         foot=[0.2, 0.3, 1],
     ),
+    # on four legs: the body lies along the picture toward the camera's left, 'arm' = front legs, 'leg' = hind legs
+    'four': dict(
+        axis=[0.5, 0.12, 0.86], front=[0, -1, 0], head=[0.25, 0.75, 0.6], head_front=[0.3, -0.2, 1],
+        arm=[[0.25, -1, 0.1], (0.5, [0.1, -1, 0.0])],
+        leg=[[0.25, -1, -0.1], (0.5, [0.1, -1, 0.1])],
+        foot=[0.5, 0, 0.86],
+    ),
+    # sitting, one hand at the chin, thinking
+    'think': dict(
+        axis=[0, 1, -0.1], front=None, head=[0.12, 1, 0.1],
+        arm=[[0.9, -0.4, 0.1], (0.12, [0.3, -1, 0.3]), (0.5, [-0.75, 0.55, 0.6]), (0.88, [-0.6, 0.75, -0.1])],
+        arm_R=[[-0.9, -0.4, 0.1], (0.12, [-0.3, -1, 0.3]), (0.5, [0.9, -0.1, 0.5])],
+        leg=[[0.3, -0.15, 1], (0.5, [0.15, -1, 0.3])],
+        foot=[0.2, 0.2, 1],
+    ),
+    # arms thrown up, a monster's "boo"
+    'boo': dict(
+        axis=[0, 1, 0], front=None, head=[0, 1, 0.05],
+        arm=[[1, 0.1, 0.1], (0.15, [0.9, 0.5, 0.2]), (0.55, [0.35, 1, 0.3])],
+        arm_R=[[-1, 0.1, 0.1], (0.15, [-0.9, 0.3, 0.3]), (0.55, [-0.7, 0.9, 0.2])],
+        leg=[[0.45, -0.35, 1], (0.5, [0.5, -0.8, 0.5])],
+        foot=[0.3, 0.4, 1],
+    ),
     # on the tummy across the picture, head up and turned to the camera, chin in the left hand, the right forearm on
     # the floor, knees bent with the boots in the air
     'lying': dict(
@@ -216,14 +239,22 @@ def figure(sheet, pose='stand'):
     asm.append(root)
     nb = n_rounds(bp['rounds'])
 
-    h = sh['head']
-    part('head', h['counts'], h['colour'], 'closed', 'firm')
-    nh = n_rounds(parts[-1]['rounds'])
-    he = {"part": "head", "on": "body", "at": {"round": "end"}, "attach": "end", "dir": P['head'],
-          "sink": h.get('sink', 10), "sink_dir": "axis"}
-    if P.get('head_front'):
-        he['front'] = P['head_front']
-    asm.append(he)
+    h = sh.get('head')
+    if h:
+        hp0 = part('head', h['counts'], h['colour'], 'closed', 'firm')
+        if h.get('zones'):
+            hp0['colours'] = zones(h['zones'])
+        nh = n_rounds(parts[-1]['rounds'])
+        he = {"part": "head", "on": "body", "at": {"round": "end"}, "attach": "end", "dir": P['head'],
+              "sink": h.get('sink', 10), "sink_dir": "axis"}
+        if P.get('head_front'):
+            he['front'] = P['head_front']
+        asm.append(he)
+        FP = 'head'
+    else:                 # a one-piece monster: the face sits on the body, counted from the top
+        bp['end'] = 'closed'
+        h, nh, FP = dict(b), nb, 'body'
+    fr = (lambda r: r) if FP == 'head' else (lambda r: nb + 1 - r)     # rounds counted from the top of the face piece
 
     # ---- face: dome eyes with an embroidered lid line, ball nose, mouth ------------------------------------------
     e = sh.get('eyes')
@@ -233,8 +264,8 @@ def figure(sheet, pose='stand'):
         gaze = e.get('gaze', [0.25, 0.15])          # toward the nose, down (shares of the dome)
         for sd, sgn in (('L', 1), ('R', -1)):
             o = dict(e, **e.get(sd, {}))
-            asm.append({"part": "eyeball", "name": f"eyeball_{sd}", "on": "head",
-                        "at": {"round": o.get('round', nh * 0.42), "az": sgn * o.get('az', 14)},
+            asm.append({"part": "eyeball", "name": f"eyeball_{sd}", "on": FP,
+                        "at": {"round": fr(o.get('round', nh * 0.42)), "az": sgn * o.get('az', 14)},
                         "attach": "end", "dir": [sgn * o.get('splay', 0.22), o.get('up', 0.05), 1],
                         "sink": o.get('sink', 1.5)})
             g = o.get('gaze', gaze)
@@ -256,32 +287,78 @@ def figure(sheet, pose='stand'):
                              "thickness_mm": o.get('lash_mm', 2.2),
                              "points": [[rl + 0.9, -78 + tilt], [rl + 0.25, -45 + tilt], [rl, tilt],
                                         [rl + 0.25, 45 + tilt], [rl + 0.9, 78 + tilt]]})
+    mz = sh.get('muzzle')
+    if mz:
+        mp = part('muzzle', mz['counts'], mz.get('colour', h['colour']), 'open', 'medium')
+        if mz.get('bend'):
+            mp['bend'] = mz['bend']
+        asm.append({"part": "muzzle", "on": FP, "at": {"round": fr(mz.get('round', nh * 0.6)), "az": 0},
+                    "dir": [0, mz.get('up', -0.25), 1], "conform_span": mz.get('span', 2.5)})
     n = sh.get('nose')
     if n:
         part('nose', n.get('counts', '6 12 15x2 12 6'), n.get('colour', h['colour']), 'closed', 'firm')
-        asm.append({"part": "nose", "on": "head", "at": {"round": n.get('round', nh * 0.56), "az": 0},
+        asm.append({"part": "nose", "on": n.get('on', FP), "at": {"round": n['round'] if n.get('on') else fr(n.get('round', nh * 0.56)), "az": 0},
                     "dir": [0, n.get('up', -0.1), 1], "sink": n.get('sink', 3)})
     m = sh.get('mouth')
     if m:
         r0, w, dip = m.get('round', nh * 0.72), m.get('width', 46), m.get('smile', 1.6)
-        pts = [[r0 - dip * (abs(t) ** 1.6), w * t] for t in (-1, -0.72, -0.4, 0, 0.4, 0.72, 1)]
-        face.append({"type": "stitch", "on": "head", "id": "mouth", "colour": "dark",
+        mo = m.get('on', FP)
+        sg_ = 1 if (mo != FP or FP == 'head') else -1
+        if mo == FP:
+            r0 = fr(r0)
+        a0 = m.get('az0', 0)
+        pts = [[r0 - sg_ * dip * (abs(t) ** 1.6), a0 + w * t] for t in (-1, -0.72, -0.4, 0, 0.4, 0.72, 1)]
+        face.append({"type": "stitch", "on": mo, "id": "mouth", "colour": "dark",
                      "thickness_mm": m.get('mm', 2.0), "points": [[round(a, 2), round(z, 1)] for a, z in pts]})
+        if m.get('open'):          # an open mouth: a dark oval with a tongue, teeth if asked
+            op = m['open']
+            face.append({"type": "satin", "on": mo, "at": {"round": r0 - sg_ * 0.4, "az": 0}, "width_mm": op.get('w', 22),
+                         "height_mm": op.get('h', 10), "shape": "oval", "colour": "dark", "id": "mouthhole"})
+            if op.get('tongue'):
+                face.append({"type": "satin", "on": mo, "at": {"round": r0 + sg_ * 0.6, "az": 0},
+                             "width_mm": op.get('w', 22) * 0.45, "height_mm": op.get('h', 10) * 0.45, "shape": "oval",
+                             "colour": op['tongue'], "lift_mm": 0.5})
+            for tz in op.get('teeth', []):
+                face.append({"type": "satin", "on": mo, "at": {"round": r0 - sg_ * (0.4 + op.get('h', 10) / 7.5), "az": tz},
+                             "width_mm": 4.5, "height_mm": 5, "shape": "oval", "colour": "eyewhite", "lift_mm": 0.6})
         if m.get('corners', True):
             for sgn in (1, -1):
-                face.append({"type": "stitch", "on": "head", "colour": "dark", "thickness_mm": m.get('mm', 2.0),
-                             "points": [[r0 - dip - 0.8, sgn * (w + 2.5)], [r0 - dip + 0.6, sgn * (w - 1.5)]]})
+                face.append({"type": "stitch", "on": mo, "colour": "dark", "thickness_mm": m.get('mm', 2.0),
+                             "points": [[r0 - sg_ * (dip + 0.8), sgn * (w + 2.5)], [r0 - sg_ * (dip - 0.6), sgn * (w - 1.5)]]})
     if sh.get('blush'):
-        face.append({"type": "blush", "on": "head", "at": {"round": nh * 0.62, "az": 42}, "size_mm": 10,
+        face.append({"type": "blush", "on": FP, "at": {"round": fr(nh * 0.62), "az": 42}, "size_mm": 10,
                      "colour": sh['blush'], "mirror": True})
 
     # ---- ears: a flattened cone sewn to the side of the head -------------------------------------------------
     ea = sh.get('ears')
     if ea:
-        part('ear', ea.get('counts', '4 6 8 10 12 14 14x2 12'), ea.get('colour', h['colour']), 'open', 'none',
-             flatten=ea.get('flatten', 0.75))
-        asm.append({"part": "ear", "on": "head", "at": {"round": ea.get('round', nh * 0.5), "az": ea.get('az', 88)},
+        ep = part('ear', ea.get('counts', '4 6 8 10 12 14 14x2 12'), ea.get('colour', h['colour']), 'open', 'none',
+                  flatten=ea.get('flatten', 0.75))
+        if ea.get('bend'):
+            ep['bend'] = ea['bend']
+        if ea.get('zones'):
+            ep['colours'] = zones(ea['zones'])
+        asm.append({"part": "ear", "on": FP, "at": {"round": fr(ea.get('round', nh * 0.5)), "az": ea.get('az', 88)},
                     "dir": ea.get('dir', [1, 0.35, -0.15]), "mirror": True, "seam": "flat"})
+
+    for key in ('horn', 'tail', 'crest'):
+        t = sh.get(key)
+        if t:
+            tp = part(key, t['counts'], t['colour'], t.get('end', 'open'), t.get('stuff', 'medium'),
+                      flatten=t.get('flatten'))
+            if t.get('bend'):
+                tp['bend'] = t['bend']
+            if t.get('zones'):
+                tp['colours'] = zones(t['zones'])
+            on = t.get('on', 'body' if key == 'tail' else FP)
+            for at in (t['at'] if isinstance(t['at'], list) else [t['at']]):
+                ent = {"part": key, "on": on, "at": {"round": fr(at[0]) if on == FP else at[0], "az": at[1]},
+                       "dir": at[2] if len(at) > 2 else t['dir']}
+                if at[1] not in (0, 180) and t.get('mirror', True):
+                    ent['mirror'] = True
+                elif len(t['at']) > 1 and isinstance(t['at'], list):
+                    ent['name'] = f"{key}{t['at'].index(at)}"
+                asm.append(ent)
 
     # ---- hat: a cone worked from the tip, bent over, with a brim ring and a pompom -----------------------------
     ht = sh.get('hat')
@@ -299,11 +376,11 @@ def figure(sheet, pose='stand'):
         else:
             tip = hat_dir
         if 'sink' in ht:        # sewn on at a set depth
-            asm.append({"part": "hat", "on": "head", "at": {"round": ht.get('round', 1.5), "az": 180},
+            asm.append({"part": "hat", "on": FP, "at": {"round": ht.get('round', 1.5), "az": 180},
                         "attach": "end", "dir": [float(x) for x in hat_dir], "sink": ht['sink'],
                         "sink_dir": "axis"})
         else:                   # put on like a hat: it slides down its own axis until it rests on the head
-            asm.append({"part": "hat", "on": "head", "at": {"round": ht.get('round', 1.5), "az": 180},
+            asm.append({"part": "hat", "on": FP, "at": {"round": ht.get('round', 1.5), "az": 180},
                         "wear": True, "dir": [float(-x) for x in hat_dir], "pad": ht.get('pad', 1.5)})
         if ht.get('brim'):
             br = ht['brim']
@@ -318,13 +395,20 @@ def figure(sheet, pose='stand'):
     # ---- hair: fringe under the hat, braids hanging from the sides -------------------------------------------
     hr = sh.get('hair')
     if hr:
-        r1 = hr.get('round', nh * 0.3)
-        face.append({"type": "fringe", "on": "head", "colour": hr['colour'], "count": hr.get('count', 60),
-                     "length_mm": hr.get('length_mm', 26), "thickness_mm": hr.get('mm', 1.8), "droop": 0.85,
-                     "curl": hr.get('curl', 40), "spread": 0.35, "seed": 4,
-                     "points": [[r1, a] for a in (55, 80, 110, 140, 170, -170, -140, -110, -80, -55)]})
+        r1 = fr(hr.get('round', nh * 0.3))
+        face.append({"type": "fringe", "on": FP, "colour": hr['colour'], "count": hr.get('count', 60),
+                     "length_mm": hr.get('length_mm', 26), "thickness_mm": hr.get('mm', 1.8),
+                     "droop": hr.get('droop', 0.85), "curl": hr.get('curl', 40), "spread": hr.get('spread', 0.35),
+                     "seed": 4,
+                     "points": [[r1, a] for a in hr.get('az', (55, 80, 110, 140, 170, -170, -140, -110, -80, -55))]})
+        for ex in hr.get('more', []):
+            face.append({"type": "fringe", "on": FP, "colour": hr['colour'], "count": ex.get('count', 20),
+                         "length_mm": ex.get('length_mm', 18), "thickness_mm": hr.get('mm', 1.8),
+                         "droop": ex.get('droop', hr.get('droop', 0.85)), "curl": hr.get('curl', 40),
+                         "spread": hr.get('spread', 0.35), "seed": ex.get('seed', 12),
+                         "points": [[fr(p[0]), p[1]] for p in ex['points']]})
         if hr.get('bangs', True):
-            face.append({"type": "fringe", "on": "head", "colour": hr['colour'], "count": hr.get('bangs_count', 18),
+            face.append({"type": "fringe", "on": FP, "colour": hr['colour'], "count": hr.get('bangs_count', 18),
                          "length_mm": hr.get('bangs_mm', 12), "thickness_mm": hr.get('mm', 1.8), "droop": 0.8,
                          "curl": 30, "spread": 0.3, "seed": 9,
                          "points": [[r1 - 0.5, a] for a in (-50, -25, 0, 25, 50)]})
@@ -336,7 +420,7 @@ def figure(sheet, pose='stand'):
             pass
         if bd.get('tie'):
             bp2['colours'] = zones([((5, 5), bd['tie'])])
-        asm.append({"part": "braid", "on": "head", "at": {"round": bd.get('round', nh * 0.5), "az": bd.get('az', 112)},
+        asm.append({"part": "braid", "on": FP, "at": {"round": fr(bd.get('round', nh * 0.5)), "az": bd.get('az', 112)},
                     "dir": bd.get('dir', [0.9, -0.5, 0.1]), "mirror": True, "seam": "flat"})
 
     # ---- clothes worked as rings round the body --------------------------------------------------------------
@@ -421,8 +505,8 @@ def figure(sheet, pose='stand'):
                 fd = _unit(fd)
                 fd = _unit(fd - (fd @ tip) * tip * 0.6)
                 curl = _unit(-tip * 0.9 + fd * 0.45)          # the toe turns back up toward the shin
-                bend, toe = wire(nbt, tip, [(bt.get('heel', 0.26), fd), (bt.get('toe', 0.8), curl)],
-                                 over=bt.get('over', 3))
+                jn = [(bt.get('heel', 0.26), fd)] + ([(bt.get('toe', 0.8), curl)] if bt.get('curl', True) else [])
+                bend, toe = wire(nbt, tip, jn, over=bt.get('over', 3))
                 bp3['bend'] = bend
                 asm.append({"part": bid, "on": pid, "at": {"round": 1}, "attach": "end",
                             "dir": [float(x) for x in tip], "sink": bt.get('sink', 5), "sink_dir": "axis"})
@@ -442,8 +526,15 @@ def figure(sheet, pose='stand'):
     parts += sh.get('extra_parts', [])
     asm += sh.get('extra_assembly', [])
     face += sh.get('extra_face', [])
-    return {"name": sh['name'], "title": sh['title'], "style": "ildikko", "description": sh.get('description', ''),
-            "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
+    out = {"name": sh['name'], "title": sh['title'], "style": "ildikko", "description": sh.get('description', ''),
+           "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
+    if sh.get('googly_eyes'):          # eyeballs with their own crocheted lids (ildikko.expand builds them)
+        ge = copy.deepcopy(sh['googly_eyes'])
+        for g in ge:
+            g.setdefault('on', FP)
+            g['at'] = dict(g['at'], round=fr(g['at']['round']))
+        out['googly_eyes'] = ge
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -607,7 +698,145 @@ FROG = {
 SMALL = {'gnome-moss': GNOME, 'frog-pip': FROG}
 
 
-SHEETS = {'elf-fritzi': (ELF, 'lying'), 'elf-fritzi-stand': (ELF, 'stand'), 'elf-fritzi-wave': (ELF, 'wave')}
+# ---- more characters of our own on the constructions seen across the designer's catalogue ----------------------
+def _lids(skin, lidc, rnd, az, size=17, **kw):
+    return [dict({"at": {"round": rnd, "az": az}, "dir": [0.22, 0.3, 1], "size": size, "lid": 0.3, "tilt": 8,
+                  "skin": skin, "lid_colour": lidc}, **kw)]
+
+
+# a one-piece monster: the face on the body, horns, long wired arms with three fingers, an open mouth with teeth
+MONSTER = {
+    "name": "monster_grumble", "title": "Grumble the Monster",
+    "description": "Grumble the Monster, a one-piece monster in the ildikko style who practises his 'boo' and "
+                   "scares nobody: eyeballs with green lids, horns, long wired arms with three fingers.",
+    "colours": {"fur": "#6a3d86", "lid": "#2f9a52", "horn": "#efe9da", "claw": "#2f9a52", "pink": "#f08aa0",
+                "belly": "#8a5aa8"},
+    "body": {"counts": "6 12 18 24 30 36 42 48 54 60 60x10 54 54x2 48 48x4 42 36 30 24 18 12 6", "colour": "fur"},
+    "googly_eyes": _lids('fur', 'lid', 6.6, 16, size=21, lid=0.34, tilt=-6,
+                         L={"gaze": [0.3, 0.05]}, R={"gaze": [0.12, 0.2], "lid": 0.22}),
+    "mouth": {"round": 17.5, "width": 44, "smile": 2.4, "mm": 2.2,
+              "open": {"w": 30, "h": 13, "tongue": "pink", "teeth": [-13, 9]}},
+    "horn": {"counts": "4 6 8 9 9x3", "colour": "horn", "at": [[3.4, 62]], "dir": [0.7, 1, 0],
+             "bend": {"deg": 50, "at": 3, "over": 3, "toward": [-1, 0.6, 0]}},
+    "arm": {"counts": "6 10 10x2 8 8x30", "colour": "fur", "hand_colour": "claw", "fingers": {"n": 3, "counts": "4 6 6x4"},
+            "at": {"round": 17, "az": 88}},
+    "leg": {"counts": "6 12 18 18x3 14 12 12x9", "colour": "fur", "zones": [((1, 2), 'claw')], "stuff": "medium",
+            "at": {"round": 4, "az": 42}},
+    "tail": {"counts": "4 6 8 8x8", "colour": "fur", "at": [[5, 180]], "dir": [0, 0.2, -1],
+             "bend": {"deg": 70, "at": 5, "over": 4, "toward": [0, 1, 0]}},
+    "extra_face": [{"type": "satin", "on": "body", "at": {"round": 9.5, "az": 26}, "width_mm": 13, "height_mm": 12,
+                    "shape": "heart", "colour": "pink"}],
+}
+
+# a wired dog sitting: a big chain-oval muzzle with a ball nose, long ears hanging from flat seams, tongue
+DOG = {
+    "name": "dog_biscuit", "title": "Biscuit the Dog",
+    "description": "Biscuit the Dog, a wired sitting dog in the ildikko style: a big muzzle with a ball nose, long "
+                   "hanging ears, eyeballs with lids, a tongue out.",
+    "colours": {"coat": "#b5652a", "muz": "#d99a5b", "ear": "#8a4519", "nose": "#2a1c16", "pink": "#ee8fa0",
+                "lid": "#a4571f", "paw": "#d99a5b"},
+    "body": {"counts": "6 12 18 24 30 36 36x6 32 28 28x3 24 24x2 20", "colour": "coat"},
+    "head": {"counts": "6 12 18 24 30 36 42 48 48x7 42 36 30 24 18 12 6", "colour": "coat", "sink": 7},
+    "googly_eyes": _lids('coat', 'lid', 8.6, 15, size=19, lid=0.26, tilt=12,
+                         L={"gaze": [0.25, -0.1]}, R={"gaze": [0.3, -0.05], "lid": 0.36}),
+    "muzzle": {"counts": "ch9 22 28 34 34x6", "colour": "muz", "round": 15.5, "up": -0.3},
+    "nose": {"counts": "6 12 15 15x2 10", "colour": "nose", "on": "muzzle", "round": 1.6, "up": 0.5, "sink": 2.5},
+    "mouth": {"on": "muzzle", "round": 5.2, "az0": 180, "width": 62, "smile": 1.4, "mm": 2.0, "corners": False},
+    "ears": {"counts": "6 12 18 22 22x12 18 14", "colour": "ear", "flatten": 0.85, "round": 6.5, "az": 78,
+             "dir": [1, 0.1, -0.1], "bend": {"deg": 100, "at": 16, "over": 6, "toward": [0, -1, 0.15], "drape": True}},
+    "arm": {"counts": "6 12 14 14x2 10 10x24", "colour": "coat", "zones": [((1, 4), 'paw')], "at": {"round": 16, "az": 70}},
+    "leg": {"counts": "6 12 16 16x3 12 11 11x20", "colour": "coat", "zones": [((1, 5), 'paw')], "stuff": "medium",
+            "at": {"round": 4, "az": 48}},
+    "tail": {"counts": "4 6 7 7x14", "colour": "coat", "at": [[4, 180]], "dir": [0.3, 0.3, -1],
+             "bend": {"deg": 80, "at": 8, "over": 6, "toward": [0.3, 1, 0]}},
+    "extra_face": [{"type": "satin", "on": "muzzle", "at": {"round": 6.6, "az": 180}, "width_mm": 9, "height_mm": 12,
+                    "shape": "oval", "colour": "pink", "lift_mm": 0.8}],
+}
+
+# a human doll: wild wool hair and a moustache, a jumper, trousers, plain shoes, thinking with a hand at the chin
+PROF = {
+    "name": "professor_ludo", "title": "Professor Ludo",
+    "description": "Professor Ludo, a wired human doll in the ildikko style who has just had an idea: wild white "
+                   "wool hair, a moustache, a ball nose, a red jumper.",
+    "colours": {"skin": "#efc4a2", "red": "#b3121a", "navy": "#27344e", "white": "#f5f2ea", "shoe": "#5b3a22",
+                "nose": "#e8ae8a", "pink": "#e8807c"},
+    "body": {"counts": "6 12 18 24 30 34 34x8 30 26 22 18 16 16", "colour": "red",
+             "zones": [((1, 5), 'navy'), ((17, 18), 'white')]},
+    "head": {"counts": "6 12 18 24 30 36 42 48 54 54x8 48 42 36 30 24 18 12 6", "colour": "skin", "sink": 7},
+    "eyes": {"counts": "6 12 15 15x2", "az": 14, "round": 11.6, "pupil_mm": 7, "sink": 2.2, "lash": 0.0,
+             "gaze": [0.15, -0.3], "L": {"gaze": [0.1, -0.35]}, "R": {"gaze": [0.2, -0.28]}},
+    "nose": {"counts": "6 12 18 18x4 12 6", "round": 15.4, "sink": 3.5, "colour": "nose"},
+    "mouth": {"round": 21.2, "width": 26, "smile": 1.0, "mm": 2.0, "corners": False},
+    "blush": "pink",
+    "ears": {"counts": "6 10 12 12x2 10", "round": 14, "az": 92, "dir": [1, 0.1, -0.1], "flatten": 0.7},
+    "hair": {"colour": "white", "round": 6.5, "count": 150, "length_mm": 36, "mm": 2.4, "curl": 90, "droop": 0.25,
+             "spread": 0.9, "bangs": False, "az": (62, 85, 110, 135, 160, 180, -160, -135, -110, -85, -62),
+             "more": [{"points": [[18.4, -30], [18.9, -10], [18.9, 10], [18.4, 30]], "count": 30, "length_mm": 9,
+                       "droop": 0.95, "seed": 5},
+                      {"points": [[3.5, 40], [2.5, 120], [2.5, -120], [3.5, -40]], "count": 40, "length_mm": 30,
+                       "droop": 0.1, "seed": 8}]},
+    "arm": {"counts": "6 12 12x3 9 9x26", "colour": "red", "hand_colour": "skin", "zones": [((1, 5), 'skin'), ((6, 7), 'white')],
+            "fingers": {"n": 3}, "at": {"round": 15.5, "az": 85}},
+    "leg": {"counts": "8 10 10x24", "colour": "navy", "at": {"round": 2.6, "az": 38},
+            "boot": {"counts": "6 12 16 18 18x6 14 12 12x2", "colour": "shoe", "curl": False, "heel": 0.3}},
+}
+
+# a rabbit: tall flattened ears standing up, a small white muzzle, pink lids, short arms
+RABBIT = {
+    "name": "rabbit_clover", "title": "Clover the Rabbit",
+    "description": "Clover the Rabbit, a small standing rabbit in the ildikko style: very tall ears, eyeballs with "
+                   "pink lids, a white muzzle, big feet.",
+    "colours": {"fur": "#9aa0a8", "white": "#f4f1ea", "pink": "#ee9db0", "lid": "#eeb5c2", "in": "#e9c9cf"},
+    "body": {"counts": "6 12 18 24 30 30x6 26 22 22x2 18 16", "colour": "fur",
+             "zones": []},
+    "head": {"counts": "6 12 18 24 30 36 42 42x6 36 30 24 18 12 6", "colour": "fur", "sink": 6},
+    "googly_eyes": _lids('fur', 'lid', 7.6, 15, size=16, lid=0.32, tilt=14,
+                         L={"gaze": [0.3, 0.1]}, R={"gaze": [0.3, 0.1], "lid": 0.4}),
+    "muzzle": {"counts": "ch5 14 20 20x2", "colour": "white", "round": 13.6, "up": -0.2},
+    "mouth": {"on": "muzzle", "round": 3.2, "az0": 180, "width": 55, "smile": 0.9, "mm": 1.6, "corners": False},
+    "ears": {"counts": "4 6 8 10 12 12x18 10 8", "colour": "fur", "flatten": 0.7, "round": 3.2, "az": 30,
+             "dir": [0.22, 1, -0.05], "bend": {"deg": 25, "at": 12, "over": 8, "toward": [1, 0, 0.2]}},
+    "arm": {"counts": "6 10 10x2 8 8x10", "colour": "fur", "at": {"round": 12.5, "az": 80}},
+    "leg": {"counts": "ch5 14 18 18x4 12 9 9x6", "colour": "fur", "zones": [((1, 2), 'white')], "stuff": "medium",
+            "at": {"round": 3, "az": 40}},
+    "tail": {"counts": "6 12 12x2 8", "colour": "white", "end": "closed", "at": [[4, 180]], "dir": [0, 0.1, -1]},
+    "extra_face": [{"type": "satin", "on": "muzzle", "at": {"round": 1.4, "az": 0}, "width_mm": 7, "height_mm": 5,
+                    "shape": "triangle", "colour": "pink", "lift_mm": 0.5}],
+}
+
+# a quadruped: the body lies along, four straight legs with hooves, a long muzzle, tall ears, a mane and a tail
+DONKEY = {
+    "name": "donkey_olive", "title": "Olive the Donkey",
+    "description": "Olive the Donkey, a four-legged toy in the ildikko style who refuses to move until asked "
+                   "nicely: a long pale muzzle, tall ears, a wool mane, hooves.",
+    "colours": {"coat": "#8d8274", "muz": "#e9dfcd", "hoof": "#3a2f2a", "mane": "#3a2f2a", "lid": "#7a6f62",
+                "in": "#e2c2b6"},
+    "body": {"counts": "6 12 18 24 30 36 36x16 30 24 20", "colour": "coat"},
+    "head": {"counts": "6 12 18 24 30 36 40 40x6 36 30 24 18 12 6", "colour": "coat", "sink": 8},
+    "googly_eyes": _lids('coat', 'lid', 7.0, 20, size=16, lid=0.45, tilt=14,
+                         L={"gaze": [0.2, 0.0]}, R={"gaze": [0.25, 0.05]}),
+    "muzzle": {"counts": "ch7 18 24 28 28x7", "colour": "muz", "round": 13.2, "up": -0.45},
+    "mouth": {"on": "muzzle", "round": 6.2, "az0": 180, "width": 60, "smile": 1.0, "mm": 1.8, "corners": False},
+    "ears": {"counts": "4 6 8 10 12 14 14x9 12 10", "colour": "coat", "flatten": 0.7, "round": 3.4, "az": 34,
+             "dir": [0.35, 1, -0.1]},
+    "arm": {"counts": "8 14 14x3 11 11x12", "colour": "coat", "zones": [((1, 4), 'hoof')], "stuff": "medium",
+            "at": {"round": 20, "az": 28}},
+    "leg": {"counts": "8 14 14x3 11 11x12", "colour": "coat", "zones": [((1, 4), 'hoof')], "stuff": "medium",
+            "at": {"round": 6, "az": 28}},
+    "tail": {"counts": "4 6 6x12", "colour": "coat", "zones": [((1, 4), 'mane')], "at": [[2, 180]],
+             "dir": [-0.4, 0.3, -0.8], "bend": {"deg": 80, "at": 9, "over": 5, "toward": [0, -1, 0]}},
+    "hair": {"colour": "mane", "round": 2.0, "count": 34, "length_mm": 14, "mm": 2.2, "curl": 20, "droop": 0.3,
+             "bangs": False, "az": (150, 180, -150), "more": [{"points": [[5, 180], [9, 180], [12, 180]],
+                                                                  "count": 26, "length_mm": 14, "droop": 0.3,
+                                                                  "seed": 2}]},
+    "extra_face": [{"type": "stitch", "on": "muzzle", "points": [[1.8, 28], [2.8, 42]], "colour": "dark",
+                    "thickness_mm": 2.2, "mirror": True}],
+}
+
+
+SHEETS = {'elf-fritzi': (ELF, 'lying'), 'elf-fritzi-stand': (ELF, 'stand'), 'elf-fritzi-wave': (ELF, 'wave'),
+          'monster-grumble': (MONSTER, 'boo'), 'dog-biscuit': (DOG, 'sit'), 'professor-ludo': (PROF, 'think'),
+          'rabbit-clover': (RABBIT, 'stand'), 'donkey-olive': (DONKEY, 'four')}
 
 
 def main():
