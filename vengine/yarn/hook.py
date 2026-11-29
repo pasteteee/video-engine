@@ -42,6 +42,24 @@ def _gauss(a, sigma):
     return gaussian_filter1d(np.asarray(a, float), sigma, axis=0, mode='nearest')
 
 
+# one single crochet on the hook, as fractions of its cycle (per-stitch mode).  Each entry: (start, name).  The hands
+# (hands.py) and the lesson captions (tutorial.py) read the same table, so the finger, the hook and the caption move
+# together.
+STITCH_MOVES = ((0.00, 'insert'), (0.18, 'yarn over'), (0.32, 'pull up'), (0.50, 'yarn over'), (0.66, 'pull through'),
+                (0.86, 'next'))
+
+
+def stitch_move(u):
+    """(index of the move in STITCH_MOVES, progress 0..1 through it) at stitch phase u in [0, 1)."""
+    u = float(u) % 1.0
+    for i in range(len(STITCH_MOVES)):
+        u0 = STITCH_MOVES[i][0]
+        u1 = STITCH_MOVES[i + 1][0] if i + 1 < len(STITCH_MOVES) else 1.0
+        if u < u1:
+            return i, (u - u0) / (u1 - u0)
+    return len(STITCH_MOVES) - 1, 1.0
+
+
 class HookRig:
     """Per-frame pose of the hook for a `grow.Grow`; `capsules(t, colour_index)` gives the rows for the renderer.
 
@@ -136,8 +154,11 @@ class HookRig:
         u = float(np.clip(k - k0, 0, 1))
         return a[k0] * (1 - u) + a[k1] * u
 
-    def capsules(self, t):
-        """Capsule rows (ax, ay, az, bx, by, bz, r, colour, ident) of the hook and the strand at film time t."""
+    def capsules(self, t, strand=True):
+        """Capsule rows (ax, ay, az, bx, by, bz, r, colour, ident) of the hook and the strand at film time t.
+
+        strand=False leaves out the free working strand (the hands draw it to the yarn hand); the pose used is kept in
+        `self.pose` (tip, U shaft, V lip side, roll in radians, u stitch phase, away, colour, throat point)."""
         k = t * self.fps
         away = float(self._at(self.away, k))
         if away >= 219.0:
@@ -148,22 +169,43 @@ class HookRig:
         if V @ self._at(self.right, k) > 0:             # the lip on the lower-left of the shaft (as it hooks yarn)
             V = -V
         loops = 1
+        roll = 0.0
+        u = None
+        loop_rel = [6.5]                # where the loops on the hook sit, mm along the shaft from the tip (x sc)
         if self.per_stitch:
             u = float(self._at(self.st, k)) % 1.0
             O = _unit(self._at(self.O, k))
             top = self._at(self.P, k)
-            ins = self._at(self.B, k) - O * 1.0 * self.sc          # through the stitch below, to the inside
-            rest = top + O * 0.9 * self.sc
-            keys = [(0.00, rest, 0.0, 1), (0.22, ins, 0.0, 1), (0.34, ins, 180.0, 1), (0.52, rest + U * 1.2, 180.0, 2),
-                    (0.64, rest + U * 1.2, 0.0, 2), (0.76, rest + U * 1.2, 180.0, 2), (0.92, rest, 0.0, 1),
-                    (1.00, rest, 0.0, 1)]
-            for (u0, p0, r0, l0), (u1, p1, r1, l1) in zip(keys[:-1], keys[1:]):
-                if u0 <= u <= u1:
-                    e = _smoothstep((u - u0) / (u1 - u0))
-                    base_pt = p0 * (1 - e) + p1 * e
-                    roll = math.radians(r0 * (1 - e) + r1 * e)
-                    loops = l0 if e < 0.5 else l1
-                    break
+            # the yarn comes from the yarn hand, up and to the left of the work: a yarn over swings the head under
+            # the strand and back (a small loop round it), turning the throat to it so it catches the yarn
+            ydir = self._at(self.up, k) - 0.8 * self._at(self.right, k)
+            ydir = _unit(ydir - U * float(np.dot(ydir, U)))
+            rest = top + O * 1.0 * self.sc                          # resting on top of the newest stitch
+            ins = self._at(self.B, k) - O * 1.6 * self.sc - U * 2.0 * self.sc   # through the next stitch
+            up_ = rest + U * 4.0 * self.sc + O * 0.4 * self.sc       # a loop pulled up to the height of a stitch
+            thru = up_ + U * 9.0 * self.sc                          # drawn back through both loops
+            ph, e = stitch_move(u)
+            s_ = _smoothstep(e)
+            if ph == 0:                                             # insert
+                base_pt = rest * (1 - s_) + ins * s_
+            elif ph == 1:                                           # yarn over (in the stitch)
+                base_pt = ins + ydir * (2.4 * self.sc * math.sin(math.pi * e))
+                roll = math.radians(110.0 * math.sin(math.pi * e))
+            elif ph == 2:                                           # pull up a loop
+                base_pt = ins * (1 - s_) + up_ * s_
+                loops = 1 if e < 0.35 else 2
+                loop_rel = [6.5] if loops == 1 else [4.0 + 2.5 * s_, 6.5 + 2.6 * s_]
+            elif ph == 3:                                           # yarn over again (2 loops on the hook)
+                base_pt = up_ + ydir * (2.4 * self.sc * math.sin(math.pi * e))
+                roll = math.radians(110.0 * math.sin(math.pi * e))
+                loops, loop_rel = 2, [6.5, 9.1]
+            elif ph == 4:                                           # pull through both: they slide off the head
+                base_pt = up_ * (1 - s_) + thru * s_
+                d = 9.0 * s_
+                loop_rel = [r for r in (6.5 - d, 9.1 - d) if r > 1.2] + [3.0 + 3.5 * s_]
+                loops = len(loop_rel)
+            else:                                                   # tighten and on to the next stitch
+                base_pt = thru * (1 - s_) + rest * s_
             V = V * math.cos(roll) + np.cross(U, V) * math.sin(roll)
             tip = base_pt + U * away
         else:
@@ -196,11 +238,15 @@ class HookRig:
         if self.per_stitch:              # the loops sitting on the shaft (1, or 2 after pulling up)
             W2 = _unit(np.cross(U, V))
             rr = 1.5 * sc + 0.75 * ry
-            for j in range(loops):
-                c0 = tip + U * (6.5 + 2.6 * j) * sc
+            for rel in loop_rel:
+                c0 = tip + U * rel * sc
                 ring = [c0 + rr * (V * math.cos(a) + W2 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)]
                 for a_, b_ in zip(ring[:-1], ring[1:]):
                     rows.append([*a_, *b_, 0.8 * ry, col, 6])
+        self.pose = dict(tip=tip, U=U, V=V, roll=roll, u=u, away=away, col=col, sc=sc, loops=loops, loop_rel=loop_rel,
+                         throat=tip + (U * 4.5 - V * 2.6) * sc, ry=ry)
+        if not strand:
+            return np.asarray(rows, float).reshape(-1, 9)
         # it leaves the shaft after a few millimetres and rises to the left, to the other hand (off the frame)
         W = _unit(0.85 * self._at(self.up, k) - 0.45 * self._at(self.right, k) + 0.25 * U)
         p0, p1 = tip + (U * 3.2 - V * 0.9) * sc, tip + (U * 4.5 - V * 2.6) * sc

@@ -228,7 +228,7 @@ def _trace_spheres(S, cam_pos, B, fpx, W, H, zb, nb, idb, cb):
 @njit(cache=True, parallel=True)
 def _trace_capsules(Cp, cam_pos, B, fpx, W, H, zb, nb, idb, cb):
     """Capsules (a crochet hook and the working strand): rows ax, ay, az, bx, by, bz, radius, colour index, ident,
-    x0, y0, x1, y1 (the screen box to test, pixels).  ident 5: polished metal, 6: matte (rubber grip, loose yarn)."""
+    x0, y0, x1, y1 (the screen box to test, pixels).  ident 5: polished metal, 6: matte (rubber grip, loose yarn), 7: skin (hands)."""
     cx = 0.5 * W
     cy = 0.5 * H
     for k in range(Cp.shape[0]):
@@ -293,6 +293,79 @@ def _trace_capsules(Cp, cam_pos, B, fpx, W, H, zb, nb, idb, cb):
                     nb[py, px, 2] = (wz - q * baz) / rr
                     idb[py, px] = int(Cp[k, 8])
                     cb[py, px] = int(Cp[k, 7])
+
+@njit(cache=True)
+def _skin_sdf(S, G, x, y, z, k):
+    """Signed distance to the hands: each finger's capsules blended smoothly into one another and into the palm
+    (polynomial smooth minimum, width k), fingers kept apart from each other (plain minimum between fingers)."""
+    BIG = 1e9
+    dg = np.full(8, BIG)
+    for i in range(S.shape[0]):
+        bax = S[i, 3] - S[i, 0]
+        bay = S[i, 4] - S[i, 1]
+        baz = S[i, 5] - S[i, 2]
+        pax = x - S[i, 0]
+        pay = y - S[i, 1]
+        paz = z - S[i, 2]
+        bb = bax * bax + bay * bay + baz * baz
+        q = 0.0
+        if bb > 1e-12:
+            q = min(1.0, max(0.0, (pax * bax + pay * bay + paz * baz) / bb))
+        dx = pax - q * bax
+        dy = pay - q * bay
+        dz = paz - q * baz
+        d = math.sqrt(dx * dx + dy * dy + dz * dz) - S[i, 6]
+        g = G[i]
+        a = dg[g]
+        kk = k * 2.5 if g == 0 else k          # the palm melts widest: one soft pad
+        hh = max(kk - abs(a - d), 0.0) / kk
+        dg[g] = min(a, d) - hh * hh * kk * 0.25
+    palm = dg[0]
+    out = min(palm, dg[6])
+    for g in range(1, 6):
+        a = dg[g]
+        if a < BIG * 0.5:
+            hh = max(k - abs(a - palm), 0.0) / k
+            out = min(out, min(a, palm) - hh * hh * k * 0.25)
+    return out
+
+
+@njit(cache=True, parallel=True)
+def _smooth_skin(S, G, cam_pos, B, fpx, W, H, zb, nb, idb, cb, nail_col, k):
+    """Skin pixels (ident 7) from the capsule pass get the smooth surface: the hit moves out to the blended surface
+    and the normal is its gradient, so knuckles, finger roots and the palm read as one soft hand, not as tubes."""
+    cx = 0.5 * W
+    cy = 0.5 * H
+    e = 0.25
+    for py in prange(H):
+        for px in range(W):
+            if idb[py, px] != 7 or cb[py, px] == nail_col:
+                continue
+            dxv = (px + 0.5 - cx) / fpx
+            dyv = -(py + 0.5 - cy) / fpx
+            il = 1.0 / math.sqrt(dxv * dxv + dyv * dyv + 1.0)
+            rx = (B[0, 0] * dxv + B[1, 0] * dyv + B[2, 0]) * il
+            ry = (B[0, 1] * dxv + B[1, 1] * dyv + B[2, 1]) * il
+            rz = (B[0, 2] * dxv + B[1, 2] * dyv + B[2, 2]) * il
+            t = zb[py, px]
+            for it in range(4):
+                d = _skin_sdf(S, G, cam_pos[0] + rx * t, cam_pos[1] + ry * t, cam_pos[2] + rz * t, k)
+                if d > -0.02:
+                    break
+                t = t + d
+            x = cam_pos[0] + rx * t
+            y = cam_pos[1] + ry * t
+            z = cam_pos[2] + rz * t
+            gx = _skin_sdf(S, G, x + e, y, z, k) - _skin_sdf(S, G, x - e, y, z, k)
+            gy = _skin_sdf(S, G, x, y + e, z, k) - _skin_sdf(S, G, x, y - e, z, k)
+            gz = _skin_sdf(S, G, x, y, z + e, k) - _skin_sdf(S, G, x, y, z - e, k)
+            gl = math.sqrt(gx * gx + gy * gy + gz * gz)
+            if gl > 1e-9:
+                zb[py, px] = t
+                nb[py, px, 0] = gx / gl
+                nb[py, px, 1] = gy / gl
+                nb[py, px, 2] = gz / gl
+
 
 @njit(cache=True, parallel=True)
 def _raster_details(V, N, U, F, FE, cam_pos, B, fpx, W, H, zb, nb, idb, cb, ub, nband):
@@ -644,6 +717,27 @@ def _shade(zb, nb, sb, pb, idb, cb, tb, colnode, ncol, h, cam_pos, B, fpx, W, H,
             # yarn's colour instead of going grey or black
             ao = 1.0 - 0.55 * occ
             ndv = min(1.0, max(0.0, -(nx * rx + ny * ry + nz * rz)))   # <= 1: (1 - ndv) ** p must not go NaN
+            if ident == 7:
+                # skin (the crocheter's hands): soft wrapped diffuse, light scattered under the skin warms and reddens
+                # the shade side and the edges against the light, a faint broad sheen; never a hard plastic highlight
+                ci = cb[py, px]
+                ndl = nx * ldir[0] + ny * ldir[1] + nz * ldir[2]
+                wrap = max(0.0, (ndl + 0.45) / 1.45)
+                ndf = max(0.0, (nx * fdx + ny * fdy + nz * fdz + 0.5) / 1.5)
+                hx = ldir[0] - rx
+                hy = ldir[1] - ry
+                hz = ldir[2] - rz
+                hl = math.sqrt(hx * hx + hy * hy + hz * hz) + 1e-9
+                ndh = max(0.0, (nx * hx + ny * hy + nz * hz) / hl)
+                spec = (ndh ** 14 * 0.07 + ndh ** 4 * 0.03) * (0.3 + 0.7 * lit)
+                sss = (1.0 - wrap) * 0.22 + (1.0 - ndv) ** 2 * 0.10
+                for ch in range(3):
+                    pc = _lin(palette[ci, ch])
+                    tint = 1.0 if ch == 0 else (0.55 if ch == 1 else 0.38)
+                    e = (0.70 * wrap * (0.40 + 0.60 * lit) + 0.24 + 0.18 * ndf) * exposure
+                    out[py, px, ch] = _srgb(_shoulder((pc * e + sss * pc ** 0.7 * tint * exposure) * ao + spec
+                                                      + 0.08 * (1.0 - ndv) ** 3 * setl[ch]))
+                continue
             if ident == 5 or ident == 6:
                 # the hook: polished metal (5) mirrors the warm set, with a long bright streak of the softbox along
                 # the shaft; the rubber grip and the loose working strand (6) are matte
@@ -1112,6 +1206,13 @@ class Renderer:
         if capsules is not None and len(capsules):
             Cp = _capsule_boxes(np.asarray(capsules, np.float64), cam.pos, B, fpx, w, hh)
             _trace_capsules(Cp, cam.pos, B, fpx, w, hh, self.zb, self.nb, self.idb, self.cb)
+            sk = Cp[(Cp[:, 8] >= 7.0) & (Cp[:, 8] < 8.0)]
+            if len(sk):
+                # skin rows carry their blend group in the ident's tenths (7.0 palm, 7.1-7.5 fingers, 7.6 nails)
+                G = np.clip(np.round((sk[:, 8] - 7.0) * 10.0), 0, 7).astype(np.int64)
+                nail = int(sk[G == 6, 7][0]) if (G == 6).any() else -1
+                _smooth_skin(np.ascontiguousarray(sk[:, :7]), G, cam.pos, B, fpx, w, hh, self.zb, self.nb, self.idb,
+                             self.cb, nail, 4.0)
         dmesh = details.frame(details_t) if details is not None else None
         if dmesh is not None:
             if getattr(self, 'ub', None) is None:

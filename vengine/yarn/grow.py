@@ -61,8 +61,11 @@ def brighten(c, amount):
 class Grow:
     def __init__(self, spec, size=(1080, 1920), dur=16.0, reveal=3.5, ss=3, soft=1.35, core=0.3, core_shade=0.85,
                  bright=1.0, mblur=4, turn=250.0, max_px=6.0, ao=0.6, fov=FOV, view=None, floor=FLOOR, bg=None,
-                 rest=None, box=None, hook=False, per_stitch=False, live=None):
+                 rest=None, box=None, hook=False, per_stitch=False, live=None, tool_palette=None, hands=None,
+                 hands_rad=130.0):
         """hook: draw a crochet hook working the newest stitch (hook.py).  view: the final view {az, el[, fov]} (from `vengine yarn match`), default the photo's usual angle.
+        tool_palette: extra colours (sRGB 0..1) for tools drawn as capsules (hands, ...); they start at
+        self.tool_pal in the palette.  Tools go in self.tools: objects with capsules(t) -> rows (see tool_capsules).
         floor: strength of the toy's shadow on the floor under it (0: no floor).  bg: (top, bottom) backdrop colours,
         sRGB 0..1.  rest: film seconds when the final turn comes to rest (default the last frame).  box: where the
         finished toy sits in the last frame, (cx, cy, w, h) as fractions of the frame (default BOX)."""
@@ -88,6 +91,12 @@ class Grow:
         if hook:
             from .hook import METAL, GRIP
             pal2 = pal2 + [list(METAL), list(GRIP)]
+        self.skin_pal = len(pal2)
+        if hook and hands:
+            from .hands import SKIN, NAIL
+            pal2 = pal2 + [list(SKIN), list(NAIL)]
+        self.tool_pal = len(pal2)
+        pal2 = pal2 + [list(c) for c in (tool_palette or [])]
         # a hidden core: the same yarn pushed inwards, only a little darker, so what shows between the stitches is yarn of
         # the same colour in soft shade (as in a real dense amigurumi), never the backdrop or a black hole; bright specks
         # of backdrop were also the worst flicker (the highest-contrast edges)
@@ -115,13 +124,25 @@ class Grow:
         self.spheres = np.asarray(getattr(toy, 'spheres', np.zeros((0, 5))), float).reshape(-1, 5)
         self.NB = int(round(self.dur * FPS))
         self.NF = int(round((self.dur + self.reveal) * FPS))
+        # with hands in the shot the camera stays back far enough to show them round the work (a radius in mm)
+        self.min_rad = float(hands_rad) if (hook and hands) else 0.0
         self._plan()
         self._camera()
         self.hook = None
+        self.tools = []
         if hook:
             from .hook import HookRig
             self.hook = HookRig(self, self.hook_pal, hook_mm=float((spec.get('yarn') or {}).get('hook_mm', 4.0)),
                                per_stitch=per_stitch)
+            self.hands = None
+            if hands:
+                # hands: 'knife' or 'pencil' grip (True means knife): the hook in a right hand, the yarn on a left hand;
+                # the hands draw the hook themselves (and its strand, to the yarn hand), so they replace it in the tools
+                from .hands import HandsRig
+                self.hands = HandsRig(self.hook, self.skin_pal, grip=hands if isinstance(hands, str) else 'knife')
+                self.tools.append(self.hands)
+            else:
+                self.tools.append(self.hook)
 
     # --------------------------------------------------------------------------------------------- the clock
     def prog(self, t):
@@ -279,6 +300,7 @@ class Grow:
     def _cam(self, az, el, tg, rad):
         from .render import Camera
         az, el = math.radians(az), math.radians(el)
+        rad = max(rad, getattr(self, 'min_rad', 0.0))
         e = np.array([math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)])
         # same framing for any lens: the distance grows as the field of view narrows (3.1 / 2.6 radii at 30 degrees)
         dist = rad * (3.1 if self.H > self.W else 2.6) * math.tan(math.radians(15.0)) / math.tan(math.radians(self.fov) / 2)
@@ -333,7 +355,14 @@ class Grow:
         return self.rn.render(np.concatenate(Xs), np.concatenate(Ds), self.cam_at(k), colnode=np.concatenate(Cs),
                               radius=np.concatenate(rs), spheres=sp, gap=2.0, shape_idx=np.concatenate(sh),
                               details=getattr(self.toy, 'details', None), details_t=face,
-                              capsules=self.hook.capsules(t) if self.hook is not None else None)
+                              capsules=self.tool_capsules(t))
+
+    def tool_capsules(self, t):
+        """All the tools in the picture at film time t (the hook, hands, a ring loop ...) as one array of capsule rows
+        (ax, ay, az, bx, by, bz, r, colour, ident), or None.  Each tool is an object with capsules(t)."""
+        rows = [tl.capsules(t) for tl in self.tools]
+        rows = [r for r in rows if r is not None and len(r)]
+        return np.concatenate(rows) if rows else None
 
     def motion_px(self, k):
         """How far the yarn slides on screen over one frame (90th percentile, pixels)."""
