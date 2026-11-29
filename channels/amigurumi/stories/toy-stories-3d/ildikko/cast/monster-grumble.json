@@ -586,6 +586,26 @@
    "colour": "pink"
   }
  ],
+ "_fuzz": {
+  "body": {
+   "length_mm": 5.5,
+   "density": 60,
+   "curl": 0.6,
+   "clear_mm": 4
+  },
+  "arm": {
+   "length_mm": 3.5,
+   "density": 60
+  },
+  "leg": {
+   "length_mm": 4.5,
+   "density": 60
+  },
+  "tail": {
+   "length_mm": 6,
+   "density": 60
+  }
+ },
  "googly_eyes": [
   {
    "at": {

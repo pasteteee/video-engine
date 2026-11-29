@@ -1488,5 +1488,22 @@
    "rotate": 0,
    "lift_mm": 0.6
   }
- ]
+ ],
+ "_fuzz": {
+  "brim": {
+   "length_mm": 5,
+   "density": 90,
+   "curl": 0.8
+  },
+  "pompom": {
+   "length_mm": 5,
+   "density": 110,
+   "curl": 0.8
+  },
+  "bootpom": {
+   "length_mm": 3.5,
+   "density": 110,
+   "curl": 0.8
+  }
+ }
 }

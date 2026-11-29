@@ -418,6 +418,48 @@
    "lift_mm": 0.5
   }
  ],
+ "_fuzz": {
+  "body": {
+   "length_mm": 3.2,
+   "density": 70,
+   "curl": 0.5,
+   "fibre_mm": 0.4,
+   "clear_mm": 3
+  },
+  "head": {
+   "length_mm": 3.2,
+   "density": 70,
+   "curl": 0.5,
+   "fibre_mm": 0.4,
+   "clear_mm": 3
+  },
+  "ear": {
+   "length_mm": 3.2,
+   "density": 70,
+   "curl": 0.5,
+   "fibre_mm": 0.4,
+   "clear_mm": 3
+  },
+  "arm": {
+   "length_mm": 3.2,
+   "density": 70,
+   "curl": 0.5,
+   "fibre_mm": 0.4,
+   "clear_mm": 3
+  },
+  "leg": {
+   "length_mm": 3.2,
+   "density": 70,
+   "curl": 0.5,
+   "fibre_mm": 0.4,
+   "clear_mm": 3
+  },
+  "tail": {
+   "length_mm": 8,
+   "density": 90,
+   "curl": 0.8
+  }
+ },
  "googly_eyes": [
   {
    "at": {

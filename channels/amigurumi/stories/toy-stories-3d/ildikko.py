@@ -354,3 +354,83 @@ def add_lids(out, sp):
                 out.append(dict(name=f'lid{q}@{inst}', piece=ball['piece'], mat=0, V=V.astype(_np.float32), F=F,
                                 C=_np.tile(_np.array(col, _np.float32), (len(V), 1)), N=N.astype(_np.float32),
                                 UV=UV.astype(_np.float32), H=_np.ones(len(V), _np.float32), fid=None))
+
+
+def add_fuzz(out, sp, seed=7):
+    """Fuzzy yarn (mohair, brushed or eyelash yarn): `_fuzz` = {part id: {length_mm, density (fibres per cm2),
+    curl 0..1, droop 0..1, fibre_mm, colour}}. Every fibre is a thin tapered ribbon of three segments growing from
+    a random point of the piece along its normal, bent a little; they go into the model as plain-fibre meshes
+    (named like fringe), so every renderer of the toy shows them."""
+    from amikit.toy import hex_rgb
+    rng = np.random.default_rng(seed)
+    fz = sp['_fuzz']
+    new = []
+    for o in out:
+        piece = o['piece']
+        if o['mat'] != 0 or '@' in o['name'] or '#' in o['name']:
+            continue
+        base = piece[:-2] if piece[-2:] in ('_L', '_R') else piece
+        f = fz.get(piece) or fz.get(base) or next(
+            (v for k_, v in fz.items() if piece.startswith(k_) and piece[len(k_):].strip('_LR0123456789') == ''), None)
+        if not f:
+            continue
+        V, F, N = o['V'].astype(float), o['F'], o['N'].astype(float)
+        e1, e2 = V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]
+        ar = np.linalg.norm(np.cross(e1, e2), axis=1) / 2
+        n = int(ar.sum() / 100.0 * float(f.get('density', 60)))
+        if n < 1:
+            continue
+        fi = rng.choice(len(F), n, p=ar / ar.sum())
+        u, v = rng.random(n), rng.random(n)
+        sw = u + v > 1
+        u[sw], v[sw] = 1 - u[sw], 1 - v[sw]
+        w0 = 1 - u - v
+        tri = F[fi]
+        root = w0[:, None] * V[tri[:, 0]] + u[:, None] * V[tri[:, 1]] + v[:, None] * V[tri[:, 2]]
+        nr = w0[:, None] * N[tri[:, 0]] + u[:, None] * N[tri[:, 1]] + v[:, None] * N[tri[:, 2]]
+        nr /= np.maximum(np.linalg.norm(nr, axis=1, keepdims=True), 1e-9)
+        # keep the face readable: no fibres right next to eyes, embroidery and felt on this piece
+        clear = float(f.get('clear_mm', 2.5))
+        near = [q_['V'] for q_ in out if q_['piece'] == piece and (q_['mat'] != 0 or q_['name'].startswith('thread@'))]
+        if clear > 0 and near:
+            from scipy.spatial import cKDTree
+            keep = cKDTree(np.concatenate(near).astype(float)).query(root)[0] > clear
+            root, nr, n = root[keep], nr[keep], int(keep.sum())
+            if n < 1:
+                continue
+        L = float(f.get('length_mm', 6.0)) * (0.55 + 0.9 * rng.random(n))
+        curl, droop = float(f.get('curl', 0.5)), float(f.get('droop', 0.15))
+        r1 = rng.normal(size=(n, 3)); r1 -= (r1 * nr).sum(1, keepdims=True) * nr
+        r1 /= np.maximum(np.linalg.norm(r1, axis=1, keepdims=True), 1e-9)
+        r2 = rng.normal(size=(n, 3))
+        d = nr + float(f.get('splay', 0.5)) * r1 * rng.random((n, 1))
+        wd = np.cross(d, r2); wd /= np.maximum(np.linalg.norm(wd, axis=1, keepdims=True), 1e-9)
+        hw = float(f.get('fibre_mm', 0.5)) / 2
+        K = 4
+        P = [root - nr * 0.3]
+        for i in range(1, K):
+            d = d + curl * 0.55 * r2 * (i / K) + droop * np.array([0.0, -1.0, 0.0]) * i
+            d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
+            P.append(P[-1] + d * (L / (K - 1))[:, None])
+        Vn = np.zeros((n, K, 2, 3))
+        for i in range(K):
+            tw = hw * (1.0 - 0.75 * i / (K - 1))
+            Vn[:, i, 0] = P[i] - wd * tw
+            Vn[:, i, 1] = P[i] + wd * tw
+        Vn = Vn.reshape(-1, 3)
+        base_i = (np.arange(n) * K * 2)[:, None]
+        q = []
+        for i in range(K - 1):
+            a, b, c, e = 2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3
+            q += [base_i + [a, b, e], base_i + [a, e, c]]
+        Fn = np.concatenate(q).astype(np.int32)
+        col = np.array(hex_rgb(sp['colours'].get(f.get('colour'), f.get('colour', '#ffffff'))), float) if f.get('colour') \
+            else o['C'].astype(float).mean(0)
+        col = np.clip(col * (0.92 + 0.16 * rng.random((n, 1))) + float(f.get('pale', 0.06)), 0, 1)
+        Cn = np.repeat(col, K * 2, axis=0)
+        Nn = np.repeat(0.6 * nr + 0.4 * np.array([0.0, 0.3, 1.0]), K * 2, axis=0)
+        Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+        new.append(dict(name=f'fringe@{piece}#fuzz', piece=piece, mat=0, V=Vn.astype(np.float32), F=Fn,
+                        C=Cn.astype(np.float32), N=Nn.astype(np.float32), UV=np.zeros((len(Vn), 2), np.float32),
+                        H=np.ones(len(Vn), np.float32), fid=None))
+    out.extend(new)

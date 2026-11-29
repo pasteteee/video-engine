@@ -528,6 +528,8 @@ def figure(sheet, pose='stand'):
     face += sh.get('extra_face', [])
     out = {"name": sh['name'], "title": sh['title'], "style": "ildikko", "description": sh.get('description', ''),
            "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
+    if sh.get('fuzz'):                 # fuzzy yarn per part id: {"body": {"length_mm": 7, "density": 60, "curl": 0.5}}
+        out['_fuzz'] = copy.deepcopy(sh['fuzz'])
     if sh.get('googly_eyes'):          # eyeballs with their own crocheted lids (ildikko.expand builds them)
         ge = copy.deepcopy(sh['googly_eyes'])
         for g in ge:
@@ -562,6 +564,8 @@ ELF = {
     "hat": {"counts": "4 5 6 6 7 8 8 9 10 10 12 12 14 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 52 52x2", "colour": "red",
             "flop": [(0.45, [0.75, 0.55, 0.0]), (0.75, [0.8, -0.6, 0.1])], "sink": 12, "pompom": "white",
             "brim": {"counts": "ring52 54 58 62 64 64 60", "colour": "white"}},
+    "fuzz": {"brim": {"length_mm": 5, "density": 90, "curl": 0.8}, "pompom": {"length_mm": 5, "density": 110, "curl": 0.8},
+             "bootpom": {"length_mm": 3.5, "density": 110, "curl": 0.8}},
     "braids": {"colour": "hair", "tie": "green", "counts": "6 10 10x2 6 8 10 8 10 8 10 8 10 8 10 8 10 8 10 8 10 8 10 8 8"},
     "zigzag": [{"on": "body", "round": 14.2, "n": 9, "colour": "red", "w": 9, "h": 8}],
     "skirt": {"counts": "ring32 32 36 40 44 48 52 56 60 shells_5_every_4", "colour": "green", "round": 8.5},
@@ -630,8 +634,11 @@ def toy(sheet):
                          "size_mm": e.get('pupil_mm', 6), "sink": 0.5, "id": f'{eid}_pupil_{sd}'})
     root = dict(sh.get('root', {}), part=sh['pieces'][0]['id'])
     asm = [root] + [a for a in asm if a.get('on')]
-    return {"name": sh['name'], "title": sh['title'], "style": "ildikko", "description": sh.get('description', ''),
-            "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
+    out = {"name": sh['name'], "title": sh['title'], "style": "ildikko", "description": sh.get('description', ''),
+           "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
+    if sh.get('fuzz'):
+        out['_fuzz'] = copy.deepcopy(sh['fuzz'])
+    return out
 
 
 # Two small toys of our own on the constructions of the free patterns:
@@ -648,6 +655,8 @@ GNOME = {
          "stuff": "firm"},
         {"id": "nose", "counts": "6 12 12x2 8", "colour": "skin", "stuff": "firm",
          "sew": {"on": "body", "at": {"round": 15.5, "az": 0}, "dir": [0, 0.1, 1], "sink": 1.5}},
+        {"id": "beard", "counts": "6 12 18 22 22x4 16 10", "colour": "beard", "flatten": 0.75, "stuff": "none",
+         "sew": {"on": "body", "at": {"round": 14.2, "az": 0}, "attach": "end", "dir": [0, -1, 0.75], "seam": "flat"}},
         {"id": "hat", "colour": "hat", "stuff": "light",
          "counts": "3 4 5 6 9 9 12 12 15 18 24 30 36 40 44 44x5",
          "zones": [((4, 5), 'stripe'), ((8, 9), 'stripe'), ((12, 13), 'stripe'), ((16, 17), 'stripe'),
@@ -660,11 +669,7 @@ GNOME = {
          "sew": {"on": "body", "at": {"round": 12, "az": 80}, "dir": [0.8, -0.8, 0.5], "mirror": True,
                  "seam": "flat"}},
     ],
-    "face": [
-        {"type": "fringe", "on": "body", "colour": "beard", "count": 46, "length_mm": 30, "thickness_mm": 2.2,
-         "droop": 0.9, "curl": 25, "spread": 0.3, "seed": 3,
-         "points": [[14.5, -62], [15.8, -36], [16.6, -14], [16.6, 14], [15.8, 36], [14.5, 62]]},
-    ],
+    "fuzz": {"beard": {"length_mm": 15, "density": 45, "curl": 0.5, "droop": 0.7, "splay": 0.3, "fibre_mm": 0.9}},
 }
 
 FROG = {
@@ -724,6 +729,8 @@ MONSTER = {
             "at": {"round": 4, "az": 42}},
     "tail": {"counts": "4 6 8 8x8", "colour": "fur", "at": [[5, 180]], "dir": [0, 0.2, -1],
              "bend": {"deg": 70, "at": 5, "over": 4, "toward": [0, 1, 0]}},
+    "fuzz": {"body": {"length_mm": 5.5, "density": 60, "curl": 0.6, "clear_mm": 4}, "arm": {"length_mm": 3.5, "density": 60},
+             "leg": {"length_mm": 4.5, "density": 60}, "tail": {"length_mm": 6, "density": 60}},
     "extra_face": [{"type": "satin", "on": "body", "at": {"round": 9.5, "az": 26}, "width_mm": 13, "height_mm": 12,
                     "shape": "heart", "colour": "pink"}],
 }
@@ -749,6 +756,7 @@ DOG = {
             "at": {"round": 4, "az": 48}},
     "tail": {"counts": "4 6 7 7x14", "colour": "coat", "at": [[4, 180]], "dir": [0.3, 0.3, -1],
              "bend": {"deg": 80, "at": 8, "over": 6, "toward": [0.3, 1, 0]}},
+    "fuzz": {"ear": {"length_mm": 5, "density": 55, "curl": 0.7, "droop": 0.3}, "tail": {"length_mm": 5, "density": 55}},
     "extra_face": [{"type": "satin", "on": "muzzle", "at": {"round": 6.6, "az": 180}, "width_mm": 9, "height_mm": 12,
                     "shape": "oval", "colour": "pink", "lift_mm": 0.8}],
 }
@@ -769,12 +777,10 @@ PROF = {
     "mouth": {"round": 21.2, "width": 26, "smile": 1.0, "mm": 2.0, "corners": False},
     "blush": "pink",
     "ears": {"counts": "6 10 12 12x2 10", "round": 14, "az": 92, "dir": [1, 0.1, -0.1], "flatten": 0.7},
-    "hair": {"colour": "white", "round": 6.5, "count": 150, "length_mm": 36, "mm": 2.4, "curl": 90, "droop": 0.25,
-             "spread": 0.9, "bangs": False, "az": (62, 85, 110, 135, 160, 180, -160, -135, -110, -85, -62),
-             "more": [{"points": [[18.4, -30], [18.9, -10], [18.9, 10], [18.4, 30]], "count": 30, "length_mm": 9,
-                       "droop": 0.95, "seed": 5},
-                      {"points": [[3.5, 40], [2.5, 120], [2.5, -120], [3.5, -40]], "count": 40, "length_mm": 30,
-                       "droop": 0.1, "seed": 8}]},
+    "hat": {"counts": "6 12 18 24 30 36 42 48 54 56 56x5", "colour": "white", "lean": [0, 0, -0.55], "pad": 1.0},
+    "crest": {"counts": "4 7 8 8x3 6", "colour": "white", "at": [[18.3, 13]], "dir": [1, -0.45, 0.55]},
+    "fuzz": {"hat": {"length_mm": 24, "density": 26, "curl": 1.0, "splay": 1.0, "droop": 0.0, "fibre_mm": 1.0},
+             "crest": {"length_mm": 7, "density": 60, "curl": 0.5, "droop": 0.5, "fibre_mm": 0.7}},
     "arm": {"counts": "6 12 12x3 9 9x26", "colour": "red", "hand_colour": "skin", "zones": [((1, 5), 'skin'), ((6, 7), 'white')],
             "fingers": {"n": 3}, "at": {"round": 15.5, "az": 85}},
     "leg": {"counts": "8 10 10x24", "colour": "navy", "at": {"round": 2.6, "az": 38},
@@ -800,6 +806,8 @@ RABBIT = {
     "leg": {"counts": "ch5 14 18 18x4 12 9 9x6", "colour": "fur", "zones": [((1, 2), 'white')], "stuff": "medium",
             "at": {"round": 3, "az": 40}},
     "tail": {"counts": "6 12 12x2 8", "colour": "white", "end": "closed", "at": [[4, 180]], "dir": [0, 0.1, -1]},
+    "fuzz": {k_: {"length_mm": 3.2, "density": 70, "curl": 0.5, "fibre_mm": 0.4, "clear_mm": 3} for k_ in
+             ("body", "head", "ear", "arm", "leg")} | {"tail": {"length_mm": 8, "density": 90, "curl": 0.8}},
     "extra_face": [{"type": "satin", "on": "muzzle", "at": {"round": 1.4, "az": 0}, "width_mm": 7, "height_mm": 5,
                     "shape": "triangle", "colour": "pink", "lift_mm": 0.5}],
 }
@@ -825,10 +833,10 @@ DONKEY = {
             "at": {"round": 6, "az": 28}},
     "tail": {"counts": "4 6 6x12", "colour": "coat", "zones": [((1, 4), 'mane')], "at": [[2, 180]],
              "dir": [-0.4, 0.3, -0.8], "bend": {"deg": 80, "at": 9, "over": 5, "toward": [0, -1, 0]}},
-    "hair": {"colour": "mane", "round": 2.0, "count": 34, "length_mm": 14, "mm": 2.2, "curl": 20, "droop": 0.3,
-             "bangs": False, "az": (150, 180, -150), "more": [{"points": [[5, 180], [9, 180], [12, 180]],
-                                                                  "count": 26, "length_mm": 14, "droop": 0.3,
-                                                                  "seed": 2}]},
+    "crest": {"counts": "6 10 12 12x7 8", "colour": "mane", "flatten": 0.6, "at": [[3.2, 180]], "dir": [0, 0.75, -1],
+              "bend": {"deg": 70, "at": 5, "over": 6, "toward": [0, -1, -0.2]}},
+    "fuzz": {"crest": {"length_mm": 11, "density": 70, "curl": 0.8, "fibre_mm": 0.7},
+             "tail": {"length_mm": 5, "density": 50, "colour": "mane"}},
     "extra_face": [{"type": "stitch", "on": "muzzle", "points": [[1.8, 28], [2.8, 42]], "colour": "dark",
                     "thickness_mm": 2.2, "mirror": True}],
 }

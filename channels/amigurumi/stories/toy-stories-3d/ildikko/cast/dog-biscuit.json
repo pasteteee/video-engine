@@ -482,6 +482,18 @@
    "lift_mm": 0.8
   }
  ],
+ "_fuzz": {
+  "ear": {
+   "length_mm": 5,
+   "density": 55,
+   "curl": 0.7,
+   "droop": 0.3
+  },
+  "tail": {
+   "length_mm": 5,
+   "density": 55
+  }
+ },
  "googly_eyes": [
   {
    "at": {

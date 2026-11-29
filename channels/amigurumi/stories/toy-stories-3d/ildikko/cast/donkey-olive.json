@@ -123,6 +123,30 @@
    ]
   },
   {
+   "id": "crest",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 7",
+    "8"
+   ],
+   "colour": "mane",
+   "end": "open",
+   "stuff": "medium",
+   "flatten": 0.6,
+   "bend": {
+    "deg": 70,
+    "at": 5,
+    "over": 6,
+    "toward": [
+     0,
+     -1,
+     -0.2
+    ]
+   }
+  },
+  {
    "id": "arm_L",
    "rounds": [
     "mr 8",
@@ -328,6 +352,19 @@
    ]
   },
   {
+   "part": "crest",
+   "on": "head",
+   "at": {
+    "round": 3.2,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.75,
+    -1
+   ]
+  },
+  {
    "part": "arm_L",
    "on": "body",
    "at": {
@@ -423,58 +460,6 @@
    ]
   },
   {
-   "type": "fringe",
-   "on": "head",
-   "colour": "mane",
-   "count": 34,
-   "length_mm": 14,
-   "thickness_mm": 2.2,
-   "droop": 0.3,
-   "curl": 20,
-   "spread": 0.35,
-   "seed": 4,
-   "points": [
-    [
-     2.0,
-     150
-    ],
-    [
-     2.0,
-     180
-    ],
-    [
-     2.0,
-     -150
-    ]
-   ]
-  },
-  {
-   "type": "fringe",
-   "on": "head",
-   "colour": "mane",
-   "count": 26,
-   "length_mm": 14,
-   "thickness_mm": 2.2,
-   "droop": 0.3,
-   "curl": 20,
-   "spread": 0.35,
-   "seed": 2,
-   "points": [
-    [
-     5,
-     180
-    ],
-    [
-     9,
-     180
-    ],
-    [
-     12,
-     180
-    ]
-   ]
-  },
-  {
    "type": "stitch",
    "on": "muzzle",
    "points": [
@@ -492,6 +477,19 @@
    "mirror": true
   }
  ],
+ "_fuzz": {
+  "crest": {
+   "length_mm": 11,
+   "density": 70,
+   "curl": 0.8,
+   "fibre_mm": 0.7
+  },
+  "tail": {
+   "length_mm": 5,
+   "density": 50,
+   "colour": "mane"
+  }
+ },
  "googly_eyes": [
   {
    "at": {

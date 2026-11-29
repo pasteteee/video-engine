@@ -62,6 +62,9 @@ def export(tid, height=None, ku=4, kv=4, relief=0.6, dest=None):
     tuck(out, sp)
     backing(out, sp)
     reorient(out)
+    if sp.get('_fuzz'):
+        from ildikko import add_fuzz
+        add_fuzz(out, sp)
     if sp.get('_lids'):
         from ildikko import add_lids
         add_lids(out, sp)
