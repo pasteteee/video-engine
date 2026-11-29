@@ -1,0 +1,351 @@
+{
+ "name": "dog_bruno",
+ "title": "Bruno the Dog",
+ "style": "ildikko",
+ "description": "Bruno the Dog: has never met a stranger. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: happy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#d9a066",
+  "muz": "#f6e7cf",
+  "lid": "#e9bd88",
+  "dark": "#3a2620",
+  "eyewhite": "#ffffff",
+  "pink": "#f08aa0",
+  "feet": "#d9a066",
+  "tuft": "#7a4a2a",
+  "nose": "#2b1a14",
+  "acc": "#3a2620",
+  "belly": "#d9a066",
+  "earc": "#7a4a2a"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "even 4",
+    "dec 6 to 30 every 3",
+    "even 1",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 4",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 16"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 70,
+    "at": 13,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "blo 12",
+    "9",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 35,
+    "at": 6,
+    "over": 3,
+    "toward": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "feet"
+    }
+   ]
+  },
+  {
+   "id": "muzzle",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 3",
+    "21",
+    "even 2"
+   ],
+   "colour": "muz",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "6"
+   ],
+   "colour": "nose",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "ear",
+   "preset": "ear",
+   "kind": "lop",
+   "colour": "earc",
+   "end": "open",
+   "stuff": "none",
+   "max": 16,
+   "length": 20
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.12,
+    1,
+    0.1
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 88
+   },
+   "dir": [
+    0.5,
+    -1,
+    0.25
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 30
+   },
+   "dir": [
+    0.25,
+    -0.15,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "muzzle",
+   "on": "head",
+   "at": {
+    "round": 13,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.3,
+    1
+   ],
+   "conform_span": 2.5
+  },
+  {
+   "part": "nose",
+   "on": "muzzle",
+   "at": {
+    "round": 1,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.2,
+    1
+   ],
+   "sink": 2
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 7,
+    "az": 78
+   },
+   "dir": [
+    1,
+    0.1,
+    -0.1
+   ],
+   "mirror": true
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 7,
+    "az": 22
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 20,
+   "lid": 0.18,
+   "tilt": 8,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.12,
+   "gaze": [
+    0.15,
+    0.05
+   ],
+   "L": {
+    "lid": 0.18,
+    "tilt": 6.5,
+    "gaze": [
+     0.19,
+     0.03
+    ]
+   },
+   "R": {
+    "lid": 0.18,
+    "tilt": 6.4,
+    "gaze": [
+     0.14,
+     0.1
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "muzzle",
+   "at": {
+    "round": 5.88,
+    "az": 180
+   },
+   "width_mm": 13,
+   "height_mm": 7,
+   "shape": "oval",
+   "colour": "dark",
+   "id": "mouthhole"
+  },
+  {
+   "type": "satin",
+   "on": "muzzle",
+   "at": {
+    "round": 6.38,
+    "az": 180
+   },
+   "width_mm": 6,
+   "height_mm": 3,
+   "shape": "oval",
+   "colour": "pink",
+   "id": "tongue",
+   "lift_mm": 0.5
+  },
+  {
+   "type": "fringe",
+   "on": "head",
+   "points": [
+    [
+     2.5,
+     -140
+    ],
+    [
+     1.4,
+     -80
+    ],
+    [
+     1.2,
+     0
+    ],
+    [
+     1.4,
+     80
+    ],
+    [
+     2.5,
+     140
+    ]
+   ],
+   "count": 24,
+   "length_mm": 20,
+   "thickness_mm": 1.1,
+   "droop": 0.05,
+   "curl": 110,
+   "spread": 0.5,
+   "colour": "tuft",
+   "seed": 29
+  }
+ ]
+}

@@ -1,0 +1,603 @@
+{
+ "name": "elf_fritzi",
+ "title": "Fritzi the Elf",
+ "style": "ildikko",
+ "description": "Fritzi the Elf: lies on his tummy with his chin in his hand, waiting for someone to notice the present he wrapped himself. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches; red mohair hair, a pointed hat with a pompom, striped stockings. Mood: dreamy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#f1c7a6",
+  "lid": "#e6a98a",
+  "green": "#2f8a3a",
+  "red": "#d3262c",
+  "white": "#f7f4ee",
+  "boot": "#1f1c22",
+  "dark": "#2a1a16",
+  "hair": "#c81e1e",
+  "eyewhite": "#ffffff",
+  "belt": "#1f1c22",
+  "gold": "#e8b83a",
+  "box": "#7fb0e0",
+  "ribbon": "#f7f4ee"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "even 2",
+    "30",
+    "even 10",
+    "27",
+    "24",
+    "even 2"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "rounds": [
+      6,
+      6
+     ],
+     "colour": "belt"
+    },
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "red"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 4",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2",
+    "12",
+    "6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "ear",
+   "preset": "ear",
+   "kind": "pointed",
+   "max": 16,
+   "colour": "skin",
+   "end": "open",
+   "stuff": "none"
+  },
+  {
+   "id": "hat",
+   "rounds": [
+    "mr 4",
+    "6",
+    "even 1",
+    "9",
+    "even 1",
+    "12",
+    "even 1",
+    "15",
+    "even 1",
+    "18",
+    "21",
+    "24",
+    "30",
+    "36",
+    "42",
+    "even 3"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "none",
+   "bend": {
+    "deg": 90,
+    "at": 7,
+    "over": 5,
+    "toward": [
+     1,
+     -0.6,
+     0
+    ]
+   },
+   "colours": [
+    {
+     "rounds": [
+      17,
+      19
+     ],
+     "colour": "green"
+    }
+   ]
+  },
+  {
+   "id": "pompom",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "6"
+   ],
+   "colour": "green",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 6",
+    "inc 5 to 22",
+    "even 3",
+    "16",
+    "12",
+    "9",
+    "even 24"
+   ],
+   "colour": "white",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      7
+     ],
+     "colour": "boot"
+    },
+    {
+     "rounds": [
+      9,
+      10
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      13,
+      14
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      17,
+      18
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      21,
+      22
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      25,
+      26
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      29,
+      31
+     ],
+     "colour": "green"
+    }
+   ],
+   "bend": {
+    "deg": 105,
+    "at": 22,
+    "over": 4,
+    "toward": [
+     0,
+     1,
+     0.2
+    ]
+   }
+  },
+  {
+   "id": "bootpom",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 1",
+    "6"
+   ],
+   "colour": "red",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm_prop",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 3",
+    "8",
+    "even 18"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "skin"
+    },
+    {
+     "rounds": [
+      6,
+      7
+     ],
+     "colour": "red"
+    }
+   ],
+   "bend": {
+    "deg": 125,
+    "at": 16,
+    "over": 3,
+    "toward": [
+     0.3,
+     1,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "arm_flat",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 3",
+    "8",
+    "even 18"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "skin"
+    },
+    {
+     "rounds": [
+      6,
+      7
+     ],
+     "colour": "red"
+    }
+   ],
+   "bend": {
+    "deg": 55,
+    "at": 16,
+    "over": 3,
+    "toward": [
+     -0.4,
+     -0.2,
+     1
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.2,
+    0.9,
+    0.55
+   ],
+   "sink": 12,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "nose",
+   "on": "head",
+   "at": {
+    "round": 12,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.25,
+    1
+   ],
+   "sink": 3
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 9,
+    "az": 85
+   },
+   "dir": [
+    1,
+    0.25,
+    -0.3
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "hat",
+   "on": "head",
+   "at": {
+    "round": 2,
+    "az": 0
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    -0.2
+   ],
+   "sink": 5,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "pompom",
+   "on": "hat",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    -1,
+    -0.4
+   ],
+   "sink": 2
+  },
+  {
+   "part": "arm_prop",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": -80
+   },
+   "dir": [
+    -0.35,
+    -0.9,
+    0.5
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_flat",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 80
+   },
+   "dir": [
+    0.45,
+    -0.7,
+    0.8
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 30
+   },
+   "dir": [
+    0.2,
+    -0.15,
+    -1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "bootpom",
+   "on": "leg",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    0.6,
+    -1
+   ],
+   "mirror": true,
+   "sink": 2
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 7,
+    "az": 22
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 19,
+   "lid": 0.22,
+   "tilt": 14,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "L": {
+    "gaze": [
+     0.35,
+     -0.32
+    ],
+    "lid": 0.2
+   },
+   "R": {
+    "gaze": [
+     0.25,
+     -0.38
+    ],
+    "lid": 0.26,
+    "tilt": 6
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     15.5,
+     -40
+    ],
+    [
+     17,
+     -24
+    ],
+    [
+     17.6,
+     0
+    ],
+    [
+     17,
+     24
+    ],
+    [
+     15.5,
+     40
+    ]
+   ]
+  },
+  {
+   "type": "fringe",
+   "on": "head",
+   "points": [
+    [
+     9,
+     -120
+    ],
+    [
+     6,
+     -140
+    ],
+    [
+     4,
+     -160
+    ],
+    [
+     4,
+     180
+    ],
+    [
+     4,
+     160
+    ],
+    [
+     6,
+     140
+    ],
+    [
+     9,
+     120
+    ]
+   ],
+   "count": 50,
+   "length_mm": 16,
+   "thickness_mm": 1.0,
+   "droop": 0.35,
+   "curl": 200,
+   "spread": 0.5,
+   "colour": "hair",
+   "seed": 11
+  },
+  {
+   "type": "fringe",
+   "on": "head",
+   "points": [
+    [
+     5,
+     -60
+    ],
+    [
+     4.5,
+     -25
+    ],
+    [
+     4.5,
+     25
+    ],
+    [
+     5,
+     60
+    ]
+   ],
+   "count": 20,
+   "length_mm": 12,
+   "thickness_mm": 1.0,
+   "droop": 0.3,
+   "curl": 220,
+   "spread": 0.5,
+   "colour": "hair",
+   "seed": 12
+  }
+ ]
+}

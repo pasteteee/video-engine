@@ -1,0 +1,203 @@
+{
+ "name": "potato_pola",
+ "title": "Pola the Potato",
+ "style": "ildikko",
+ "description": "Pola the Potato: a couch potato by profession. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: sleepy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#c99a5e",
+  "lid": "#e0bd8a",
+  "dark": "#3a1020",
+  "eyewhite": "#ffffff",
+  "pink": "#f58aa8",
+  "acc": "#8a6238",
+  "tuft": "#ffffff",
+  "belly": "#c99a5e",
+  "leaf": "#3f8f2a",
+  "stem": "#6b4426"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "ch 11",
+    "inc 6 to 46",
+    "inc 6 to 64 every 2",
+    "even 10",
+    "dec 6 to 46 every 2",
+    "dec 4 to 42",
+    "dec 6 to 18",
+    "12",
+    "6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 60,
+    "at": 10,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 7",
+    "18",
+    "even 3",
+    "12",
+    "10",
+    "even 10"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "acc"
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 17,
+    "az": 84
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.5
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 30,
+    "az": 32
+   },
+   "dir": [
+    0.3,
+    -0.4,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "body",
+   "at": {
+    "round": 10,
+    "az": 17
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 24,
+   "lid": 0.66,
+   "tilt": 12,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.14,
+   "gaze": [
+    0.1,
+    0.1
+   ],
+   "L": {
+    "lid": 0.63,
+    "tilt": 16.4,
+    "gaze": [
+     0.11,
+     0.1
+    ]
+   },
+   "R": {
+    "lid": 0.68,
+    "tilt": 13.1,
+    "gaze": [
+     0.07,
+     0.09
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     18.364,
+     -14
+    ],
+    [
+     18.604,
+     -7
+    ],
+    [
+     18.664,
+     0
+    ],
+    [
+     18.604,
+     7
+    ],
+    [
+     18.364,
+     14
+    ]
+   ]
+  }
+ ]
+}

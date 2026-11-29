@@ -1,0 +1,259 @@
+{
+ "name": "eggplant_aubrey",
+ "title": "Aubrey the Eggplant",
+ "style": "ildikko",
+ "description": "Aubrey the Eggplant: knows what you did with the parmesan. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: sly.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#6a3a8a",
+  "lid": "#a57ac4",
+  "dark": "#3a1020",
+  "eyewhite": "#ffffff",
+  "pink": "#f58aa8",
+  "acc": "#3f8f2a",
+  "tuft": "#ffffff",
+  "belly": "#6a3a8a",
+  "leaf": "#3f8f2a",
+  "stem": "#6b4426"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "ch 11",
+    "inc 6 to 46",
+    "inc 6 to 64 every 2",
+    "even 10",
+    "dec 6 to 46 every 2",
+    "dec 4 to 42",
+    "dec 6 to 18",
+    "12",
+    "6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 60,
+    "at": 10,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 7",
+    "18",
+    "even 3",
+    "12",
+    "10",
+    "even 10"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "acc"
+    }
+   ]
+  },
+  {
+   "id": "stem",
+   "rounds": [
+    "mr 4",
+    "even 5"
+   ],
+   "colour": "stem",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 30,
+    "at": 2,
+    "over": 2,
+    "toward": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "leaf",
+   "preset": "ear",
+   "kind": "pointed",
+   "max": 13,
+   "colour": "leaf",
+   "end": "open",
+   "stuff": "none",
+   "spoon": 0.3
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 17,
+    "az": 84
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.5
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 30,
+    "az": 32
+   },
+   "dir": [
+    0.3,
+    -0.4,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "stem",
+   "on": "body",
+   "at": {
+    "round": 1,
+    "az": 0
+   },
+   "dir": [
+    0.1,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "leaf",
+   "on": "body",
+   "at": {
+    "round": 2.2,
+    "az": 40
+   },
+   "dir": [
+    1,
+    0.6,
+    0.1
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "body",
+   "at": {
+    "round": 10,
+    "az": 17
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 24,
+   "lid": 0.42,
+   "tilt": 10,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.0,
+   "gaze": [
+    0.22,
+    0.0
+   ],
+   "L": {
+    "lid": 0.37,
+    "tilt": 7.5,
+    "gaze": [
+     0.21,
+     0.05
+    ]
+   },
+   "R": {
+    "lid": 0.45,
+    "tilt": 12.6,
+    "gaze": [
+     0.16,
+     0.01
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     18.0,
+     -14
+    ],
+    [
+     18.8,
+     -7
+    ],
+    [
+     19.0,
+     0
+    ],
+    [
+     18.8,
+     7
+    ],
+    [
+     18.0,
+     14
+    ]
+   ]
+  }
+ ]
+}

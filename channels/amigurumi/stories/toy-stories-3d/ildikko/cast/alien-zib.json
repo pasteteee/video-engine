@@ -1,0 +1,217 @@
+{
+ "name": "alien_zib",
+ "title": "Zib the Alien",
+ "style": "ildikko",
+ "description": "Zib the Alien: came in peace, stayed for the biscuits. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: happy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#9fdc5a",
+  "lid": "#cdf09a",
+  "dark": "#3a1020",
+  "eyewhite": "#ffffff",
+  "pink": "#f58aa8",
+  "acc": "#7a3fb0",
+  "tuft": "#ffffff",
+  "belly": "#9fdc5a",
+  "leaf": "#3f8f2a",
+  "stem": "#6b4426"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 42",
+    "inc 6 to 54 every 2",
+    "even 12",
+    "dec 6 to 42 every 2",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 7",
+    "18",
+    "even 3",
+    "12",
+    "10",
+    "even 10"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "acc"
+    }
+   ]
+  },
+  {
+   "id": "antenna",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 1",
+    "6",
+    "4",
+    "even 8"
+   ],
+   "colour": "acc",
+   "end": "open",
+   "stuff": "light"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 15,
+    "az": 84
+   },
+   "dir": [
+    1,
+    0.9,
+    0.35
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 25,
+    "az": 32
+   },
+   "dir": [
+    0.3,
+    -0.4,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "antenna",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 35
+   },
+   "dir": [
+    0.5,
+    1,
+    0
+   ],
+   "mirror": true
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "body",
+   "at": {
+    "round": 9,
+    "az": 17
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 24,
+   "lid": 0.18,
+   "tilt": 8,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.12,
+   "gaze": [
+    0.15,
+    0.05
+   ],
+   "L": {
+    "lid": 0.2,
+    "tilt": 5.4,
+    "gaze": [
+     0.18,
+     0.09
+    ]
+   },
+   "R": {
+    "lid": 0.2,
+    "tilt": 4.9,
+    "gaze": [
+     0.2,
+     0.08
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": 0
+   },
+   "width_mm": 30,
+   "height_mm": 12,
+   "shape": "oval",
+   "colour": "dark",
+   "id": "mouthhole"
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 17.1,
+    "az": 4
+   },
+   "width_mm": 11,
+   "height_mm": 4,
+   "shape": "oval",
+   "colour": "pink",
+   "id": "tongue",
+   "lift_mm": 0.6
+  }
+ ]
+}
