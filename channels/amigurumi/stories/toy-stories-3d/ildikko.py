@@ -27,13 +27,14 @@ import math
 STYLE = {
     'ildikko': dict(
         # cotton: tight, crisp V stitches with a slight sheen, colours clean and bright
-        yarn=dict(YARN_BUMP=1.1, YARN_DIST=0.0026, YARN_AO=0.9, YARN_SHEEN=0.22, YARN_SAT=1.3),
+        yarn=dict(YARN_BUMP=1.1, YARN_DIST=0.0026, YARN_AO=0.9, YARN_SHEEN=0.22, YARN_SAT=1.08),
         rough=0.72, subsurface=0.04,
         # black safety eyes read black in a white studio: less mirror, one soft catchlight
         eye_rough=0.22, eye_coat=0.35, eye_spec=0.2,
         tile='_cotton',            # stitch_tile.py cotton: tight sc with the round bar
         studio='white',
-        look='AgX - Medium High Contrast',
+        # AgX turns saturated cotton reds coral; the plain display transform keeps them deep, as on her photos
+        view='Standard', look='None', exposure=-0.62,
     ),
 }
 

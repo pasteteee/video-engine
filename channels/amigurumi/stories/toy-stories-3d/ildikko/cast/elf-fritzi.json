@@ -11,14 +11,14 @@
   "thickness_mm": 1.7
  },
  "colours": {
-  "skin": "#f3c9a5",
-  "green": "#3c8a2e",
-  "red": "#cf2027",
+  "skin": "#efc19b",
+  "green": "#1f7a2c",
+  "red": "#b3121a",
   "white": "#f6f3ec",
-  "black": "#1e1b1f",
-  "hair": "#c9281f",
-  "pink": "#ef8f8a",
-  "nose": "#eeb893",
+  "black": "#19171a",
+  "hair": "#b8160f",
+  "pink": "#e8807c",
+  "nose": "#e9b08a",
   "eyewhite": "#ffffff",
   "dark": "#1c1718"
  },
@@ -202,13 +202,14 @@
    "id": "brim",
    "rounds": [
     "ring 52",
+    "54",
+    "58",
+    "62",
+    "64",
     "even 1",
-    "56",
-    "60",
-    "even 1",
-    "shells 5 every 4"
+    "60"
    ],
-   "colour": "green",
+   "colour": "white",
    "end": "open",
    "stuff": "none"
   },
@@ -220,7 +221,7 @@
     "even 2",
     "6"
    ],
-   "colour": "green",
+   "colour": "white",
    "end": "closed",
    "stuff": "firm"
   },
@@ -228,11 +229,29 @@
    "id": "braid",
    "rounds": [
     "mr 6",
-    "9",
+    "10",
     "even 2",
     "6",
     "8",
-    "even 20"
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "10",
+    "8",
+    "even 1"
    ],
    "colour": "hair",
    "end": "open",

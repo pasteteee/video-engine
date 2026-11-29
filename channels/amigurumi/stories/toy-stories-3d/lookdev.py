@@ -83,7 +83,7 @@ cd.clip_start = 0.002
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = a.samples
 sc.cycles.use_denoising = True
 sc.render.resolution_x = sc.render.resolution_y = a.px
-sc.view_settings.view_transform = 'AgX'
+sc.view_settings.view_transform = os.environ.get('VIEW', ST.get('view', 'AgX'))
 try:
     sc.view_settings.look = os.environ.get('LOOK', ST.get('look', 'AgX - Medium High Contrast'))
 except Exception:
@@ -96,7 +96,7 @@ if studio == 'white':
     # a long lens (85 mm) close to the toy's eye level, as a product photographer shoots a small toy
     VIEWS.update({'front': (0, H * 0.5, 3.4 * Wd, 85), 'q34': (35, H * 0.5, 3.4 * Wd, 85),
                   'face': (15, H * 0.74, 2.0 * H, 70)})
-    sc.view_settings.exposure = float(os.environ.get('EXPOSURE', 0.1))
+    sc.view_settings.exposure = float(os.environ.get('EXPOSURE', ST.get('exposure', 0.1)))
 if a.az is not None:
     VIEWS['az'] = (a.az, H * 0.5, 2.6 * H, 40)
 EYE = None
