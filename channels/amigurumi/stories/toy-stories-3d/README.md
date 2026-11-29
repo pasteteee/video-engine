@@ -47,6 +47,16 @@ The default look is the site's cute toys. `STYLE=ildikko` switches to a second l
   eyeball ending in a rolled edge, in its own `lid_colour` (lighter or contrast, as on her toys), with `lid`
   (coverage), `tilt` (+ outer corner down: sad/sleepy, - inner corner down: angry) and an optional `lower` lid.
   `lid_style: "zone"` keeps the old painted lid.
+- v3 eye build (after comparing with her free patterns): eyeballs are egg-shaped (`egg` 1.15) and seated about a
+  third into the head (default `sink` 0.22 x size); the pupil is a low dome resting a little under the centre (the
+  lid hides at most a third of it, no painted highlight). Lids are one yarn layer thick (`lid_mm`, default
+  thickness x 1.1), lean back like a hood (`hood` 35 deg) so they run into the head, and stop at the plane between
+  two touching eyes. `socket` 0.5-0.6 adds her eye-socket cup (Frank the Frog): an open cup in `socket_colour`
+  behind the ball whose rolled rim rings the white, as on her mouse.
+- Mohair tufts and beards: amikit `fringe` face items with thin strands (`thickness_mm` ~1.1, `curl` 100+); strands
+  render as plain fibre (no stitch texture).
+- White studio (lookdev): near-white cove, 85 mm lens at eye level, depth of field focused on the eyes (`FSTOP`,
+  `EXPOSURE` env overrides).
 - Per-eye settings: `"L": {...}, "R": {...}` inside a googly_eyes entry (own gaze, lid, tilt); `"single": true` for a
   lone eye (cyclops, a monster's third eye). Pupils default to 36 % of the eyeball, set low under the lid, toward the
   nose by `gaze`; a shut lid (>= 0.9) hides the pupil.

@@ -118,7 +118,7 @@ class AmiToy:
         for o in d['parts']:
             k = self.kof(o['piece'])
             col = srgb2lin(o['C'])
-            uv = o['UV'] if o['mat'] in (0, 2) else None
+            uv = o['UV'] if o['mat'] in (0, 2) and not o['name'].startswith('fringe@') else None   # strands: plain fibre
             ob = mesh_obj(f"{key}.{o['name']}", o['V'], o['F'], col, uv, coll, M[o['mat']])
             w = ramp(o['V'], self.pieces[k], self.arm[k]['L']) if k in self.arm else None
             self.objs.append(dict(ob=ob, k=k, V=o['V'].astype(float), w=w, fid=o['fid'], mat=o['mat'], name=o['name'], N=o['N']))
@@ -200,7 +200,7 @@ class AmiToy:
             obs = []
             for o in ms:
                 k = self.kof(o['piece'])
-                uv = o['UV'] if o['mat'] in (0, 2) else None
+                uv = o['UV'] if o['mat'] in (0, 2) and not o['name'].startswith('fringe@') else None   # strands: plain fibre
                 ob = mesh_obj(f"{self.key}.{st}.{o['name']}", o['V'], o['F'], srgb2lin(o['C']), uv, coll, M[o['mat']])
                 obs.append((ob, k))
             self.swaps[st] = obs
@@ -420,7 +420,7 @@ class Prop:
         self.objs = []
         self.parts = d['parts']
         for o in d['parts']:
-            uv = o['UV'] if o['mat'] in (0, 2) else None
+            uv = o['UV'] if o['mat'] in (0, 2) and not o['name'].startswith('fringe@') else None   # strands: plain fibre
             self.objs.append(mesh_obj(f"{key}.{o['name']}", o['V'], o['F'], srgb2lin(o['C']), uv, coll, M[o['mat']]))
         self.height = d['height']
 

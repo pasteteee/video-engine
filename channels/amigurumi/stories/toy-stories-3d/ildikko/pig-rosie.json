@@ -9,13 +9,14 @@
   "thickness_mm": 1.7
  },
  "colours": {
-  "pink": "#f3a7b5",
-  "deep": "#e07f93",
+  "pink": "#f291a5",
+  "deep": "#e0607e",
   "hoof": "#6b4a4a",
   "dark": "#5a3036",
   "blue": "#4a7fc1",
   "white": "#ffffff",
-  "lidpig": "#f8c4cf"
+  "lidpig": "#fbd0d9",
+  "tuft": "#fbe3ea"
  },
  "parts": [
   {
@@ -31,38 +32,7 @@
    ],
    "colour": "pink",
    "end": "open",
-   "stuff": "firm",
-   "colours": [
-    {
-     "rounds": [
-      5,
-      16
-     ],
-     "colour": "blue"
-    },
-    {
-     "rounds": [
-      5,
-      16
-     ],
-     "az": [
-      -60,
-      -40
-     ],
-     "colour": "white"
-    },
-    {
-     "rounds": [
-      5,
-      16
-     ],
-     "az": [
-      40,
-      60
-     ],
-     "colour": "white"
-    }
-   ]
+   "stuff": "firm"
   },
   {
    "id": "head",
@@ -94,29 +64,27 @@
    "id": "ear",
    "rounds": [
     "mr 4",
-    "8",
+    "6",
+    "9",
     "12",
-    "16",
-    "20",
-    "even 3",
+    "15",
     "18",
-    "15"
+    "even 2"
    ],
    "colour": "pink",
    "end": "open",
    "stuff": "none",
    "spoon": 0.4,
    "bend": {
-    "deg": 70,
-    "at": 4,
-    "over": 2
-   },
-   "colours": [
-    {
-     "inner": true,
-     "colour": "deep"
-    }
-   ]
+    "deg": 80,
+    "at": 3,
+    "over": 2,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "id": "arm",
@@ -138,7 +106,17 @@
      ],
      "colour": "hoof"
     }
-   ]
+   ],
+   "bend": {
+    "deg": 60,
+    "at": 8,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "id": "leg",
@@ -290,32 +268,18 @@
     1
    ],
    "size": 27,
-   "lid": 0.36,
+   "lid": 0.24,
    "tilt": 10,
    "skin": "pink",
-   "sink": 0.8,
    "gaze": [
     0.22,
     0.0
    ],
-   "lid_colour": "lidpig"
+   "lid_colour": "lidpig",
+   "socket": 0.58
   }
  ],
  "face": [
-  {
-   "type": "satin",
-   "on": "snout",
-   "at": {
-    "round": 1.5,
-    "az": 90
-   },
-   "width_mm": 5,
-   "height_mm": 8,
-   "shape": "oval",
-   "colour": "dark",
-   "mirror": true,
-   "id": "nostril"
-  },
   {
    "type": "stitch",
    "on": "head",
@@ -344,6 +308,50 @@
    "colour": "dark",
    "thickness_mm": 1.8,
    "id": "mouth"
+  },
+  {
+   "type": "stitch",
+   "on": "snout",
+   "points": [
+    [
+     2.0,
+     62
+    ],
+    [
+     2.0,
+     118
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 2.2,
+   "mirror": true,
+   "id": "nostril"
+  },
+  {
+   "type": "fringe",
+   "on": "head",
+   "points": [
+    [
+     1.5,
+     -90
+    ],
+    [
+     1.2,
+     0
+    ],
+    [
+     1.5,
+     90
+    ]
+   ],
+   "count": 18,
+   "length_mm": 18,
+   "thickness_mm": 1.1,
+   "droop": 0.1,
+   "curl": 120,
+   "spread": 0.5,
+   "colour": "tuft",
+   "seed": 4
   }
  ]
 }

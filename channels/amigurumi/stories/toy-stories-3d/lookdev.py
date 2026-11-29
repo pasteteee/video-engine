@@ -55,7 +55,7 @@ if studio == 'white':
     for poly in me.polygons:
         poly.use_smooth = True
     cv = bpy.data.objects.new('cove', me); sc.collection.objects.link(cv)
-    cv.data.materials.append(plain('backdrop', (0.8, 0.8, 0.8), rough=0.95)[0])
+    cv.data.materials.append(plain('backdrop', (0.94, 0.94, 0.95), rough=0.95)[0])
     w = sc.world or bpy.data.worlds.new('w'); sc.world = w
     w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1)
     w.node_tree.nodes['Background'].inputs[1].default_value = 0.35
@@ -93,16 +93,35 @@ VIEWS = {'front': (0, H * 0.5, 2.6 * H, 40), 'q34': (35, H * 0.5, 2.6 * H, 40), 
 if studio == 'white':
     # product framing: the toy fills the frame
     Wd = max(H, toy.width * MM * 0.9)                   # wide toys (arms up) still fit
-    VIEWS.update({'front': (0, H * 0.5, 2.0 * Wd, 40), 'q34': (35, H * 0.5, 2.0 * Wd, 40)})
+    # a long lens (85 mm) close to the toy's eye level, as a product photographer shoots a small toy
+    VIEWS.update({'front': (0, H * 0.5, 3.4 * Wd, 85), 'q34': (35, H * 0.5, 3.4 * Wd, 85),
+                  'face': (15, H * 0.74, 2.0 * H, 70)})
+    sc.view_settings.exposure = float(os.environ.get('EXPOSURE', 0.1))
 if a.az is not None:
     VIEWS['az'] = (a.az, H * 0.5, 2.6 * H, 40)
+EYE = None
+_ec = [x['ob'].matrix_world @ Vector(np.asarray(x['V']).mean(0)) for x in toy.objs if x['mat'] == 1]
+if _ec:
+    bpy.context.view_layer.update()
+    _ec = [x['ob'].matrix_world @ Vector(np.asarray(x['V']).mean(0)) for x in toy.objs if x['mat'] == 1]
+    EYE = sum(_ec, Vector()) / len(_ec)
 for v in a.views.split(','):
     az, tz, d, lens = VIEWS[v]
     tg = Vector((0, 0, tz))
-    p = tg + Vector((d * math.sin(math.radians(az)), -d * math.cos(math.radians(az)), d * 0.18))
+    el = 0.06 if studio == 'white' else 0.18        # product photo: camera near the toy's eye level
+    p = tg + Vector((d * math.sin(math.radians(az)), -d * math.cos(math.radians(az)), d * el))
     cam.location = p
     cam.rotation_euler = (tg - p).to_track_quat('-Z', 'Y').to_euler()
     cd.lens = lens
+    if studio == 'white':
+        # shallow depth of field focused on the eyes: reads as a small real object
+        cd.dof.use_dof = True
+        if EYE is not None:                          # focus plane through the eyes
+            fwd = (tg - p).normalized()
+            cd.dof.focus_distance = max(0.01, (EYE - p).dot(fwd))
+        else:
+            cd.dof.focus_distance = (tg - p).length * 0.92
+        cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 4.0 if v == 'face' else 5.6))
     sc.render.filepath = os.path.abspath(f'{a.out}_{v}.png')
     bpy.ops.render.render(write_still=True)
     print('wrote', sc.render.filepath, flush=True)

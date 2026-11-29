@@ -9,8 +9,8 @@
   "thickness_mm": 1.7
  },
  "colours": {
-  "flesh": "#cfe37a",
-  "skin": "#3f6b2a",
+  "flesh": "#c8e06a",
+  "skin": "#2f5e22",
   "lid": "#e5f0a4",
   "pit": "#8a5232",
   "dark": "#2b1d12",
@@ -68,14 +68,24 @@
    "id": "arm",
    "rounds": [
     "mr 6",
-    "9",
+    "10",
     "even 2",
-    "8",
+    "7",
     "even 14"
    ],
    "colour": "skin",
    "end": "open",
-   "stuff": "light"
+   "stuff": "light",
+   "bend": {
+    "deg": 60,
+    "at": 9,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "id": "leg",
@@ -91,16 +101,6 @@
    "colour": "skin",
    "end": "open",
    "stuff": "medium"
-  },
-  {
-   "id": "cheek",
-   "rounds": [
-    "mr 6",
-    "12"
-   ],
-   "colour": "pink",
-   "end": "open",
-   "stuff": "none"
   }
  ],
  "assembly": [
@@ -124,19 +124,7 @@
     -0.1,
     1
    ],
-   "sink": 7
-  },
-  {
-   "part": "cheek",
-   "on": "body",
-   "at": {
-    "round": 22.5,
-    "az": 42
-   },
-   "applique": true,
-   "mirror": true,
-   "pad": 2,
-   "lift": 0.8
+   "sink": 10
   },
   {
    "part": "arm",
@@ -171,12 +159,12 @@
   {
    "on": "body",
    "at": {
-    "round": 27,
+    "round": 24,
     "az": 15
    },
    "dir": [
-    0.25,
     0.2,
+    0.35,
     1
    ],
    "size": 22,
@@ -188,8 +176,7 @@
     -0.3
    ],
    "lid_colour": "lid",
-   "skin": "flesh",
-   "sink": 0.5
+   "skin": "flesh"
   }
  ],
  "face": [
@@ -199,23 +186,27 @@
    "on": "body",
    "points": [
     [
-     20.5,
+     19.4,
      -12
     ],
     [
-     19.8,
-     -6
+     18.9,
+     -7
     ],
     [
-     19.6,
-     0
+     19.3,
+     -2
     ],
     [
-     19.8,
-     6
+     18.9,
+     3
     ],
     [
-     20.5,
+     19.3,
+     8
+    ],
+    [
+     18.9,
      12
     ]
    ],

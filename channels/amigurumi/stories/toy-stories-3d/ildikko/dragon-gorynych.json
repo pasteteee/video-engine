@@ -61,7 +61,7 @@
     "mr 6",
     "12",
     "15",
-    "even 9"
+    "even 13"
    ],
    "colour": "green",
    "end": "open",
@@ -84,9 +84,14 @@
   {
    "id": "snout",
    "rounds": [
-    "ch 10",
-    "inc 4 to 28",
-    "even 7"
+    "mr 6",
+    "12",
+    "18",
+    "even 3",
+    "21",
+    "even 4",
+    "24",
+    "even 2"
    ],
    "colour": "green",
    "end": "open",
@@ -202,16 +207,6 @@
    "end": "open",
    "stuff": "none",
    "flatten": 0.9
-  },
-  {
-   "id": "cheek",
-   "rounds": [
-    "mr 6",
-    "12"
-   ],
-   "colour": "blushp",
-   "end": "open",
-   "stuff": "none"
   }
  ],
  "assembly": [
@@ -538,19 +533,6 @@
     0.6,
     -1
    ]
-  },
-  {
-   "part": "cheek",
-   "name": "cheekC",
-   "on": "headC",
-   "at": {
-    "round": 9,
-    "az": 55
-   },
-   "applique": true,
-   "mirror": true,
-   "pad": 2,
-   "lift": 0.8
   }
  ],
  "googly_eyes": [
@@ -574,8 +556,7 @@
    "gaze": [
     0.25,
     0.05
-   ],
-   "sink": 0.5
+   ]
   },
   {
    "id": "eyeB",
@@ -594,7 +575,6 @@
    "tilt": 0,
    "lid_colour": "lidgreen",
    "skin": "green",
-   "sink": 0.5,
    "lower": 0.1,
    "gaze": [
     0,
@@ -623,7 +603,6 @@
     0.1,
     0.0
    ],
-   "sink": 0.5,
    "L": {
     "gaze": [
      0.2,

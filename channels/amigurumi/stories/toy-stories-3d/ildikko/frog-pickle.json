@@ -9,12 +9,12 @@
   "thickness_mm": 1.7
  },
  "colours": {
-  "green": "#6fbf3c",
-  "lime": "#d6ea8a",
+  "green": "#4fa32c",
+  "lime": "#cfe57a",
   "dark": "#2f5a22",
   "rose": "#e9828a",
   "red": "#d8443c",
-  "lidfrog": "#9bd65e"
+  "lidfrog": "#8fd257"
  },
  "parts": [
   {
@@ -63,14 +63,16 @@
    "stuff": "firm",
    "colours": [
     {
-     "rounds": [
-      13,
-      30
-     ],
-     "az": [
-      -75,
-      75
-     ],
+     "ellipse": {
+      "center": [
+       21,
+       0
+      ],
+      "radii": [
+       9,
+       80
+      ]
+     },
      "colour": "lime"
     }
    ]
@@ -86,7 +88,17 @@
    ],
    "colour": "green",
    "end": "open",
-   "stuff": "light"
+   "stuff": "light",
+   "bend": {
+    "deg": 60,
+    "at": 10,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
   },
   {
    "id": "leg",
@@ -102,16 +114,6 @@
    "end": "open",
    "stuff": "light",
    "oval_axis": "front"
-  },
-  {
-   "id": "cheek",
-   "rounds": [
-    "mr 6",
-    "12"
-   ],
-   "colour": "rose",
-   "end": "open",
-   "stuff": "none"
   }
  ],
  "assembly": [
@@ -137,17 +139,6 @@
    ],
    "sink": 16,
    "sink_dir": "axis"
-  },
-  {
-   "part": "cheek",
-   "on": "head",
-   "at": {
-    "round": 14,
-    "az": 52
-   },
-   "applique": true,
-   "mirror": true,
-   "lift": 0.8
   },
   {
    "part": "arm",
@@ -193,15 +184,17 @@
     0.85
    ],
    "size": 30,
-   "lid": 0.36,
+   "lid": 0.22,
    "tilt": 8,
    "skin": "green",
-   "sink": 0.8,
    "gaze": [
     0.2,
     0.0
    ],
-   "lid_colour": "lidfrog"
+   "lid_colour": "lidfrog",
+   "sink": 6,
+   "socket": 0.55,
+   "socket_colour": "green"
   }
  ],
  "face": [
@@ -259,19 +252,6 @@
    "thickness_mm": 2.2,
    "mirror": true,
    "id": "nostril"
-  },
-  {
-   "type": "satin",
-   "on": "body",
-   "at": {
-    "round": 12,
-    "az": 0
-   },
-   "width_mm": 12,
-   "height_mm": 11,
-   "shape": "heart",
-   "colour": "red",
-   "id": "heart"
   }
  ]
 }

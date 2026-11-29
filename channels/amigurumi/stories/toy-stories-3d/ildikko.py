@@ -169,13 +169,18 @@ def expand(spec):
                     poly = [[r0, tilt]] + [[r, tilt + w] for r, w in arm] + [[nr + 0.5, tilt]] + \
                            [[r, tilt - w] for r, w in reversed(arm)]
                     part['colours'] = [{'shape': poly, 'colour': e['skin']}]
-            elif lid > 0.02 or e.get('lower', 0) > 0.02:
+            else:
                 lids.append(dict(inst=inst or pid, mirror=mir, dir=e.get('dir', [0.3, 0.3, 1]), sgn=e['_sgn'],
+                                 egg=float(e.get('egg', 1.15)), dome=float(e.get('pupil_dome', 0.45)),
                                  lid=lid, tilt=tilt, lower=float(e.get('lower', 0.0)),
                                  lower_tilt=float(e.get('lower_tilt', 0.0)),
-                                 colour=e.get('lid_colour', e['skin']), thick=float(e.get('lid_mm', st * 0.9))))
+                                 colour=e.get('lid_colour', e['skin']), thick=float(e.get('lid_mm', y.get('thickness_mm', 1.7) * 1.1)),
+                                 hood=float(e.get('hood', 35)),
+                                 socket=float(e.get('socket', 0.0)),
+                                 socket_colour=e.get('socket_colour', e.get('lid_colour', e['skin'])),
+                                 socket_thick=float(e.get('socket_mm', y.get('thickness_mm', 1.7) * 1.1))))
             ent = {'part': pid, 'on': e['on'], 'at': e['at'], 'attach': 'end', 'dir': e.get('dir', [0.3, 0.3, 1]),
-                   'mirror': mir, 'sink': e.get('sink', 4)}
+                   'mirror': mir, 'sink': e.get('sink', round(0.22 * size, 1))}   # domes seated about a third in (sink is from the ball's edge)
             if inst:
                 ent['name'] = inst
             idx = max(i for i, a in enumerate(sp['assembly']) if a['part'] == e['on'] or a.get('name') == e['on'])
@@ -185,7 +190,8 @@ def expand(spec):
             R = size / 2
             pm = float(e.get('pupil_mm', size * 0.36))
             g = e.get('gaze', [0.25, 0.0])
-            yv = min(c0, 0.75) - 0.62 * pm / (2 * R) - float(g[1])
+            # at rest a little under the centre; the lid hides at most about a third of the pupil
+            yv = min(-0.05, c0 - 0.35 * pm / (2 * R)) - float(g[1])
             xv = float(g[0])                      # toward the nose
             rr = min(0.92, math.hypot(xv, yv))
             left = -xv if mir or e['_sgn'] > 0 else xv      # toward the nose: -X on the left eye, +X on the right
@@ -195,7 +201,7 @@ def expand(spec):
                 continue
             sp.setdefault('face', []).append(
                 {'type': 'safety_eye', 'on': inst or pid, 'at': {'round': rnd, 'az': az},
-                 'size_mm': pm, 'mirror': mir, 'sink': e.get('pupil_sink', 0.5), 'highlight': e.get('highlight', 0.7),
+                 'size_mm': pm, 'mirror': mir, 'sink': e.get('pupil_sink', 0.5), 'highlight': e.get('highlight', 0.0),
                  'id': f'{inst or pid}_pupil'})
     return sp
 
@@ -206,7 +212,7 @@ def _hex(c, colours):
     return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
-def lid_mesh(c, R, n, up, side, lid, tilt, thick, st, rd, lower=False, nu=48, nv=14, nb=10):
+def lid_mesh(c, R, n, up, side, lid, tilt, thick, st, rd, lower=False, hood=0.0, nu=48, nv=14, nb=10):
     """A crocheted eyelid over a ball (c, R): a shell cap of thickness `thick` covering the part of the ball above
     (or, lower=True, below) the plane at 1-2*lid of its height seen along n, slanted by tilt degrees about n, ending in
     a rolled edge. Returns V, F, UV, N."""
@@ -214,12 +220,14 @@ def lid_mesh(c, R, n, up, side, lid, tilt, thick, st, rd, lower=False, nu=48, nv
     a = math.cos(t) * up + math.sin(t) * side          # cap axis: 'up' turned about n
     if lower:
         a = -a
-    a = a - (a @ n) * n * 0.0
+    # a hood: the cap leans back so its front edge stays put while the back of it runs into the head
+    h = math.radians(hood)
+    a = math.cos(h) * a - math.sin(h) * n
     a /= np.linalg.norm(a)
     b1 = np.cross(a, n); b1 /= np.linalg.norm(b1)
     b2 = np.cross(a, b1)
     c0 = 1 - 2 * lid
-    alpha = math.acos(max(-0.95, min(0.97, c0)))
+    alpha = min(math.pi * 0.97, math.acos(max(-0.95, min(0.97, c0))) + h)
     Ro = R + thick
     V, UV, NN = [], [], []
     phis = np.linspace(0, 2 * np.pi, nu + 1)
@@ -244,7 +252,7 @@ def lid_mesh(c, R, n, up, side, lid, tilt, thick, st, rd, lower=False, nu=48, nv
                 nrm = math.cos(be) * d + math.sin(be) * et
                 p = c + rc * d + (thick / 2) * nrm
             V.append(p); NN.append(nrm)
-            UV.append([ph * Ro * math.sin(alpha) / st, 0.0])
+            UV.append([ph * max(Ro * math.sin(th), st * 0.5) / st, 0.0])
         rows[j] = None
     V = np.array(V)
     # v: arc length along the cap / rolled edge, in rounds
@@ -268,6 +276,29 @@ def add_lids(out, sp):
     import numpy as _np
     y = sp.get('yarn', {})
     st, rd = y.get('stitch_mm', 4.0), y.get('round_mm', 3.6)
+    # every eyeball's fitted sphere, so a lid can stop at the plane between two touching eyes
+    balls = {}
+    for L in sp.get('_lids', []):
+        for inst in ([L['inst'] + '_L', L['inst'] + '_R'] if L['mirror'] else [L['inst']]):
+            b = next((o for o in out if o['name'] == inst), None)
+            if b is not None:
+                Vb = b['V'].astype(float)
+                A = _np.hstack([2 * Vb, _np.ones((len(Vb), 1))])
+                sol = _np.linalg.lstsq(A, (Vb ** 2).sum(1), rcond=None)[0]
+                balls[inst] = (sol[:3], math.sqrt(max(sol[3] + sol[:3] @ sol[:3], 1e-6)))
+
+    def clip(V, inst):
+        c, R = balls[inst]
+        for o, (c2, R2) in balls.items():
+            dd = _np.linalg.norm(c2 - c)
+            if o == inst or dd > (R + R2) * 1.15:
+                continue
+            m = (c2 - c) / dd
+            mid = c + m * dd * R / (R + R2)
+            over = (V - mid) @ m
+            V = V - _np.outer(_np.maximum(over, 0.0), m)
+        return V
+
     for L in sp.get('_lids', []):
         insts = [L['inst'] + '_L', L['inst'] + '_R'] if L['mirror'] else [L['inst']]
         for inst in insts:
@@ -288,14 +319,37 @@ def add_lids(out, sp):
             side = _np.cross(up, n)                     # toward -X for a forward n ... sign fixed below
             if side[0] * sgn < 0:
                 side = -side                            # 'side' points outward (away from the nose)
+            # egg-shaped eyeball (taller than wide, as hers): stretch it along 'up' about its centre; the lid and the
+            # pupil follow the same stretch. The pupil is a low dome (a safety eye seen from the front), not a bead.
+            k = L.get('egg', 1.0)
+            S = _np.eye(3) + (k - 1.0) * _np.outer(up, up)
+            ball['V'] = (c + (Vb - c) @ S.T).astype(_np.float32)
+            pup = next((o for o in out if o['name'] == f'eye@{inst}'), None)
+            if pup is not None:
+                Vp = pup['V'].astype(float)
+                pc = Vp[:len(Vp)].mean(0)
+                npup = pc - c; npup /= _np.linalg.norm(npup)
+                pc2 = c + (pc - c) @ S.T
+                d = Vp - pc
+                along = d @ npup
+                d = d - _np.outer(along * (1 - L.get('dome', 0.45)), npup)
+                pup['V'] = (pc2 + d - npup * R * 0.04).astype(_np.float32)
             col = _hex(L['colour'], sp.get('colours', {}))
             parts = []
             if L['lid'] > 0.02:
-                parts.append(lid_mesh(c, R, n, up, side, L['lid'], L['tilt'], L['thick'], st, rd))
+                parts.append(lid_mesh(c, R, n, up, side, L['lid'], L['tilt'], L['thick'], st, rd, hood=L.get('hood', 35)))
             if L['lower'] > 0.02:
                 parts.append(lid_mesh(c, R, n, up, side, L['lower'], -L['lower_tilt'], L['thick'] * 0.8, st, rd,
-                                      lower=True))
+                                      lower=True, hood=L.get('hood', 35) * 0.5))
+            cols = [col] * len(parts)
+            if L.get('socket', 0) > 0.02:
+                # eye socket (her Frank): an open cup in the lid colour wrapping the back of the ball, its rolled rim
+                # a thin ring around the white seen from the front
+                parts.append(lid_mesh(c, R, up, -n, side, L['socket'], 0.0, L['socket_thick'], st, rd))
+                cols.append(_hex(L['socket_colour'], sp.get('colours', {})))
+            parts = [(c + (clip(V, inst) - c) @ S.T, F, UV, N) for V, F, UV, N in parts]
             for q, (V, F, UV, N) in enumerate(parts):
+                col = cols[q]
                 out.append(dict(name=f'lid{q}@{inst}', piece=ball['piece'], mat=0, V=V.astype(_np.float32), F=F,
                                 C=_np.tile(_np.array(col, _np.float32), (len(V), 1)), N=N.astype(_np.float32),
                                 UV=UV.astype(_np.float32), H=_np.ones(len(V), _np.float32), fid=None))
