@@ -29,7 +29,7 @@ import math
 
 import numpy as np
 
-from .hook import HookRig, _gauss, _smoothstep, _unit
+from .hook import HookRig, _gauss, _smoothstep, _unit, stitch_move
 
 SKIN = (0.86, 0.62, 0.50)        # light warm skin; the renderer adds the reddish scatter in the shade
 NAIL = (0.93, 0.74, 0.68)
@@ -246,7 +246,7 @@ class HandsRig:
             self.R_hook = Hand(tips)
         self.pad_l, self.axis_l = pad, axis
         # yarn hand: thumb and middle pinch, index up (the yarn over it), ring and little closed on the yarn
-        tips = {'thumb': (-30.0, 118.0, -30.0), 'middle': (-28.0, 130.0, -45.0), 'index': (-36.0, 180.0, 14.0),
+        tips = {'thumb': (-30.0, 118.0, -30.0), 'middle': (-28.0, 130.0, -45.0), 'index': (-36.0, 166.0, 4.0),
                 'ring': {'a': 0.9, 'c': 1.3}, 'little': {'a': 1.0, 'c': 1.35}}
         self.tips_yarn = tips
         self.L_yarn = Hand(tips, left=True)
@@ -281,9 +281,12 @@ class HandsRig:
         # the palm faces the work and the hook hand (to the right, a little away from the camera), the fingers point
         # up and over the work, the thumb comes round the front of the rim and the middle finger behind it: from the
         # crocheter's side one sees the thumb side of the hand and the raised index finger, not a flat palm over the toy
-        palm_w = _unit(0.85 * right + 0.35 * fwd - 0.15 * out)
-        Fl = _frame(np.array([0.0, 0.0, -1.0]), np.array([0.0, 1.0, 0.0]))
-        Fw = _frame(palm_w, _unit(0.65 * up + 0.55 * right - 0.15 * fwd))
+        # the hand leans over to the right (about 40 degrees): the fingers point up and towards the hook, so the
+        # raised index finger with the yarn is above and a little left of the stitch being made, not straight up
+        fing_w = _unit(0.70 * up + 0.60 * right - 0.10 * fwd)
+        palm_w = _unit(0.80 * right - 0.55 * up + 0.30 * fwd - 0.10 * out)
+        Fl = _frame(np.array([0.0, 1.0, 0.0]), np.array([0.0, 0.0, -1.0]))
+        Fw = _frame(fing_w, palm_w)
         R = Fw.T @ Fl
         t = pin - out * 5.0 - R @ mid_l                   # the pads on the fabric just inside the rim
         t = t - right * away * 0.6 - up * away * 0.4        # slides in and out from the lower left with the hook
@@ -304,8 +307,11 @@ class HandsRig:
         u = P['u']
         lift = 0.0
         if u is not None:
-            # dip while the hook catches the yarn (u ~ 0.30 and ~ 0.64), lift while it pulls a loop up (~0.45, ~0.85)
-            lift = (4.0 * math.sin(2 * math.pi * (u - 0.22)) + 2.0 * math.sin(4 * math.pi * (u - 0.1)))
+            # the index finger gives the hook the yarn (dips towards it) on each yarn over, and lifts to take up the
+            # slack while a loop is pulled up or pulled through: the same move table as the hook
+            ph, e = stitch_move(u)
+            bump = math.sin(math.pi * e)
+            lift = {1: -5.0, 2: 4.0, 3: -5.0, 4: 3.0}.get(ph, 0.0) * bump
         tips = dict(self.tips_yarn)
         ix = np.array(tips['index'])
         tips['index'] = tuple(ix + np.array([0.0, -0.25 * lift, 1.0 * lift]))

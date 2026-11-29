@@ -48,24 +48,34 @@ SHAPES = {
                  name='Tube (arms, legs)', size='1.5 x 4 cm'),
     'circle': dict(rounds=['mr 6', 'inc 6 to 24'], end='open', stuff='none', name='Flat circle', size='2.7 cm'),
     'ear': dict(preset=('round', 18), end='open', stuff='none', name='Round ear (cup)', size='18 st'),
+    # a practice cup for the first lesson: a flat base, then straight rounds of sc to practise on
+    'cup': dict(rounds=['mr 6', 'inc 6 to 18', 'even 3'], end='open', stuff='none', name='Practice cup', size='18 st'),
 }
+# a first lesson is worked in thicker yarn on a 5 mm hook (the stitches are easy to see and to count): worsted /
+# aran yarn, about 7 mm a stitch
+YARN_BEGINNER = dict(weight='worsted', hook_mm=5.0, stitch_mm=7.0, round_mm=6.3, thickness_mm=3.4)
 COLOURS = {'pink': '#e7a9b2', 'cream': '#f3e4c8', 'sage': '#a9c29a', 'blue': '#9cc0e0', 'yellow': '#f2cf6b'}
 
-# the four moves of one stitch, as fractions of the hook's per-stitch cycle (hook.py keys: at 0.22 the hook is in the
-# stitch, 0.34-0.52 it pulls up a loop (2 on the hook), 0.52-0.76 yarn over, 0.76-0.92 it pulls through to 1 loop)
+# the moves of one stitch, at the hook's own phases (hook.STITCH_MOVES: insert, yarn over, pull up, yarn over, pull
+# through, then on to the next stitch), so the caption, the hook and the yarn hand's index finger change together
+from .hook import STITCH_MOVES as _SM
+_U = [u for u, _ in _SM]
 MOVES = {
-    'sc': [(0.00, 'Insert', 'Insert the hook under both loops of the next stitch'),
-           (0.22, 'Pull up', 'Yarn over and pull up a loop: 2 loops on the hook'),
-           (0.52, 'Yarn over', 'Yarn over again'),
-           (0.76, 'Pull through', 'Pull through both loops: 1 loop left')],
-    'ring': [(0.00, 'Insert', 'Insert the hook into the middle of the ring'),
-             (0.22, 'Pull up', 'Yarn over and pull up a loop: 2 loops on the hook'),
-             (0.52, 'Yarn over', 'Yarn over again'),
-             (0.76, 'Pull through', 'Pull through both loops: 1 sc made over the ring')],
-    'dec': [(0.00, 'Front loops', 'Insert into the front loop of the next stitch and the one after it'),
-            (0.22, 'Pull up', 'Yarn over, pull through both front loops: 2 loops on the hook'),
-            (0.52, 'Yarn over', 'Yarn over again'),
-            (0.76, 'Pull through', 'Pull through the 2 loops: two stitches became one')],
+    'sc': [(_U[0], 'Insert', 'Insert the hook under both loops of the next stitch'),
+           (_U[1], 'Yarn over', 'Yarn over: the hook catches the yarn from the index finger'),
+           (_U[2], 'Pull up', 'Pull up a loop: 2 loops on the hook'),
+           (_U[3], 'Yarn over', 'Yarn over again'),
+           (_U[4], 'Pull through', 'Pull through both loops: 1 loop left, 1 sc made')],
+    'ring': [(_U[0], 'Insert', 'Insert the hook into the middle of the ring'),
+             (_U[1], 'Yarn over', 'Yarn over'),
+             (_U[2], 'Pull up', 'Pull up a loop: 2 loops on the hook'),
+             (_U[3], 'Yarn over', 'Yarn over again'),
+             (_U[4], 'Pull through', 'Pull through both loops: 1 sc made over the ring')],
+    'dec': [(_U[0], 'Front loops', 'Insert into the front loop of the next stitch and the one after it'),
+            (_U[1], 'Yarn over', 'Yarn over'),
+            (_U[2], 'Pull up', 'Pull through both front loops: 2 loops on the hook'),
+            (_U[3], 'Yarn over', 'Yarn over again'),
+            (_U[4], 'Pull through', 'Pull through the 2 loops: two stitches became one')],
 }
 OP_NAME = {'sc': 'single crochet (sc)', 'inc': 'increase (inc): 2 sc in one stitch',
            'dec': 'invisible decrease (dec)'}
@@ -81,6 +91,19 @@ def _W(to, text, sub='', secs=None, rate=None, **kw):
 
 
 LESSONS = {
+    'first-sc': dict(
+        title='Your first single crochet', shape='cup', colour='blue', el=34, zoom=30.0, yarn=YARN_BEGINNER,
+        hands='knife', hands_rad=68.0, shift=(0.18, 0.30),
+        steps=[_W(3, 'A practice cup', 'Base and first round made: now the stitch itself', secs=2.5),
+               _H(3.0, 'Hold the hook like a knife', 'Index finger on top, thumb on the flat', hook=True),
+               _H(3.0, 'Yarn over the left index finger', 'Thumb and middle finger hold the work', hook=True),
+               _W((4, 2), 'Round 4: 1 sc in each stitch', 'Watch one stitch slowly', rate=0.16, hook=True,
+                  moves='sc'),
+               _W((4, 6), 'Again, a little faster', 'The same five moves every time', rate=0.4, hook=True,
+                  moves='sc'),
+               _W((4, 12), 'At your own pace', 'Round 4 all the way round', rate=1.2, hook=True),
+               _W(5, 'One more round', 'Every round of sc adds height', secs=3.0),
+               _H(3.0, '18 sc a round, no increases', 'The sides grow straight up', orbit=True)]),
     'magic-ring': dict(
         title='Magic ring', shape='ball', colour='pink', el=58, zoom=17.0,
         steps=[_H(2.5, 'Magic ring', 'The start of every round piece', ring=6.0),
@@ -153,14 +176,14 @@ LESSONS = {
 }
 
 
-def shape_spec(shape, colour='pink'):
+def shape_spec(shape, colour='pink', yarn=None):
     """The one-part amikit spec of a lesson shape."""
     sh = dict(SHAPES[shape])
     if 'preset' in sh:
         sys.path.insert(0, os.environ.get('AMIKIT', '/home/user'))
         from amikit.presets import ear_rounds
         sh['rounds'] = ear_rounds(*sh['preset'])
-    return {'name': f'lesson-{shape}', 'title': sh['name'], 'yarn': dict(YARN),
+    return {'name': f'lesson-{shape}', 'title': sh['name'], 'yarn': dict(yarn or YARN),
             'colours': {'yarn': COLOURS.get(colour, colour)},
             'parts': [{'id': shape, 'rounds': list(sh['rounds']), 'colour': 'yarn', 'end': sh['end'],
                        'stuff': sh['stuff']}],
@@ -250,7 +273,9 @@ class Lesson(Grow):
 
     def __init__(self, name, size=(720, 1280), ss=2, mblur=2, floor=0.3, tool_palette=None, hands=None):
         self.name, self.L = name, LESSONS[name]
-        spec = shape_spec(self.L['shape'], self.L.get('colour', 'pink'))
+        hands = hands or self.L.get('hands')
+        self._hands_on = bool(hands)
+        spec = shape_spec(self.L['shape'], self.L.get('colour', 'pink'), self.L.get('yarn'))
         self.spec = spec
         self.rounds = round_ops(spec['parts'][0]['rounds'])
         self.segs, self.total, self.cum = timeline(self.L, self.rounds)
@@ -258,7 +283,7 @@ class Lesson(Grow):
         self._seg_cache = None
         super().__init__(spec, size, dur=dur, reveal=0.0, ss=ss, mblur=mblur, floor=floor, hook=True, per_stitch=True,
                          tool_palette=tool_palette, hands=hands,
-                         hands_rad=38.0)
+                         hands_rad=float(self.L.get('hands_rad', 38.0)))
         self._hook_on()
         if any('ring' in sg for sg in self.segs):
             self.tools.append(RingLoop(self))
@@ -370,6 +395,14 @@ class Lesson(Grow):
         self.el = _gauss_smooth(el, 0.6 * FPS)
         self.tg = _gauss_smooth(tg, 0.4 * FPS)
         self.rad = _gauss_smooth(rad, 0.6 * FPS)
+        if getattr(self, '_hands_on', False) and self.L.get('shift'):
+            # with the hands in the shot the work sits low and a little left of the middle: the raised index finger
+            # with the yarn needs the room above it, the hook hand the room to the upper right
+            sx, sy = self.L['shift']
+            r_ = np.maximum(self.rad, self.min_rad)[:, None]
+            a_ = np.radians(self.az)
+            right = np.stack([np.cos(a_), np.zeros_like(a_), -np.sin(a_)], 1)
+            self.tg = self.tg + r_ * (sy * np.array([0.0, 1.0, 0.0])[None, :] + sx * right)
         self.k_rest = NF - 1
 
     def _hook_on(self):
@@ -543,11 +576,15 @@ def overlay(im, c, k, fps=FPS):
         x = 48 * s + pad
         gap = 12 * s
         cw_ = (width - gap * (len(c['moves']) - 1)) / len(c['moves'])
+        fMv = fM
+        while fMv.size > 0.55 * fM.size and \
+                max(d.textlength(f'{i + 1} {m_}', font=fMv) for i, m_ in enumerate(c['moves'])) > cw_ - 14 * s:
+            fMv = st.font('O', fMv.size - 1)
         for i, mname in enumerate(c['moves']):
             on = i == c['move']
             d.rounded_rectangle([x, y, x + cw_, y + 64 * s], radius=18 * s,
                                 fill=(acc if on else ink) + (int(A * (1.0 if on else 0.14)),))
-            d.text((x + cw_ / 2, y + 32 * s), f'{i + 1} {mname}', font=fM, fill=ink + (A,), anchor='mm')
+            d.text((x + cw_ / 2, y + 32 * s), f'{i + 1} {mname}', font=fMv, fill=ink + (A,), anchor='mm')
             x += cw_ + gap
         y += 84 * s
         for ln in mt:
@@ -609,6 +646,8 @@ def main(argv=None):
     ap.add_argument('--frames'); ap.add_argument('--part', default='0/1')
     ap.add_argument('--still', help='comma separated seconds: OUT/still.jpg')
     ap.add_argument('--no-captions', action='store_true')
+    ap.add_argument('--upscale', help='WxH: render at --size, scale up to this size, then burn the captions in at it '
+                                      '(sharp text on a cheaper render)')
     ap.add_argument('--hands', choices=['knife', 'pencil'], help='show the crocheter\'s hands holding hook and yarn')
     a = ap.parse_args(argv)
     from PIL import Image
@@ -623,6 +662,8 @@ def main(argv=None):
 
     def frame(k):
         im = Image.fromarray(g.frame(k))
+        if a.upscale:
+            im = im.resize(tuple(int(v) for v in a.upscale.split('x')), Image.LANCZOS)
         return im if a.no_captions else overlay(im, caps[k], k)
 
     if a.still:

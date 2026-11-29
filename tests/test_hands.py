@@ -53,3 +53,39 @@ def test_grow_with_hands_draws_skin(tmp_path):
     assert (rows[:, 8] == 5).any()                               # the hook is still drawn
     img = g._draw(2.0)
     assert img.shape == (160, 90, 3)
+
+
+def test_stitch_cycle_moves_the_hook_and_the_loops():
+    """One sc on the hook: in, yarn over, pull up (2 loops), yarn over, pull through (the old loops slide off)."""
+    from vengine.yarn.hook import STITCH_MOVES, stitch_move
+    from vengine.yarn.tutorial import Lesson
+    assert [m for _, m in STITCH_MOVES][:5] == ['insert', 'yarn over', 'pull up', 'yarn over', 'pull through']
+    assert stitch_move(0.0) == (0, 0.0) and stitch_move(0.999)[0] == len(STITCH_MOVES) - 1
+    g = Lesson('first-sc', (90, 160), ss=1, mblur=1)
+    sg = next(s for s in g.segs if s.get('moves') and not s['fast'])
+    per = 1.0 / sg['rate']
+    t0 = sg['t0'] + 0.001
+
+    def pose(u):
+        g.hands.capsules(t0 + u * per)
+        return dict(g.hook.pose)
+    rest, inside, pulled, thru = pose(0.0), pose(0.17), pose(0.49), pose(0.85)
+    assert np.linalg.norm(inside['tip'] - rest['tip']) > 2.0          # the hook really goes into the stitch
+    assert np.linalg.norm(thru['tip'] - pulled['tip']) > 5.0          # and is drawn back through the loops
+    assert pose(0.25)['roll'] > 1.0 and abs(pulled['roll']) < 0.2      # the throat turns to the yarn, then back
+    assert rest['loops'] == 1 and pulled['loops'] == 2 and thru['loops'] == 1
+
+
+def test_beginner_lesson_captions_follow_the_hook():
+    from vengine.yarn.hook import stitch_move
+    from vengine.yarn.tutorial import Lesson
+    g = Lesson('first-sc', (90, 160), ss=1, mblur=1)
+    assert g.hands is not None and g.spec['yarn']['hook_mm'] == 5.0
+    seen = set()
+    for k in range(g.NF):
+        c = g.caption(k)
+        if c.get('moves'):
+            ph, _ = stitch_move(g.plan[k]['st'] % 1.0)
+            assert c['move'] == min(ph, 4)                         # caption = the hook's own move
+            seen.add(c['move'])
+    assert seen == {0, 1, 2, 3, 4}
