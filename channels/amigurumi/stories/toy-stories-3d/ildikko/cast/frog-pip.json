@@ -1,0 +1,309 @@
+{
+ "name": "frog_pip",
+ "title": "Pip the Frog",
+ "style": "ildikko",
+ "description": "Pip the Frog, a small lens-bodied frog in the ildikko style: eyeballs in socket cups, a wide mouth, chain legs with toes, freckles.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "green": "#57a639",
+  "light": "#b9d86a",
+  "red": "#d3262c",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "green",
+   "end": "closed",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "even 7",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "leg",
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium",
+   "cord": {
+    "length_mm": 46,
+    "thickness_mm": 3.4,
+    "curl_deg": 95,
+    "toward": [
+     0,
+     -1,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "heart",
+   "colour": "red",
+   "end": "closed",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 2",
+    "12",
+    "8",
+    "6"
+   ],
+   "flatten": 0.35
+  },
+  {
+   "id": "eyeball_socket",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 7,
+    "az": 55
+   },
+   "dir": [
+    0.8,
+    -0.2,
+    0.8
+   ],
+   "mirror": true,
+   "part": "leg"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 7,
+    "az": 125
+   },
+   "dir": [
+    1,
+    -0.1,
+    -0.5
+   ],
+   "mirror": true,
+   "name": "hindleg",
+   "part": "leg"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 6.5,
+    "az": 28
+   },
+   "dir": [
+    0.3,
+    -0.1,
+    1
+   ],
+   "sink": 2,
+   "part": "heart"
+  },
+  {
+   "part": "eyeball_socket",
+   "name": "eyeball_socket_L",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": 27
+   },
+   "attach": "end",
+   "dir": [
+    0.35,
+    0.9,
+    1
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "eyeball_socket_L",
+   "attach": "end",
+   "dir": [
+    0.35,
+    0.9,
+    1
+   ],
+   "sink": 11.0,
+   "at": {
+    "round": 1
+   },
+   "sink_dir": "axis"
+  },
+  {
+   "part": "eyeball_socket",
+   "name": "eyeball_socket_R",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": -27
+   },
+   "attach": "end",
+   "dir": [
+    -0.35,
+    0.9,
+    1
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "eyeball_socket_R",
+   "attach": "end",
+   "dir": [
+    -0.35,
+    0.9,
+    1
+   ],
+   "sink": 11.0,
+   "at": {
+    "round": 1
+   },
+   "sink_dir": "axis"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 2.0,
+   "points": [
+    [
+     13.2,
+     -62
+    ],
+    [
+     11.6,
+     -40
+    ],
+    [
+     10.8,
+     -15
+    ],
+    [
+     10.8,
+     15
+    ],
+    [
+     11.6,
+     40
+    ],
+    [
+     13.2,
+     62
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 14,
+    "az": 70
+   },
+   "size_mm": [
+    4,
+    4
+   ],
+   "colour": "light",
+   "mirror": true
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 17.5,
+    "az": 0
+   },
+   "size_mm": [
+    3.4,
+    3.4
+   ],
+   "colour": "light"
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 12.5,
+    "az": -95
+   },
+   "size_mm": [
+    3,
+    3
+   ],
+   "colour": "light"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.625,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.625,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

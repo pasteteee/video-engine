@@ -2,7 +2,7 @@
  "name": "elf_fritzi",
  "title": "Fritzi the Elf",
  "style": "ildikko",
- "description": "Fritzi the Elf: lies on his tummy with his chin in his hand, waiting for someone to notice the present he wrapped himself. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches; red mohair hair, a pointed hat with a pompom, striped stockings. Mood: dreamy.",
+ "description": "Fritzi the Elf, a tall wired Christmas elf doll in the ildikko style: dome eyes with an embroidered lid line, a ball nose, a long bent hat, braids, striped stockings and curled boots.",
  "yarn": {
   "weight": "sport cotton",
   "hook_mm": 3.0,
@@ -11,19 +11,16 @@
   "thickness_mm": 1.7
  },
  "colours": {
-  "skin": "#f1c7a6",
-  "lid": "#e6a98a",
-  "green": "#2f8a3a",
-  "red": "#d3262c",
-  "white": "#f7f4ee",
-  "boot": "#1f1c22",
-  "dark": "#2a1a16",
-  "hair": "#c81e1e",
+  "skin": "#f3c9a5",
+  "green": "#3c8a2e",
+  "red": "#cf2027",
+  "white": "#f6f3ec",
+  "black": "#1e1b1f",
+  "hair": "#c9281f",
+  "pink": "#ef8f8a",
+  "nose": "#eeb893",
   "eyewhite": "#ffffff",
-  "belt": "#1f1c22",
-  "gold": "#e8b83a",
-  "box": "#7fb0e0",
-  "ribbon": "#f7f4ee"
+  "dark": "#1c1718"
  },
  "parts": [
   {
@@ -33,12 +30,14 @@
     "12",
     "18",
     "24",
-    "even 2",
     "30",
-    "even 10",
-    "27",
-    "24",
-    "even 2"
+    "even 7",
+    "26",
+    "22",
+    "18",
+    "16",
+    "14",
+    "even 1"
    ],
    "colour": "green",
    "end": "open",
@@ -46,15 +45,22 @@
    "colours": [
     {
      "rounds": [
-      6,
-      6
+      1,
+      3
      ],
-     "colour": "belt"
+     "colour": "white"
     },
     {
      "rounds": [
-      1,
-      2
+      9,
+      9
+     ],
+     "colour": "black"
+    },
+    {
+     "rounds": [
+      15,
+      17
      ],
      "colour": "red"
     }
@@ -64,23 +70,23 @@
    "id": "head",
    "rounds": [
     "mr 6",
-    "inc 6 to 36",
-    "inc 6 to 42 every 2",
-    "even 4",
-    "dec 6 to 30 every 2",
-    "dec 6 to 6"
-   ],
-   "colour": "skin",
-   "end": "closed",
-   "stuff": "firm"
-  },
-  {
-   "id": "nose",
-   "rounds": [
-    "mr 6",
     "12",
-    "15",
-    "even 2",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "60",
+    "even 8",
+    "54",
+    "48",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
     "12",
     "6"
    ],
@@ -89,56 +95,122 @@
    "stuff": "firm"
   },
   {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2"
+   ],
+   "colour": "eyewhite",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 3",
+    "12",
+    "6"
+   ],
+   "colour": "nose",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
    "id": "ear",
-   "preset": "ear",
-   "kind": "pointed",
-   "max": 16,
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "14",
+    "16",
+    "even 2",
+    "14"
+   ],
    "colour": "skin",
    "end": "open",
-   "stuff": "none"
+   "stuff": "none",
+   "flatten": 0.75
   },
   {
    "id": "hat",
    "rounds": [
     "mr 4",
+    "5",
     "6",
     "even 1",
+    "7",
+    "8",
+    "even 1",
     "9",
+    "10",
     "even 1",
     "12",
     "even 1",
-    "15",
+    "14",
     "even 1",
+    "16",
     "18",
-    "21",
+    "20",
+    "22",
     "24",
+    "26",
+    "28",
     "30",
+    "32",
+    "34",
     "36",
+    "38",
+    "40",
     "42",
-    "even 3"
+    "44",
+    "46",
+    "48",
+    "50",
+    "52",
+    "even 2"
    ],
    "colour": "red",
    "end": "open",
-   "stuff": "none",
+   "stuff": "light",
    "bend": {
-    "deg": 90,
-    "at": 7,
+    "deg": 48.1,
+    "at": 19.75,
     "over": 5,
     "toward": [
-     1,
-     -0.6,
-     0
+     0.9938,
+     -0.0959,
+     0.0553
+    ],
+    "then": [
+     {
+      "deg": 73.2,
+      "at": 9.25,
+      "over": 5,
+      "twist": 1.2
+     }
     ]
-   },
-   "colours": [
-    {
-     "rounds": [
-      17,
-      19
-     ],
-     "colour": "green"
-    }
-   ]
+   }
+  },
+  {
+   "id": "brim",
+   "rounds": [
+    "ring 52",
+    "even 1",
+    "56",
+    "60",
+    "even 1",
+    "shells 5 every 4"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "none"
   },
   {
    "id": "pompom",
@@ -153,79 +225,265 @@
    "stuff": "firm"
   },
   {
-   "id": "leg",
+   "id": "braid",
    "rounds": [
-    "ch 6",
-    "inc 5 to 22",
-    "even 3",
-    "16",
-    "12",
+    "mr 6",
     "9",
-    "even 24"
+    "even 2",
+    "6",
+    "8",
+    "even 20"
    ],
-   "colour": "white",
+   "colour": "hair",
    "end": "open",
-   "stuff": "medium",
-   "oval_axis": "front",
+   "stuff": "light",
+   "bend": {
+    "deg": 40,
+    "at": 14,
+    "over": 8,
+    "toward": [
+     0,
+     -1,
+     0.3
+    ],
+    "drape": true
+   },
+   "colours": [
+    {
+     "rounds": [
+      5,
+      5
+     ],
+     "colour": "green"
+    }
+   ]
+  },
+  {
+   "id": "skirt",
+   "rounds": [
+    "ring 32",
+    "even 1",
+    "36",
+    "40",
+    "44",
+    "48",
+    "52",
+    "56",
+    "60",
+    "shells 5 every 4"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "none"
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 3",
+    "9",
+    "even 30"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light",
    "colours": [
     {
      "rounds": [
       1,
-      7
+      5
      ],
-     "colour": "boot"
-    },
-    {
-     "rounds": [
-      9,
-      10
-     ],
-     "colour": "red"
-    },
-    {
-     "rounds": [
-      13,
-      14
-     ],
-     "colour": "red"
-    },
-    {
-     "rounds": [
-      17,
-      18
-     ],
-     "colour": "red"
-    },
-    {
-     "rounds": [
-      21,
-      22
-     ],
-     "colour": "red"
-    },
-    {
-     "rounds": [
-      25,
-      26
-     ],
-     "colour": "red"
-    },
-    {
-     "rounds": [
-      29,
-      31
-     ],
-     "colour": "green"
+     "colour": "skin"
     }
    ],
    "bend": {
-    "deg": 105,
-    "at": 22,
-    "over": 4,
+    "deg": 13.7,
+    "at": 32.9,
+    "over": 3,
     "toward": [
-     0,
-     1,
-     0.2
+     -0.834,
+     -0.5249,
+     0.1701
+    ],
+    "then": [
+     {
+      "deg": 134.9,
+      "at": 18.5,
+      "over": 3,
+      "twist": 90.1
+     },
+     {
+      "deg": 38.1,
+      "at": 4.1,
+      "over": 3,
+      "twist": 31.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "armcuff",
+   "rounds": [
+    "ring 11",
+    "even 1",
+    "13",
+    "15"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "none"
+  },
+  {
+   "id": "finger",
+   "rounds": [
+    "mr 4",
+    "5",
+    "even 3"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 8",
+    "10",
+    "even 30"
+   ],
+   "colour": "white",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      3,
+      4
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      7,
+      8
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      11,
+      12
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      15,
+      16
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      19,
+      20
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      23,
+      24
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      27,
+      28
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      31,
+      32
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      35,
+      36
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      39,
+      40
+     ],
+     "colour": "red"
+    }
+   ],
+   "bend": {
+    "deg": 10.2,
+    "at": 28.66,
+    "over": 3,
+    "toward": [
+     -0.2815,
+     0.957,
+     -0.0704
+    ],
+    "then": [
+     {
+      "deg": 81.7,
+      "at": 16.5,
+      "over": 3,
+      "twist": -2.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "boot_L",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "14",
+    "16",
+    "18",
+    "20",
+    "22",
+    "even 8",
+    "18",
+    "even 3",
+    "16",
+    "even 3"
+   ],
+   "colour": "black",
+   "end": "open",
+   "stuff": "firm",
+   "bend": {
+    "deg": 78.0,
+    "at": 19.74,
+    "over": 3,
+    "toward": [
+     -0.9701,
+     -0.2374,
+     0.0512
+    ],
+    "then": [
+     {
+      "deg": 73.4,
+      "at": 5.7,
+      "over": 3,
+      "twist": 0.0
+     }
     ]
    }
   },
@@ -233,8 +491,8 @@
    "id": "bootpom",
    "rounds": [
     "mr 6",
-    "12",
-    "even 1",
+    "10",
+    "even 2",
     "6"
    ],
    "colour": "red",
@@ -242,13 +500,25 @@
    "stuff": "firm"
   },
   {
-   "id": "arm_prop",
+   "id": "bootcuff",
+   "rounds": [
+    "ring 18",
+    "even 1",
+    "20",
+    "22"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "none"
+  },
+  {
+   "id": "arm_R",
    "rounds": [
     "mr 6",
-    "10",
+    "12",
     "even 3",
-    "8",
-    "even 18"
+    "9",
+    "even 30"
    ],
    "colour": "green",
    "end": "open",
@@ -260,62 +530,166 @@
       5
      ],
      "colour": "skin"
-    },
-    {
-     "rounds": [
-      6,
-      7
-     ],
-     "colour": "red"
     }
    ],
    "bend": {
-    "deg": 125,
-    "at": 16,
+    "deg": 16.5,
+    "at": 32.9,
     "over": 3,
     "toward": [
-     0.3,
-     1,
-     0.1
+     0.9802,
+     -0.14,
+     0.14
+    ],
+    "then": [
+     {
+      "deg": 71.9,
+      "at": 18.5,
+      "over": 3,
+      "twist": -12.1
+     }
     ]
    }
   },
   {
-   "id": "arm_flat",
+   "id": "leg_R",
    "rounds": [
-    "mr 6",
+    "mr 8",
     "10",
-    "even 3",
-    "8",
-    "even 18"
+    "even 30"
    ],
-   "colour": "green",
+   "colour": "white",
    "end": "open",
    "stuff": "light",
    "colours": [
     {
      "rounds": [
-      1,
-      5
+      3,
+      4
      ],
-     "colour": "skin"
+     "colour": "red"
     },
     {
      "rounds": [
-      6,
-      7
+      7,
+      8
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      11,
+      12
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      15,
+      16
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      19,
+      20
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      23,
+      24
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      27,
+      28
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      31,
+      32
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      35,
+      36
+     ],
+     "colour": "red"
+    },
+    {
+     "rounds": [
+      39,
+      40
      ],
      "colour": "red"
     }
    ],
    "bend": {
-    "deg": 55,
-    "at": 16,
+    "deg": 11.4,
+    "at": 28.66,
     "over": 3,
     "toward": [
-     -0.4,
-     -0.2,
-     1
+     -0.5414,
+     0.6965,
+     0.4709
+    ],
+    "then": [
+     {
+      "deg": 98.3,
+      "at": 16.5,
+      "over": 3,
+      "twist": -63.4
+     }
+    ]
+   }
+  },
+  {
+   "id": "boot_R",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "14",
+    "16",
+    "18",
+    "20",
+    "22",
+    "even 8",
+    "18",
+    "even 3",
+    "16",
+    "even 3"
+   ],
+   "colour": "black",
+   "end": "open",
+   "stuff": "firm",
+   "bend": {
+    "deg": 85.7,
+    "at": 19.74,
+    "over": 3,
+    "toward": [
+     -0.9335,
+     0.2708,
+     0.2352
+    ],
+    "then": [
+     {
+      "deg": 66.9,
+      "at": 5.7,
+      "over": 3,
+      "twist": -0.0
+     }
     ]
    }
   }
@@ -324,9 +698,14 @@
   {
    "part": "body",
    "axis": [
+    0.86,
+    0.2,
+    0.42
+   ],
+   "front": [
     0,
-    0,
-    1
+    -1,
+    0.15
    ]
   },
   {
@@ -337,38 +716,75 @@
    },
    "attach": "end",
    "dir": [
-    0.2,
-    0.9,
-    0.55
+    0.1,
+    1,
+    0.12
    ],
-   "sink": 12,
-   "sink_dir": "axis"
+   "sink": 8,
+   "sink_dir": "axis",
+   "front": [
+    0.25,
+    -0.1,
+    1
+   ]
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "head",
+   "at": {
+    "round": 12.8,
+    "az": 13.5
+   },
+   "attach": "end",
+   "dir": [
+    0.22,
+    0.05,
+    1
+   ],
+   "sink": 2.0
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "head",
+   "at": {
+    "round": 12.8,
+    "az": -13.5
+   },
+   "attach": "end",
+   "dir": [
+    -0.22,
+    0.05,
+    1
+   ],
+   "sink": 2.0
   },
   {
    "part": "nose",
    "on": "head",
    "at": {
-    "round": 12,
+    "round": 16.6,
     "az": 0
    },
    "dir": [
     0,
-    -0.25,
+    -0.1,
     1
    ],
-   "sink": 3
+   "sink": 3.5
   },
   {
    "part": "ear",
    "on": "head",
    "at": {
-    "round": 9,
-    "az": 85
+    "round": 14,
+    "az": 92
    },
    "dir": [
     1,
-    0.25,
-    -0.3
+    0.3,
+    -0.12
    ],
    "mirror": true,
    "seam": "flat"
@@ -377,17 +793,30 @@
    "part": "hat",
    "on": "head",
    "at": {
-    "round": 2,
-    "az": 0
+    "round": 1.5,
+    "az": 180
    },
    "attach": "end",
    "dir": [
-    0,
-    1,
-    -0.2
+    0.09931379355675098,
+    0.9931379355675098,
+    -0.0617560632332723
    ],
-   "sink": 5,
+   "sink": 12,
    "sink_dir": "axis"
+  },
+  {
+   "part": "brim",
+   "on": "hat",
+   "at": {
+    "round": 34.5
+   },
+   "around": true,
+   "dir": [
+    0.09931379355675098,
+    0.9931379355675098,
+    -0.0617560632332723
+   ]
   },
   {
    "part": "pompom",
@@ -397,207 +826,680 @@
    },
    "attach": "end",
    "dir": [
-    0,
-    -1,
-    -0.4
+    -0.7960297521679914,
+    0.5970223141259935,
+    -0.09950371902099893
    ],
    "sink": 2
   },
   {
-   "part": "arm_prop",
-   "on": "body",
+   "part": "braid",
+   "on": "head",
    "at": {
-    "round": 13,
-    "az": -80
+    "round": 13.5,
+    "az": 112
    },
    "dir": [
-    -0.35,
-    -0.9,
-    0.5
-   ],
-   "seam": "flat"
-  },
-  {
-   "part": "arm_flat",
-   "on": "body",
-   "at": {
-    "round": 13,
-    "az": 80
-   },
-   "dir": [
-    0.45,
-    -0.7,
-    0.8
-   ],
-   "seam": "flat"
-  },
-  {
-   "part": "leg",
-   "on": "body",
-   "at": {
-    "round": 2.5,
-    "az": 30
-   },
-   "dir": [
-    0.2,
-    -0.15,
-    -1
+    0.9,
+    -0.5,
+    0.1
    ],
    "mirror": true,
    "seam": "flat"
   },
   {
-   "part": "bootpom",
-   "on": "leg",
+   "part": "skirt",
+   "on": "body",
+   "at": {
+    "round": 8.5
+   },
+   "around": true
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 14.5,
+    "az": 85
+   },
+   "dir": [
+    0.5076730825668095,
+    -0.6092076990801714,
+    0.6092076990801714
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "armcuff",
+   "name": "armcuff_L",
+   "on": "arm_L",
+   "at": {
+    "round": 7
+   },
+   "around": true,
+   "dir": [
+    0.792593923901217,
+    -0.5661385170722979,
+    0.22645540682891915
+   ]
+  },
+  {
+   "part": "finger",
+   "name": "finger0_L",
+   "on": "arm_L",
+   "at": {
+    "round": 2.1,
+    "az": -90
+   },
+   "dir": [
+    -0.7925939239012171,
+    0.566138517072298,
+    -0.22645540682891918
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger1_L",
+   "on": "arm_L",
+   "at": {
+    "round": 1.0,
+    "az": 90
+   },
+   "dir": [
+    -0.7925939239012171,
+    0.566138517072298,
+    -0.22645540682891918
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger2_L",
+   "on": "arm_L",
+   "at": {
+    "round": 2.1,
+    "az": 90
+   },
+   "dir": [
+    -0.7925939239012171,
+    0.566138517072298,
+    -0.22645540682891918
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "thumb_L",
+   "on": "arm_L",
+   "at": {
+    "round": 3.6,
+    "az": 0
+   },
+   "dir": [
+    -0.519278762600224,
+    0.3709134018573029,
+    0.7699174079308916
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 2.6,
+    "az": 38
+   },
+   "dir": [
+    -0.9284141650970551,
+    -0.2901294265928297,
+    -0.23210354127426377
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "boot_L",
+   "on": "leg_L",
    "at": {
     "round": 1
    },
    "attach": "end",
    "dir": [
-    0,
-    0.6,
-    -1
+    -0.2414022747926338,
+    0.9656090991705352,
+    -0.09656090991705353
    ],
-   "mirror": true,
-   "sink": 2
-  }
- ],
- "googly_eyes": [
+   "sink": 5,
+   "sink_dir": "axis"
+  },
   {
-   "on": "head",
+   "part": "bootpom",
+   "name": "bootpom_L",
+   "on": "boot_L",
    "at": {
-    "round": 7,
-    "az": 22
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0.25279393226818425,
+    0.961328497651462,
+    -0.10928287794330754
+   ],
+   "sink": 1.5
+  },
+  {
+   "part": "bootcuff",
+   "name": "bootcuff_L",
+   "on": "boot_L",
+   "at": {
+    "round": 25
+   },
+   "around": true,
+   "dir": [
+    -0.2414022747926338,
+    0.9656090991705352,
+    -0.09656090991705353
+   ]
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 14.5,
+    "az": -85
    },
    "dir": [
-    0.2,
-    0.35,
-    1
+    -0.1980295085953349,
+    -0.6931032800836721,
+    0.6931032800836721
    ],
-   "size": 19,
-   "lid": 0.22,
-   "tilt": 14,
-   "skin": "skin",
-   "lid_colour": "lid",
-   "socket": 0.58,
-   "L": {
-    "gaze": [
-     0.35,
-     -0.32
-    ],
-    "lid": 0.2
+   "seam": "flat"
+  },
+  {
+   "part": "armcuff",
+   "name": "armcuff_R",
+   "on": "arm_R",
+   "at": {
+    "round": 7
    },
-   "R": {
-    "gaze": [
-     0.25,
-     -0.38
-    ],
-    "lid": 0.26,
-    "tilt": 6
-   }
+   "around": true,
+   "dir": [
+    -0.953390565481682,
+    0.020071380325930147,
+    -0.3010707048889522
+   ]
+  },
+  {
+   "part": "finger",
+   "name": "finger0_R",
+   "on": "arm_R",
+   "at": {
+    "round": 2.1,
+    "az": -90
+   },
+   "dir": [
+    0.953390565481682,
+    -0.020071380325930147,
+    0.3010707048889522
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger1_R",
+   "on": "arm_R",
+   "at": {
+    "round": 1.0,
+    "az": 90
+   },
+   "dir": [
+    0.953390565481682,
+    -0.020071380325930147,
+    0.3010707048889522
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger2_R",
+   "on": "arm_R",
+   "at": {
+    "round": 2.1,
+    "az": 90
+   },
+   "dir": [
+    0.953390565481682,
+    -0.020071380325930147,
+    0.3010707048889522
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "thumb_R",
+   "on": "arm_R",
+   "at": {
+    "round": 3.6,
+    "az": 0
+   },
+   "dir": [
+    0.15714305353824992,
+    -0.0033082748113315774,
+    0.9875703094172321
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 2.6,
+    "az": -38
+   },
+   "dir": [
+    -0.7980074688861064,
+    -0.24937733402690823,
+    -0.5486301348591981
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "boot_R",
+   "on": "leg_R",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0.1968271325220492,
+    0.9349288794797336,
+    -0.29524069878307374
+   ],
+   "sink": 5,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "bootpom",
+   "name": "bootpom_R",
+   "on": "boot_R",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0.6042141614674403,
+    0.7055245726913396,
+    -0.37035162266540766
+   ],
+   "sink": 1.5
+  },
+  {
+   "part": "bootcuff",
+   "name": "bootcuff_R",
+   "on": "boot_R",
+   "at": {
+    "round": 25
+   },
+   "around": true,
+   "dir": [
+    0.1968271325220492,
+    0.9349288794797336,
+    -0.29524069878307374
+   ]
   }
  ],
  "face": [
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 2.127902478053843,
+    "az": -147.3807569288072
+   },
+   "size_mm": 7.5,
+   "sink": 0.5,
+   "highlight": 0.0,
+   "id": "pupil_L"
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_L",
+   "colour": "dark",
+   "thickness_mm": 1.6,
+   "points": [
+    [
+     3.32,
+     58
+    ],
+    [
+     5.22,
+     72
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_L",
+   "colour": "dark",
+   "thickness_mm": 1.6,
+   "points": [
+    [
+     3.32,
+     80
+    ],
+    [
+     5.22,
+     94
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_L",
+   "id": "lash_L",
+   "colour": "dark",
+   "thickness_mm": 2.2,
+   "points": [
+    [
+     3.7199999999999998,
+     -78
+    ],
+    [
+     3.07,
+     -45
+    ],
+    [
+     2.82,
+     0
+    ],
+    [
+     3.07,
+     45
+    ],
+    [
+     3.7199999999999998,
+     78
+    ]
+   ]
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 2.2464926794811113,
+    "az": 127.56859202882748
+   },
+   "size_mm": 7.5,
+   "sink": 0.5,
+   "highlight": 0.0,
+   "id": "pupil_R"
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_R",
+   "colour": "dark",
+   "thickness_mm": 1.6,
+   "points": [
+    [
+     3.32,
+     58
+    ],
+    [
+     5.22,
+     72
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_R",
+   "colour": "dark",
+   "thickness_mm": 1.6,
+   "points": [
+    [
+     3.32,
+     80
+    ],
+    [
+     5.22,
+     94
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "eyeball_R",
+   "id": "lash_R",
+   "colour": "dark",
+   "thickness_mm": 2.2,
+   "points": [
+    [
+     3.7199999999999998,
+     -78
+    ],
+    [
+     3.07,
+     -45
+    ],
+    [
+     2.82,
+     0
+    ],
+    [
+     3.07,
+     45
+    ],
+    [
+     3.7199999999999998,
+     78
+    ]
+   ]
+  },
   {
    "type": "stitch",
    "on": "head",
    "id": "mouth",
    "colour": "dark",
-   "thickness_mm": 1.8,
+   "thickness_mm": 2.4,
    "points": [
     [
-     15.5,
-     -40
+     17.2,
+     -62
     ],
     [
-     17,
-     -24
+     19.24,
+     -44.6
     ],
     [
-     17.6,
+     21.05,
+     -24.8
+    ],
+    [
+     22.2,
      0
     ],
     [
-     17,
-     24
+     21.05,
+     24.8
     ],
     [
-     15.5,
-     40
+     19.24,
+     44.6
+    ],
+    [
+     17.2,
+     62
     ]
    ]
   },
   {
-   "type": "fringe",
+   "type": "stitch",
    "on": "head",
+   "colour": "dark",
+   "thickness_mm": 2.4,
    "points": [
     [
-     9,
-     -120
+     16.4,
+     64.5
     ],
     [
-     6,
-     -140
-    ],
-    [
-     4,
-     -160
-    ],
-    [
-     4,
-     180
-    ],
-    [
-     4,
-     160
-    ],
-    [
-     6,
-     140
-    ],
-    [
-     9,
-     120
+     17.8,
+     60.5
     ]
-   ],
-   "count": 50,
-   "length_mm": 16,
-   "thickness_mm": 1.0,
-   "droop": 0.35,
-   "curl": 200,
-   "spread": 0.5,
-   "colour": "hair",
-   "seed": 11
+   ]
   },
   {
-   "type": "fringe",
+   "type": "stitch",
    "on": "head",
+   "colour": "dark",
+   "thickness_mm": 2.4,
    "points": [
     [
-     5,
-     -60
+     16.4,
+     -64.5
     ],
     [
-     4.5,
-     -25
-    ],
-    [
-     4.5,
-     25
-    ],
-    [
-     5,
-     60
+     17.8,
+     -60.5
     ]
-   ],
-   "count": 20,
-   "length_mm": 12,
-   "thickness_mm": 1.0,
-   "droop": 0.3,
-   "curl": 220,
-   "spread": 0.5,
-   "colour": "hair",
-   "seed": 12
+   ]
+  },
+  {
+   "type": "blush",
+   "on": "head",
+   "at": {
+    "round": 16.74,
+    "az": 42
+   },
+   "size_mm": 10,
+   "colour": "pink",
+   "mirror": true
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": -160.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": -120.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": -80.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": -40.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": 0.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": 40.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": 80.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": 120.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 14.2,
+    "az": 160.0
+   },
+   "width_mm": 9,
+   "height_mm": 8,
+   "shape": "triangle",
+   "colour": "red",
+   "rotate": 0,
+   "lift_mm": 0.6
   }
  ]
 }

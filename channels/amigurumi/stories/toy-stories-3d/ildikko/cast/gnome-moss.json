@@ -1,0 +1,264 @@
+{
+ "name": "gnome_moss",
+ "title": "Moss the Gnome",
+ "style": "ildikko",
+ "description": "Moss the Gnome, a small one-piece gnome in the ildikko style: nose worked into the head, a striped hat pulled over the eyes, a wool beard.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "coat": "#4d5a66",
+  "skin": "#eac3a0",
+  "hat": "#3f6f4f",
+  "stripe": "#d9d2c3",
+  "feet": "#b6332b",
+  "sleeve": "#8f9aa3",
+  "beard": "#f4f1ea",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "coat",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "even 8",
+    "even 6",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "nose",
+   "colour": "skin",
+   "end": "open",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "8"
+   ]
+  },
+  {
+   "id": "hat",
+   "colour": "hat",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 3",
+    "4",
+    "5",
+    "6",
+    "9",
+    "even 1",
+    "12",
+    "even 1",
+    "15",
+    "18",
+    "24",
+    "30",
+    "36",
+    "40",
+    "44",
+    "even 5"
+   ],
+   "colours": [
+    {
+     "rounds": [
+      4,
+      5
+     ],
+     "colour": "stripe"
+    },
+    {
+     "rounds": [
+      8,
+      9
+     ],
+     "colour": "stripe"
+    },
+    {
+     "rounds": [
+      12,
+      13
+     ],
+     "colour": "stripe"
+    },
+    {
+     "rounds": [
+      16,
+      17
+     ],
+     "colour": "stripe"
+    },
+    {
+     "rounds": [
+      20,
+      20
+     ],
+     "colour": "stripe"
+    }
+   ]
+  },
+  {
+   "id": "foot",
+   "colour": "feet",
+   "end": "closed",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 1",
+    "15",
+    "even 1",
+    "12",
+    "even 1",
+    "9",
+    "even 3",
+    "6"
+   ]
+  },
+  {
+   "id": "arm",
+   "colour": "coat",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 1",
+    "8",
+    "even 6"
+   ],
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "sleeve"
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.1,
+    1
+   ],
+   "sink": 1.5,
+   "part": "nose"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "wear": true,
+   "dir": [
+    -0.08,
+    -1,
+    0.1
+   ],
+   "pad": 0.5,
+   "part": "hat"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 3,
+    "az": 32
+   },
+   "dir": [
+    0.35,
+    -0.25,
+    1
+   ],
+   "mirror": true,
+   "sink": 3,
+   "part": "foot"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 12,
+    "az": 80
+   },
+   "dir": [
+    0.8,
+    -0.8,
+    0.5
+   ],
+   "mirror": true,
+   "seam": "flat",
+   "part": "arm"
+  }
+ ],
+ "face": [
+  {
+   "type": "fringe",
+   "on": "body",
+   "colour": "beard",
+   "count": 46,
+   "length_mm": 30,
+   "thickness_mm": 2.2,
+   "droop": 0.9,
+   "curl": 25,
+   "spread": 0.3,
+   "seed": 3,
+   "points": [
+    [
+     14.5,
+     -62
+    ],
+    [
+     15.8,
+     -36
+    ],
+    [
+     16.6,
+     -14
+    ],
+    [
+     16.6,
+     14
+    ],
+    [
+     15.8,
+     36
+    ],
+    [
+     14.5,
+     62
+    ]
+   ]
+  }
+ ]
+}
