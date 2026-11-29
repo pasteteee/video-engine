@@ -49,11 +49,18 @@ SHAPES = {
     'circle': dict(rounds=['mr 6', 'inc 6 to 24'], end='open', stuff='none', name='Flat circle', size='2.7 cm'),
     'ear': dict(preset=('round', 18), end='open', stuff='none', name='Round ear (cup)', size='18 st'),
     # a practice cup for the first lesson: a flat base, then straight rounds of sc to practise on
-    'cup': dict(rounds=['mr 6', 'inc 6 to 18', 'even 3'], end='open', stuff='none', name='Practice cup', size='18 st'),
+    'cup': dict(rounds=['mr 6', 'inc 6 to 18', 'even 5'], end='open', stuff='none', name='Practice cup', size='18 st'),
 }
 # a first lesson is worked in thicker yarn on a 5 mm hook (the stitches are easy to see and to count): worsted /
 # aran yarn, about 7 mm a stitch
 YARN_BEGINNER = dict(weight='worsted', hook_mm=5.0, stitch_mm=7.0, round_mm=6.3, thickness_mm=3.4)
+# the yarn of a lesson worked stitch by stitch on the hook: every stitch laid in the order the yarn really runs
+# (stitch.Anatomy), drawn at its own thickness (3 mm, not the plump fabric look) so each loop reads, and the piece
+# mirrored so a right-handed crocheter works from right to left with the right side facing the camera
+YARN_LESSON = dict(YARN_BEGINNER, anatomy=True, width_mm=3.0, mirror=True)
+# camera of the steps with the hook in the work: (radius mm, elevation, degrees round to the left of straight on,
+# where the stitch sits in the frame as fractions from the middle: right, up)
+VIEWS = {'macro': (25.0, 40.0, 14.0, (-0.14, 0.13)), 'hands': (88.0, 46.0, 6.0, (-0.10, 0.0))}
 COLOURS = {'pink': '#e7a9b2', 'cream': '#f3e4c8', 'sage': '#a9c29a', 'blue': '#9cc0e0', 'yellow': '#f2cf6b'}
 
 # the moves of one stitch, at the hook's own phases (hook.STITCH_MOVES: insert, yarn over, pull up, yarn over, pull
@@ -92,17 +99,21 @@ def _W(to, text, sub='', secs=None, rate=None, **kw):
 
 LESSONS = {
     'first-sc': dict(
-        title='Your first single crochet', shape='cup', colour='blue', el=34, zoom=30.0, yarn=YARN_BEGINNER,
-        hands='knife', hands_rad=68.0, shift=(0.18, 0.30),
-        steps=[_W(3, 'A practice cup', 'Base and first round made: now the stitch itself', secs=2.5),
-               _H(3.0, 'Hold the hook like a knife', 'Index finger on top, thumb on the flat', hook=True),
-               _H(3.0, 'Yarn over the left index finger', 'Thumb and middle finger hold the work', hook=True),
-               _W((4, 2), 'Round 4: 1 sc in each stitch', 'Watch one stitch slowly', rate=0.16, hook=True,
-                  moves='sc'),
-               _W((4, 6), 'Again, a little faster', 'The same five moves every time', rate=0.4, hook=True,
-                  moves='sc'),
-               _W((4, 12), 'At your own pace', 'Round 4 all the way round', rate=1.2, hook=True),
-               _W(5, 'One more round', 'Every round of sc adds height', secs=3.0),
+        title='Your first single crochet', shape='cup', colour='blue', el=34, zoom=30.0, yarn=YARN_LESSON,
+        hands='knife', hands_rad=68.0, accent=(6, 'yellow'),
+        steps=[_W(5, 'A practice cup', 'Five rounds made: now the stitch itself', secs=3.0),
+               _H(3.2, 'Hold the hook like a knife', 'Index finger on top, thumb on the flat', hook=True,
+                  view='hands'),
+               _H(3.2, 'Yarn over the left index finger', 'Thumb and middle finger hold the work', hook=True,
+                  view='hands'),
+               _H(2.4, 'One loop on the hook', 'Every stitch starts and ends with it', hook=True, view='macro'),
+               _W((6, 1), 'Round 6: 1 sc in each stitch', 'Watch one stitch slowly', rate=0.085, hook=True,
+                  moves='sc', view='macro'),
+               _W((6, 2), 'Once more', 'The same five moves', rate=0.13, hook=True, moves='sc', view='macro'),
+               _W((6, 6), 'Again, a little faster', 'The same five moves every time', rate=0.4, hook=True,
+                  moves='sc', view='hands'),
+               _W((6, 12), 'At your own pace', 'Round 6 all the way round', rate=1.1, hook=True, view='hands'),
+               _W(7, 'One more round', 'Every round of sc adds height', secs=3.0),
                _H(3.0, '18 sc a round, no increases', 'The sides grow straight up', orbit=True)]),
     'magic-ring': dict(
         title='Magic ring', shape='ball', colour='pink', el=58, zoom=17.0,
@@ -281,10 +292,36 @@ class Lesson(Grow):
         self.segs, self.total, self.cum = timeline(self.L, self.rounds)
         dur = self.segs[-1]['t1']
         self._seg_cache = None
+        acc = self.L.get('accent')
+        if acc:
+            h = COLOURS.get(acc[1], acc[1]).lstrip('#')
+            tool_palette = list(tool_palette or []) + [[int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]]
         super().__init__(spec, size, dur=dur, reveal=0.0, ss=ss, mblur=mblur, floor=floor, hook=True, per_stitch=True,
                          tool_palette=tool_palette, hands=hands,
                          hands_rad=float(self.L.get('hands_rad', 38.0)))
+        if acc and getattr(self.toy, 'anatomy', None):
+            # the rounds of the lesson in a second colour (a colour change, as in a striped toy): the new stitches
+            # and the yarn on the hook stand out from the fabric they are worked into.  In a colour change the last
+            # pull through of the old colour's last stitch is already made with the new yarn, so its top loop is new
+            marks = next(iter(self.toy.anatomy.values()))[1]
+            g0 = int(self.cum[acc[0] - 1])
+            self.C = self.C.copy()
+            self.C[int(marks['top'][g0 - 1]):self.NY] = self.tool_pal + len(tool_palette) - 1
         self._hook_on()
+        self.rig = None
+        self._sim = {}
+        an = getattr(self.toy, 'anatomy', None) or {}
+        if an:
+            # the stitch in work is real yarn on the hook (stitch.StitchRig), not a template uncovered node by node
+            from .stitch import StitchRig
+            a, marks = next(iter(an.values()))
+            self.rig = StitchRig(self, a, marks, self.hook_pal, hook_mm=float(spec['yarn'].get('hook_mm', 5.0)))
+            self.core, self.core_off = [], []
+            self.tools = [self.rig]
+            if self._hands_on:
+                from .hands import StitchHands
+                self.hands = StitchHands(self.rig, self.skin_pal)
+                self.tools.append(self.hands)
         if any('ring' in sg for sg in self.segs):
             self.tools.append(RingLoop(self))
 
@@ -327,6 +364,159 @@ class Lesson(Grow):
     def face_at(self, t):
         return 0.0
 
+    def hook_away(self, t):
+        return float(self.hook._at(self.hook.away, t * FPS))
+
+    def live_at(self, t):
+        """True while the stitch is formed on the hook (slow work and the holds with the hook in the work)."""
+        sg = self.seg_at(t)
+        return bool(self.rig is not None and sg['hook'] and not sg['fast'] and self.stitch_at(t) >= 1.0)
+
+    # ------------------------------------------------------------------------------------- the live yarn
+    def sim_frame(self, k):
+        """The yarn in work at frame k: dict n0, X (the live nodes), fi, fd (fabric nodes out of place and by how
+        much), simulated frame after frame from the first live frame of the run (stitch.sim_step).  Frames are worked
+        out in order and kept; simulate() does the whole film."""
+        from .stitch import sim_step, relax
+        if k in self._sim:
+            return self._sim[k]
+        j = k
+        while j - 1 not in self._sim and j > 0 and self.live_at((j - 1) / FPS) and not self._sim_restart(j):
+            j -= 1
+        rig = self.rig
+        ntail = int(60.0 / 0.5)
+        for q in range(j, k + 1):
+            t = q / FPS
+            S = rig.guide(t)
+            n0 = S['n0']
+            prev = self._sim.get(q - 1)
+            key = (round(float(S['s']), 7), round(self.hook_away(t), 4))
+            cur = dict(n0=n0, G=S['G'], capsL=S['capsL'], capsF=S['capsF'], hole=S['hole'], m=S['m'], key=key,
+                       still=0, free_turn=S['free_turn'], axis=S['axis'])
+            if prev is None or self._sim_restart(q):
+                pin = np.zeros(len(S['G']), bool)
+                pin[:2] = True
+                pin[-ntail:] = True
+                st0 = dict(cur, X=relax(S['G'], S['capsL'], None, ry=rig.ry, pin=pin), fi=np.zeros(0, int),
+                           fd=np.zeros((0, 3)), capsL=None, capsF=None)
+                for _ in range(6):                           # let it come to rest against the fabric
+                    st0['X'], st0['fi'], st0['fd'] = sim_step(st0, cur, self.X, rig.ry, ntail)
+                cur.update(X=st0['X'], fi=st0['fi'], fd=st0['fd'])
+            elif prev['key'] == key and prev['still'] >= 6:
+                cur.update(X=prev['X'], fi=prev['fi'], fd=prev['fd'], still=prev['still'])   # come to rest
+            else:
+                if prev['n0'] != n0:
+                    prev = self._hand_over(prev, n0, S['G'])
+                cur['X'], cur['fi'], cur['fd'] = sim_step(prev, cur, self.X, rig.ry, ntail)
+                cur['still'] = prev['still'] + 1 if prev['key'] == key else 0
+            self._sim[q] = cur
+            if q - 2 in self._sim:
+                self._sim[q - 2].pop('capsL', None)
+                self._sim[q - 2].pop('capsF', None)
+        return self._sim[k]
+
+    def _hand_over(self, prev, n0, G):
+        """A stitch is finished: its yarn becomes fabric (still lying as the hook left it, it settles from there)
+        and the live yarn starts further along."""
+        d = n0 - prev['n0']
+        if d <= 0:
+            return dict(prev, n0=n0, G=G)
+        Xp = prev['X']
+        cut = int(np.argmin(np.linalg.norm(Xp[:max(8, 2 * d)] - self.X[n0], axis=1)))
+        src = np.linspace(0.0, cut, d)
+        new = np.stack([np.interp(src, np.arange(len(Xp)), Xp[:, c]) for c in range(3)], 1)
+        fi = np.concatenate([prev['fi'], np.arange(prev['n0'], n0)])
+        fd = np.concatenate([prev['fd'], new - self.X[prev['n0']:n0]])
+        return dict(prev, n0=n0, X=Xp[cut:], G=G, fi=fi, fd=fd)
+
+    def _sim_restart(self, q):
+        """Frames the yarn is laid afresh from the choreography (debug stills only: `sim_restart = True` starts
+        every stitch anew so a still late in the film does not need the whole film simulated)."""
+        if not getattr(self, 'sim_restart', False) or q <= 0:
+            return False
+        return math.floor(self.stitch_at(q / FPS) + 1e-9) != math.floor(self.stitch_at((q - 1) / FPS) + 1e-9)
+
+    def simulate(self, path=None, log=None):
+        """Simulate the live yarn of the whole film; with a path the result is kept there and read back next time
+        (render processes working on parts of one film must share it)."""
+        import pickle
+        if path and os.path.exists(path):
+            with open(path, 'rb') as fh:
+                self._sim = pickle.load(fh)
+            return
+        for k in range(self.NF):
+            if self.live_at(k / FPS):
+                self.sim_frame(k)
+                if log and k % 60 == 0:
+                    log('yarn sim %d/%d' % (k, self.NF))
+        if path:
+            keep = {k: {a: v[a] for a in ('n0', 'X', 'fi', 'fd', 'm', 'key', 'still', 'G', 'free_turn')}
+                    for k, v in self._sim.items()}
+            tmp = '%s.%d.tmp' % (path, os.getpid())
+            with open(tmp, 'wb') as fh:
+                pickle.dump(keep, fh)
+            os.replace(tmp, path)
+
+    def geometry(self, t):
+        """What is drawn at film time t while a stitch is live: dict of the fabric nodes as they give way to the
+        tools and to the live yarn (Xf, the chain up to node n0), the live yarn Y that continues it, the tool
+        capsules and the rig's state S.  None when the stitch is not live (the template is uncovered, see
+        Grow._draw).  check.py audits this."""
+        if not self.live_at(t):
+            return None
+        from .stitch import _resample
+        k = t * FPS
+        k0 = int(math.floor(k + 1e-6))
+        f = k - k0
+        A = self.sim_frame(k0)
+        B = self.sim_frame(k0 + 1) if (f > 1e-3 and self.live_at((k0 + 1) / FPS)) else None
+        if B is not None and B['n0'] != A['n0']:
+            A, B = (B if f > 0.5 else A), None
+
+        def fabric(S_):
+            Xf = self.X[:S_['n0']].copy()
+            Xf[S_['fi']] += S_['fd']
+            return Xf
+        Y, n0, Xf = A['X'], A['n0'], fabric(A)
+        if B is not None:
+            n = min(len(Y), len(B['X']))
+            Y = np.concatenate([Y[:n] * (1 - f) + B['X'][:n] * f, B['X'][n:]])
+            Xf = Xf * (1 - f) + fabric(B) * f
+        return dict(Xf=Xf, Y=_resample(Y, 0.5), n0=n0, tools=self.tool_capsules(t), S=self.rig.state(t))
+
+    def _draw(self, t):
+        G = self.geometry(t)
+        if G is None:
+            return super()._draw(t)
+        from .toy import directors
+        D, C = self.D, self.C
+        Xf, Y, n0, tools, S = G['Xf'], G['Y'], G['n0'], G['tools'], G['S']
+        self.live = S
+        Xa = np.concatenate([Xf, Y])
+        Da = np.concatenate([D[:n0], directors(Y)])
+        ctop = int(C[int(self.rig.marks['top'][S['m'] - 1])])        # the colour of the yarn in work
+        Ca = np.concatenate([C[:n0], np.full(len(Y), ctop, C.dtype)])
+        Ca[max(0, n0 - 3):n0] = C[max(0, n0 - 3):n0]
+        sh = np.concatenate([np.arange(n0), np.full(len(Y), -1)])
+        return self.rn.render(Xa, Da, self.cam_at(t * FPS), colnode=Ca, radius=np.ones(len(Xa)), spheres=None,
+                              gap=2.0, shape_idx=sh, capsules=tools)
+
+    def _yield(self, Xf, caps, margin):
+        """Fabric nodes pushed out of the tools, the push spread a little along the yarn so no node sticks out."""
+        from .stitch import cap_depth, cap_push
+        lo, hi = caps[:, :6].reshape(-1, 3).min(0) - 8.0, caps[:, :6].reshape(-1, 3).max(0) + 8.0
+        idx = np.nonzero(np.all((Xf >= lo) & (Xf <= hi), axis=1))[0]
+        if len(idx) == 0:
+            return Xf
+        d, _, _ = cap_depth(Xf[idx], caps, margin)
+        if not (d > 0).any():
+            return Xf
+        dv = np.zeros_like(Xf)
+        dv[idx] = cap_push(Xf[idx], caps, margin, iters=4) - Xf[idx]
+        out = Xf + _gauss_smooth(dv, 2.5)
+        out[idx] = cap_push(out[idx], caps, margin * 0.95, iters=4)
+        return out
+
     def _plan(self):
         plan = []
         cnt = self.pieces[0]['counts']
@@ -341,6 +531,8 @@ class Lesson(Grow):
 
     # --------------------------------------------------------------------------------------------- camera
     def _camera(self):
+        if getattr(self.toy, 'anatomy', None):
+            return self._camera_live()
         X, NF = self.X, self.NF
         ctr = X[:self.NY].mean(0)
         az_tip, tg, rad, follow, el = np.zeros(NF), np.zeros((NF, 3)), np.zeros(NF), np.zeros(NF), np.zeros(NF)
@@ -405,12 +597,69 @@ class Lesson(Grow):
             self.tg = self.tg + r_ * (sy * np.array([0.0, 1.0, 0.0])[None, :] + sx * right)
         self.k_rest = NF - 1
 
+    def _camera_live(self):
+        """Camera of a lesson worked on the hook: in the steps with the hook it stands where the crocheter looks
+        from (in front of the stitch, a little to its left, above), close on the stitch ('macro') or back far enough
+        for both hands ('hands'); the work is turned to the stitch, so the hands stay put in the frame.  Other steps
+        show the whole piece."""
+        X, NF = self.X, self.NF
+        an = next(iter(self.toy.anatomy.values()))[0]
+        self.min_rad = 0.0
+        az, tg, rad, el, live = np.zeros(NF), np.zeros((NF, 3)), np.zeros(NF), np.zeros(NF), np.zeros(NF, bool)
+        for k, f in enumerate(self.plan):
+            sg = self.seg_at(f['t'])
+            n = int(np.clip(f['n'], 30, self.NY - 1))
+            made = X[:n + 1:5]
+            lo, hi = made.min(0), made.max(0)
+            ext = float(np.linalg.norm(hi - lo))
+            fr = an.frame_at(max(1.0, f['st']))
+            lv = bool(sg['hook'] and not sg['fast'] and not sg.get('orbit'))
+            live[k] = lv
+            r_, e_, a_, off = VIEWS[sg.get('view', 'hands')]
+            a_ = math.radians(a_)
+            d = fr['eo'] * math.cos(a_) + fr['ew'] * math.sin(a_)
+            az[k] = math.degrees(math.atan2(d[0], d[2]))
+            if lv:
+                rad[k], el[k] = r_, e_
+                # what the frame holds: the stitch, the loop on the hook, the strand going up to the finger
+                right = np.cross([0.0, 1.0, 0.0], d)
+                right /= np.linalg.norm(right) + 1e-9
+                vw = 1.66 * r_                                   # width of the view at the target, mm
+                tg[k] = fr['Pp'] + fr['ew'] * 2.0 - right * off[0] * vw - np.array([0.0, 1.0, 0.0]) * off[1] * vw * 16 / 9
+            else:
+                tg[k] = (lo + hi) / 2
+                rad[k] = max(self.L.get('zoom', 11.0), 0.62 * ext)
+                el[k] = float(sg.get('el', self.L.get('el', 35.0)))
+        a = np.degrees(np.unwrap(np.radians(az)))
+        out = a.copy()
+        k = 0
+        while k < NF:                                            # steps without the hook: turn on steadily between
+            if live[k]:
+                k += 1
+                continue
+            j = k
+            while j < NF and not live[j]:
+                j += 1
+            if k == 0:
+                out[:j] = a[min(j, NF - 1)] - 6.0 * (j - np.arange(j)) / FPS
+            elif j >= NF:
+                out[k:] = out[k - 1] + 8.0 * (np.arange(k, NF) - k + 1) / FPS
+            else:
+                out[k:j] = out[k - 1] + (a[j] - out[k - 1]) * np.array(
+                    [_smoothstep(v) for v in (np.arange(k, j) - k + 1) / (j - k + 1)])
+            k = j
+        self.az = _gauss_smooth(out, 0.35 * FPS)
+        self.el = _gauss_smooth(el, 0.5 * FPS)
+        self.tg = _gauss_smooth(tg, 0.4 * FPS)
+        self.rad = np.exp(_gauss_smooth(np.log(rad), 0.5 * FPS))
+        self.k_rest = NF - 1
+
     def _hook_on(self):
         """The hook is in the work only in the steps that use it; it slides in and out along its shaft."""
         h = self.hook
         on = np.array([1.0 if self.seg_at(k / FPS)['hook'] and not self.seg_at(k / FPS)['fast'] else 0.0
                        for k in range(self.NF)])
-        on = np.clip(_gauss_smooth(on, 0.18 * FPS), 0, 1)
+        on = np.clip(_gauss_smooth(on, (0.3 if self._hands_on else 0.18) * FPS), 0, 1)
         h.away = (1.0 - np.array([_smoothstep(v) for v in on])) * 220.0
         h.on = h.away < 219.0
 
@@ -654,6 +903,8 @@ def main(argv=None):
     W, H = [int(v) for v in a.size.split('x')]
     g = Lesson(a.lesson, (W, H), ss=a.ss, mblur=a.mblur, hands=a.hands)
     os.makedirs(a.out, exist_ok=True)
+    if g.rig is not None and not a.still:
+        g.simulate(os.path.join(a.out, 'sim.pkl'))
     caps = [g.caption(k) for k in range(g.NF)]
     _atomic_json(dict(lesson=a.lesson, title=g.L['title'], shape=g.L['shape'], spec=g.spec, fps=FPS, size=[W, H],
                       frames=g.NF, dur=g.dur, rounds=[round_text(i + 1, r) for i, r in enumerate(g.rounds)],

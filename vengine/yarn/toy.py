@@ -196,6 +196,8 @@ def directors(X):
 def yarn_width(yarn):
     """The yarn as it looks in the fabric: a soft cotton yarn is squashed flat by its neighbours, so its visible width
     is about 0.58 of the stitch (2.3 mm at a 4 mm stitch), more than its nominal round thickness."""
+    if yarn.get('width_mm'):               # a lesson states it: thinner than the fabric look, so the loops read
+        return float(yarn['width_mm'])
     t = float(yarn.get('thickness_mm', 1.9))
     return max(t, 0.58 * float(yarn.get('stitch_mm', 4.0)))
 
@@ -218,6 +220,7 @@ def toy_yarn(spec, rmax=None, parts=None):
     Xs, Cs, Ss = [], [], []
     pieces = []
     applique = []                                          # flat pieces sewn on (cheeks, motifs): details.py
+    anatomy = {}
     for name, inst in toy.inst.items():
         if parts and name.split('_')[0] not in parts:
             continue
@@ -227,8 +230,16 @@ def toy_yarn(spec, rmax=None, parts=None):
         if not hasattr(inst.p, 'rounds') or not hasattr(inst.p, 'counts'):
             warn(f'piece {name!r} has no rounds: not drawn'); continue
         try:
-            Xp, sid = piece_yarn(inst, lean, d, rmax, with_stitch=True)
-            Xp, sid = with_ribbing(inst, lean, d, Xp, sid)  # ribbed rounds: posts in vertical ribs
+            if toy.yarn.get('anatomy'):
+                # a lesson piece: every stitch in the order the yarn really runs (stitch.Anatomy), so the stitch
+                # being made can be formed on the hook out of the same control points
+                from .stitch import Anatomy
+                an = Anatomy(inst, d, mirror=bool(toy.yarn.get('mirror')))
+                Xp, sid, marks = an.chain()
+                anatomy[name] = (an, marks)
+            else:
+                Xp, sid = piece_yarn(inst, lean, d, rmax, with_stitch=True)
+                Xp, sid = with_ribbing(inst, lean, d, Xp, sid)  # ribbed rounds: posts in vertical ribs
         except Exception as e:
             warn(f'piece {name!r} not drawn: {e}'); continue
         col = inst.p.colour
@@ -276,6 +287,7 @@ def toy_yarn(spec, rmax=None, parts=None):
     toy.spheres = spheres
     toy.details = det
     toy.yarn_pieces = pieces                                # node ranges of the pieces, for captions and cameras
+    toy.anatomy = anatomy                                   # per piece: (stitch.Anatomy, node marks), lessons
     toy.yarn_sid = np.concatenate(Ss)                       # per yarn node: round * 100000 + stitch (lessons)
     return X, directors(X), C, pal, d, toy
 
