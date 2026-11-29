@@ -20,6 +20,8 @@ size = eyeball height in mm (the ball's rounds follow it), lid = share of the ey
 -: lower toward the nose, angry), gaze = [az degrees toward the nose, rounds down] of the pupil.
 """
 import copy
+
+import numpy as np
 import math
 
 STYLE = {
@@ -29,6 +31,7 @@ STYLE = {
         rough=0.72, subsurface=0.04,
         # black safety eyes read black in a white studio: less mirror, one soft catchlight
         eye_rough=0.22, eye_coat=0.35, eye_spec=0.2,
+        tile='_cotton',            # stitch_tile.py cotton: tight sc with the round bar
         studio='white',
         look='AgX - Medium High Contrast',
     ),
@@ -53,70 +56,246 @@ def _ball_rounds(size_mm, stitch_mm, round_mm):
     return steps + down
 
 
+# Expression presets for googly eyes (merged into every googly_eyes entry) and the mouth line:
+# lid = share of the eye the upper lid covers, tilt = slant (+ outer corner down: sad/sleepy, - inner corner down:
+# angry), lower = lower lid, gaze = [toward the nose, down] in eye radii, L/R = per-eye overrides, mouth = curve of the
+# embroidered 'mouth' line (+1 as drawn, 0 flat, -1 upside down).
+EMOTIONS = {
+    'sly':       dict(lid=0.42, tilt=10, lower=0.0, gaze=[0.22, 0.0], mouth=1.0),
+    'happy':     dict(lid=0.18, tilt=8, lower=0.12, gaze=[0.15, 0.05], mouth=1.4),
+    'angry':     dict(lid=0.5, tilt=-26, lower=0.1, gaze=[0.28, 0.08], mouth=-0.8),
+    'surprised': dict(lid=0.02, tilt=0, lower=0.0, gaze=[0.0, -0.1], mouth=0.2, pupil_scale=0.75),
+    'sad':       dict(lid=0.38, tilt=24, lower=0.0, gaze=[0.1, 0.25], mouth=-1.0),
+    'sleepy':    dict(lid=0.66, tilt=12, lower=0.14, gaze=[0.1, 0.1], mouth=0.3),
+    'asleep':    dict(lid=0.97, tilt=6, lower=0.1, mouth=0.2),
+    'crazy':     dict(lid=0.1, tilt=0, lower=0.0, L=dict(gaze=[0.42, -0.25], lid=0.05),
+                      R=dict(gaze=[-0.2, 0.25], lid=0.3, tilt=-10), mouth=1.2),
+    'in_love':   dict(lid=0.3, tilt=18, lower=0.0, L=dict(gaze=[0.2, -0.3]), R=dict(gaze=[0.3, -0.35]), mouth=1.2),
+}
+
+
+def emote(spec, name, eyes=None):
+    """A copy of a style spec wearing an EMOTIONS preset: on all googly_eyes (or the ids in `eyes`) and the 'mouth'."""
+    sp = copy.deepcopy(spec)
+    em = dict(EMOTIONS[name])
+    mc = em.pop('mouth', None)
+    ps = em.pop('pupil_scale', None)
+    for g in sp.get('googly_eyes', []):
+        if eyes and g.get('id', 'eyeball') not in eyes:
+            continue
+        for k in ('L', 'R', 'gaze', 'lower'):
+            g.pop(k, None)
+        g.update(copy.deepcopy(em))
+        if ps:
+            g['pupil_mm'] = g.get('size', 18) * 0.36 * ps
+    if mc is not None:
+        for f in sp.get('face', []):
+            if f.get('id') == 'mouth' and f.get('type') == 'stitch':
+                rm = sum(p[0] for p in f['points']) / len(f['points'])
+                f['points'] = [[rm + mc * (p[0] - rm), p[1]] for p in f['points']]
+    return sp
+
+
+def _counts(rounds):
+    counts = []
+    for s in rounds:
+        w = s.split()
+        if w[0] == 'mr':
+            counts.append(int(w[1]))
+        elif w[0] == 'even':
+            counts += [counts[-1]] * int(w[1])
+        else:
+            counts.append(int(w[0]))
+    return counts
+
+
+def _sides(e):
+    """One mirrored entry, or (with per-eye 'L' / 'R' overrides: each eye its own lid, gaze, size) two entries."""
+    if e.get('single'):                       # one eye on its own (a cyclops, a monster's third eye)
+        d = dict(e, mirror=False)
+        return [dict(d, _inst=e.get('id', 'eyeball'), _sgn=1.0 if d['at'].get('az', 0) >= 0 else -1.0)]
+    if 'L' not in e and 'R' not in e:
+        return [dict(e, _inst=None, _sgn=1.0)]
+    out = []
+    for sd, sgn in (('L', 1.0), ('R', -1.0)):
+        d = {k: v for k, v in e.items() if k not in ('L', 'R')}
+        d.update(e.get(sd, {}))
+        d['mirror'] = False
+        d['at'] = dict(d['at'], az=sgn * abs(d['at'].get('az', 0)))
+        dv = list(d.get('dir', [0.3, 0.3, 1])); dv[0] = sgn * abs(dv[0]); d['dir'] = dv
+        d['_inst'], d['_sgn'] = f"{d.get('id', 'eyeball')}_{sd}", sgn
+        out.append(d)
+    return out
+
+
 def expand(spec):
+    """googly_eyes -> eyeball parts + pupils (+ zone lids for lid_style 'zone'); '_lids' tells export_ami which
+    crocheted eyelid pieces to add (add_lids)."""
     sp = copy.deepcopy(spec)
     ge = sp.pop('googly_eyes', None)
     if not ge:
         return sp
     y = sp.get('yarn', {})
     st, rd = y.get('stitch_mm', 4.0), y.get('round_mm', 3.6)
-    sp.setdefault('colours', {}).setdefault('eyewhite', '#f7f5ef')
-    for k, e in enumerate(ge if isinstance(ge, list) else [ge]):
-        pid = e.get('id', 'eyeball' if k == 0 else f'eyeball{k}')
-        rounds = e.get('rounds') or _ball_rounds(e.get('size', 18), st, rd)
-        # expand to know the polar angle of every round
-        counts = []
-        for s in rounds:
-            w = s.split()
-            if w[0] == 'mr':
-                counts.append(int(w[1]))
-            elif w[0] == 'even':
-                counts += [counts[-1]] * int(w[1])
+    sp.setdefault('colours', {}).setdefault('eyewhite', '#ffffff')
+    lids = sp.setdefault('_lids', [])
+    have = set()
+    for k, e0 in enumerate(ge if isinstance(ge, list) else [ge]):
+        pid = e0.get('id', 'eyeball' if k == 0 else f'eyeball{k}')
+        e0 = dict(e0, id=pid)
+        for e in _sides(e0):
+            size = float(e.get('size', 18))
+            rounds = e.get('rounds') or _ball_rounds(size, st, rd)
+            nr = len(_counts(rounds))
+            lid = float(e.get('lid', 0.38))
+            tilt = float(e.get('tilt', 0.0))
+            c0 = 1 - 2 * lid
+            zone_lid = e.get('lid_style', 'piece') == 'zone'
+            if pid not in have:
+                part = dict(id=pid, name_en='eyeball', name_ru='глазное яблоко', rounds=rounds, colour='eyewhite',
+                            end='closed', stuff='firm')
+                sp['parts'].append(part)
+                have.add(pid)
             else:
-                counts.append(int(w[0]))
-        nr = len(counts)
-        # polar angle of round r from the front pole, by arc length (round heights are equal)
-        th = [math.pi * (r - 0.5) / nr for r in range(1, nr + 1)]
-        lid = float(e.get('lid', 0.38))
-        tilt = float(e.get('tilt', 0.0))
-        c = 1 - 2 * lid                       # lid edge height in units of the ball radius (front view)
-        part = dict(id=pid, name_en='eyeball', name_ru='глазное яблоко', rounds=rounds, colour='eyewhite',
-                    end='closed', stuff='firm')
-        zones = []
-        if lid > 0.02:
-            arm = []
-            for r in range(1, nr + 1):
-                sn = math.sin(th[r - 1])
-                if sn > c + 1e-3:
-                    arm.append((r, math.degrees(math.acos(max(-1.0, min(1.0, c / sn))))))
-            if arm:
-                r0 = arm[0][0] - 0.5
-                # az stays contiguous around the top (no wrap through the back: polygon edges are straight in az)
-                poly = [[r0, tilt]] + [[r, tilt + w] for r, w in arm] + [[nr + 0.5, tilt]] + \
-                       [[r, tilt - w] for r, w in reversed(arm)]
-                # a lid at az 0 = the top of a forward-pointing piece
-                zones.append({'shape': poly, 'colour': e['skin']})
-                if e.get('rim', True):
-                    eq = [p for p in arm if th[p[0] - 1] <= math.pi * 0.62]
-                    pts = [[r, tilt - w] for r, w in reversed(eq)] + [[r0 + 0.2, tilt]] + [[r, tilt + w] for r, w in eq]
-                    sp.setdefault('face', []).append(
-                        {'type': 'strap', 'on': pid, 'points': pts, 'colour': e['skin'],
-                         'thickness_mm': e.get('rim_mm', st * 0.75), 'mirror': e.get('mirror', True),
-                         'id': f'{pid}_lid'})
-        if zones:
-            part['colours'] = zones
-        sp['parts'].append(part)
-        ent = {'part': pid, 'on': e['on'], 'at': e['at'], 'attach': 'end', 'dir': e.get('dir', [0.3, 0.3, 1]),
-               'mirror': e.get('mirror', True), 'sink': e.get('sink', 4)}
-        if 'roll' in e:
-            ent['roll'] = e['roll']
-        # after the host part's entry
-        idx = max(i for i, a in enumerate(sp['assembly']) if a['part'] == e['on'] or a.get('name') == e['on'])
-        sp['assembly'].insert(idx + 1, ent)
-        g = e.get('gaze', [20, -0.4])
-        pr = max(1.2, 1.0 + (1 - lid) * 1.6 + g[1])
-        sp.setdefault('face', []).append(
-            {'type': 'safety_eye', 'on': pid, 'at': {'round': pr, 'az': 180 + g[0]},
-             'size_mm': e.get('pupil_mm', 6), 'mirror': e.get('mirror', True), 'sink': 0.35,
-             'highlight': e.get('highlight', 0.7), 'id': f'{pid}_pupil'})
+                part = next(p for p in sp['parts'] if p['id'] == pid)
+            inst = e['_inst']
+            mir = inst is None
+            if zone_lid and lid > 0.02:
+                th = [math.pi * (r - 0.5) / nr for r in range(1, nr + 1)]
+                arm = [(r, math.degrees(math.acos(max(-1.0, min(1.0, c0 / math.sin(th[r - 1]))))))
+                       for r in range(1, nr + 1) if math.sin(th[r - 1]) > c0 + 1e-3]
+                if arm:
+                    r0 = arm[0][0] - 0.5
+                    poly = [[r0, tilt]] + [[r, tilt + w] for r, w in arm] + [[nr + 0.5, tilt]] + \
+                           [[r, tilt - w] for r, w in reversed(arm)]
+                    part['colours'] = [{'shape': poly, 'colour': e['skin']}]
+            elif lid > 0.02 or e.get('lower', 0) > 0.02:
+                lids.append(dict(inst=inst or pid, mirror=mir, dir=e.get('dir', [0.3, 0.3, 1]), sgn=e['_sgn'],
+                                 lid=lid, tilt=tilt, lower=float(e.get('lower', 0.0)),
+                                 lower_tilt=float(e.get('lower_tilt', 0.0)),
+                                 colour=e.get('lid_colour', e['skin']), thick=float(e.get('lid_mm', st * 0.9))))
+            ent = {'part': pid, 'on': e['on'], 'at': e['at'], 'attach': 'end', 'dir': e.get('dir', [0.3, 0.3, 1]),
+                   'mirror': mir, 'sink': e.get('sink', 4)}
+            if inst:
+                ent['name'] = inst
+            idx = max(i for i, a in enumerate(sp['assembly']) if a['part'] == e['on'] or a.get('name') == e['on'])
+            sp['assembly'].insert(idx + 1, ent)
+            # pupil: just under the lid edge, toward the nose by gaze[0] (share of the radius; negative = outward),
+            # lower by gaze[1]; it touches the lid as on the photos
+            R = size / 2
+            pm = float(e.get('pupil_mm', size * 0.36))
+            g = e.get('gaze', [0.25, 0.0])
+            yv = min(c0, 0.75) - 0.62 * pm / (2 * R) - float(g[1])
+            xv = float(g[0])                      # toward the nose
+            rr = min(0.92, math.hypot(xv, yv))
+            left = -xv if mir or e['_sgn'] > 0 else xv      # toward the nose: -X on the left eye, +X on the right
+            az = math.degrees(math.atan2(left, yv))
+            rnd = math.asin(rr) / math.pi * nr + 0.5
+            if lid >= 0.9:                         # shut: no pupil under the lid
+                continue
+            sp.setdefault('face', []).append(
+                {'type': 'safety_eye', 'on': inst or pid, 'at': {'round': rnd, 'az': az},
+                 'size_mm': pm, 'mirror': mir, 'sink': e.get('pupil_sink', 0.5), 'highlight': e.get('highlight', 0.7),
+                 'id': f'{inst or pid}_pupil'})
     return sp
+
+
+def _hex(c, colours):
+    h = colours.get(c, c)
+    h = h.lstrip('#')
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def lid_mesh(c, R, n, up, side, lid, tilt, thick, st, rd, lower=False, nu=48, nv=14, nb=10):
+    """A crocheted eyelid over a ball (c, R): a shell cap of thickness `thick` covering the part of the ball above
+    (or, lower=True, below) the plane at 1-2*lid of its height seen along n, slanted by tilt degrees about n, ending in
+    a rolled edge. Returns V, F, UV, N."""
+    t = math.radians(tilt)
+    a = math.cos(t) * up + math.sin(t) * side          # cap axis: 'up' turned about n
+    if lower:
+        a = -a
+    a = a - (a @ n) * n * 0.0
+    a /= np.linalg.norm(a)
+    b1 = np.cross(a, n); b1 /= np.linalg.norm(b1)
+    b2 = np.cross(a, b1)
+    c0 = 1 - 2 * lid
+    alpha = math.acos(max(-0.95, min(0.97, c0)))
+    Ro = R + thick
+    V, UV, NN = [], [], []
+    phis = np.linspace(0, 2 * np.pi, nu + 1)
+    ths = np.linspace(0, alpha, nv)
+    rows = []
+    for th in ths:
+        rows.append([(Ro, th, 0.0)])
+    # rolled edge: from the outer surface over the edge back to the ball (a half turn of the roll)
+    for k, be in enumerate(np.linspace(0, np.pi, nb)[1:]):
+        rows.append([(None, alpha, be)])
+    ring_v = 0.0
+    for j, row in enumerate(rows):
+        r_, th, be = row[0]
+        for i, ph in enumerate(phis):
+            d = math.cos(th) * a + math.sin(th) * (math.cos(ph) * b1 + math.sin(ph) * b2)
+            if r_ is not None:
+                p = c + Ro * d
+                nrm = d
+            else:
+                et = -math.sin(th) * a + math.cos(th) * (math.cos(ph) * b1 + math.sin(ph) * b2)
+                rc = R + thick / 2
+                nrm = math.cos(be) * d + math.sin(be) * et
+                p = c + rc * d + (thick / 2) * nrm
+            V.append(p); NN.append(nrm)
+            UV.append([ph * Ro * math.sin(alpha) / st, 0.0])
+        rows[j] = None
+    V = np.array(V)
+    # v: arc length along the cap / rolled edge, in rounds
+    nrow = len(V) // (nu + 1)
+    P = V.reshape(nrow, nu + 1, 3)
+    seg = np.linalg.norm(np.diff(P, axis=0), axis=2).mean(1)
+    vv = np.concatenate([[0], np.cumsum(seg)]) / rd
+    UVa = np.array(UV).reshape(nrow, nu + 1, 2)
+    UVa[:, :, 1] = vv[:, None]
+    F = []
+    for j in range(nrow - 1):
+        for i in range(nu):
+            q0 = j * (nu + 1) + i
+            F.append([q0, q0 + 1, q0 + nu + 2])
+            F.append([q0, q0 + nu + 2, q0 + nu + 1])
+    return V, np.array(F, np.int32), UVa.reshape(-1, 2), np.array(NN)
+
+
+def add_lids(out, sp):
+    """Crocheted eyelids (separate pieces sewn onto the eyeballs, in their own colour) for export_ami's parts."""
+    import numpy as _np
+    y = sp.get('yarn', {})
+    st, rd = y.get('stitch_mm', 4.0), y.get('round_mm', 3.6)
+    for L in sp.get('_lids', []):
+        insts = [L['inst'] + '_L', L['inst'] + '_R'] if L['mirror'] else [L['inst']]
+        for inst in insts:
+            ball = next((o for o in out if o['name'] == inst), None)
+            if ball is None:
+                print('lid: no part', inst)
+                continue
+            Vb = ball['V'].astype(float)
+            A = _np.hstack([2 * Vb, _np.ones((len(Vb), 1))])
+            sol = _np.linalg.lstsq(A, (Vb ** 2).sum(1), rcond=None)[0]
+            c = sol[:3]; R = math.sqrt(max(sol[3] + sol[:3] @ sol[:3], 1e-6))
+            sgn = -1.0 if inst.endswith('_R') and L['mirror'] else L['sgn']
+            dv = _np.array(L['dir'], float)
+            if L['mirror'] and inst.endswith('_R'):
+                dv[0] = -dv[0]
+            n = dv / _np.linalg.norm(dv)
+            up = _np.array([0, 1.0, 0]) - n * n[1]; up /= _np.linalg.norm(up)
+            side = _np.cross(up, n)                     # toward -X for a forward n ... sign fixed below
+            if side[0] * sgn < 0:
+                side = -side                            # 'side' points outward (away from the nose)
+            col = _hex(L['colour'], sp.get('colours', {}))
+            parts = []
+            if L['lid'] > 0.02:
+                parts.append(lid_mesh(c, R, n, up, side, L['lid'], L['tilt'], L['thick'], st, rd))
+            if L['lower'] > 0.02:
+                parts.append(lid_mesh(c, R, n, up, side, L['lower'], -L['lower_tilt'], L['thick'] * 0.8, st, rd,
+                                      lower=True))
+            for q, (V, F, UV, N) in enumerate(parts):
+                out.append(dict(name=f'lid{q}@{inst}', piece=ball['piece'], mat=0, V=V.astype(_np.float32), F=F,
+                                C=_np.tile(_np.array(col, _np.float32), (len(V), 1)), N=N.astype(_np.float32),
+                                UV=UV.astype(_np.float32), H=_np.ones(len(V), _np.float32), fid=None))

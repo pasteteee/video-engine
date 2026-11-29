@@ -43,5 +43,18 @@ The default look is the site's cute toys. `STYLE=ildikko` switches to a second l
 - `export_ami.py ildikko/goat-gunnar.json` exports a style spec (no Dancer rig yet: stills only);
   `STYLE=ildikko python lookdev.py goat-gunnar.ami.pkl out/goat --views front,q34,face` renders it in the white
   studio (`--studio white` gives that studio to any toy).
-- To animate these toys, they still need a Dancer rig export (`export_toy.py`), and blinks should roll the
-  eyelid zone down over the eyeball instead of the default lid cap.
+- Eyelids are separate crocheted pieces (`add_lids`, called by `export_ami.py`): a thick shell over the top of the
+  eyeball ending in a rolled edge, in its own `lid_colour` (lighter or contrast, as on her toys), with `lid`
+  (coverage), `tilt` (+ outer corner down: sad/sleepy, - inner corner down: angry) and an optional `lower` lid.
+  `lid_style: "zone"` keeps the old painted lid.
+- Per-eye settings: `"L": {...}, "R": {...}` inside a googly_eyes entry (own gaze, lid, tilt); `"single": true` for a
+  lone eye (cyclops, a monster's third eye). Pupils default to 36 % of the eyeball, set low under the lid, toward the
+  nose by `gaze`; a shut lid (>= 0.9) hides the pupil.
+- `EMOTIONS` + `emote(spec, mood)`: sly, happy, angry, surprised, sad, sleepy, asleep, crazy, in_love (lids, gaze and
+  the curve of the embroidered `mouth` line). `emotions.py SPEC OUT` renders a mood sheet for any style toy.
+- Cotton stitch: `python stitch_tile.py cotton` makes `stitch_h_cotton.png` / `stitch_ao_cotton.png` (tight sc with
+  the round's top-loop bar, little ply twist); STYLE=ildikko uses it.
+- Examples: `dragon-gorynych.json` (three heads, three moods: angry, asleep, in love), `monster-bobo.json` (three eyes,
+  three moods), `avocado-avo.json` (food with a face), plus goat, frog and pig.
+- To animate these toys, they still need a Dancer rig export (`export_toy.py`), and blinks should rebuild the lid
+  piece with a growing `lid`.

@@ -92,7 +92,8 @@ VIEWS = {'front': (0, H * 0.5, 2.6 * H, 40), 'q34': (35, H * 0.5, 2.6 * H, 40), 
          'side': (80, H * 0.5, 2.6 * H, 40)}
 if studio == 'white':
     # product framing: the toy fills the frame
-    VIEWS.update({'front': (0, H * 0.5, 2.0 * H, 40), 'q34': (35, H * 0.5, 2.0 * H, 40)})
+    Wd = max(H, toy.width * MM * 0.9)                   # wide toys (arms up) still fit
+    VIEWS.update({'front': (0, H * 0.5, 2.0 * Wd, 40), 'q34': (35, H * 0.5, 2.0 * Wd, 40)})
 if a.az is not None:
     VIEWS['az'] = (a.az, H * 0.5, 2.6 * H, 40)
 for v in a.views.split(','):

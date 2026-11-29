@@ -1,8 +1,15 @@
 """One single-crochet stitch as a tileable height map (1 stitch wide, 1 round tall, as amikit's stitch UVs):
 two plump V legs, each a twisted 4-ply strand with fine fibres, deep grooves between stitches and rounds.
 Writes stitch_h.png (16-bit height), stitch_ao.png (cavity) and stitch_ply.png (ply shading) next to it."""
+import sys
 import numpy as np
 from PIL import Image
+
+# 'cotton' (STYLE=ildikko): tight mercerised-cotton sc - shorter, fatter V legs leaning with the spiral, a clear
+# horizontal bar (the top loops) between rounds, gentle ply twist, few fibres. Writes stitch_h_cotton.png etc.
+KIND = sys.argv[1] if len(sys.argv) > 1 else ''
+CT = KIND == 'cotton'
+SUF = '_cotton' if CT else ''
 
 S = 512
 rng = np.random.default_rng(7)
@@ -30,22 +37,30 @@ H = np.zeros_like(u); P = np.zeros_like(u)
 for du in (-1, 0, 1):
     for dv in (-1, 0, 1):
         uu, vv = u - du, v - dv
-        for (x0, y0, x1, y1) in ((0.5, -0.04, 0.02, 1.0), (0.5, -0.04, 0.98, 1.0)):
-            h, ply, m = leg(uu, vv, x0, y0, x1, y1, 0.29, 6.0)
+        legs = ((0.5, -0.02, 0.06, 0.8), (0.5, -0.02, 0.98, 0.8)) if CT else \
+            ((0.5, -0.04, 0.02, 1.0), (0.5, -0.04, 0.98, 1.0))
+        for (x0, y0, x1, y1) in legs:
+            h, ply, m = leg(uu, vv, x0 + (0.05 if CT else 0), y0, x1 + (0.05 if CT else 0), y1,
+                            0.31 if CT else 0.29, 3.0 if CT else 6.0)
             take = h > H
             H = np.where(take, h, H); P = np.where(take, ply, P)
         # the round's top chain: a soft horizontal ridge where the V legs start (back loops seen as a bar)
-        bar = np.clip(1 - ((vv - 1.0) / 0.09) ** 2, 0, 1) ** 0.5 * 0.35
+        if CT:
+            # the top loops: a plump twisted bar across the stitch, slightly wavy
+            bv = vv - 0.9 - 0.02 * np.sin(2 * np.pi * uu)
+            bar = np.clip(1 - (bv / 0.12) ** 2, 0, 1) ** 0.5 * 0.72
+        else:
+            bar = np.clip(1 - ((vv - 1.0) / 0.09) ** 2, 0, 1) ** 0.5 * 0.35
         H = np.maximum(H, bar)
 # ply relief: plies stand out of the leg a little
 Hp = H * (0.74 + 0.26 * P)
 # fibres: fine directional noise along the plies
 n = rng.normal(size=(S // 4, S // 4))
 fib = np.array(Image.fromarray(((n - n.min()) / np.ptp(n) * 255).astype(np.uint8)).resize((S, S), Image.BICUBIC)) / 255.0
-Hp = Hp + 0.03 * (fib - 0.5) * (H > 0.05)
+Hp = Hp + (0.012 if CT else 0.03) * (fib - 0.5) * (H > 0.05)
 Hp = np.clip(Hp, 0, None); Hp /= Hp.max()
-Image.fromarray((Hp * 65535).astype(np.uint16)).save('/home/user/work/b3d/stitch_h.png')
+Image.fromarray((Hp * 65535).astype(np.uint16)).save(f'/home/user/work/b3d/stitch_h{SUF}.png')
 # cavity: dark between the legs and rounds, light on the plies' crowns
 ao = np.clip(0.12 + 1.0 * np.sqrt(np.clip(H, 0, 1)), 0, 1) * (0.9 + 0.1 * P)
-Image.fromarray((ao * 255).astype(np.uint8)).save('/home/user/work/b3d/stitch_ao.png')
+Image.fromarray((ao * 255).astype(np.uint8)).save(f'/home/user/work/b3d/stitch_ao{SUF}.png')
 print('ok', H.mean().round(3))

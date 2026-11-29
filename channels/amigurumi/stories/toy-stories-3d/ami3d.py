@@ -27,8 +27,9 @@ def style(name=None):
 
 def ami_materials():
     M = {}
-    h_img = bpy.data.images.load(B3 + 'stitch_h.png'); h_img.colorspace_settings.name = 'Non-Color'
-    a_img = bpy.data.images.load(B3 + 'stitch_ao.png'); a_img.colorspace_settings.name = 'Non-Color'
+    suf = style().get('tile', '')
+    h_img = bpy.data.images.load(B3 + f'stitch_h{suf}.png'); h_img.colorspace_settings.name = 'Non-Color'
+    a_img = bpy.data.images.load(B3 + f'stitch_ao{suf}.png'); a_img.colorspace_settings.name = 'Non-Color'
     m, nt, bs = new_mat('ami_yarn')
     uv = N(nt, 'ShaderNodeUVMap', uv_map='UVMap')
     th = N(nt, 'ShaderNodeTexImage', image=h_img, interpolation='Cubic')

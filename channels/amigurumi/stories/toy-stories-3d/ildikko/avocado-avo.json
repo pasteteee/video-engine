@@ -1,0 +1,226 @@
+{
+ "name": "avocado_avo",
+ "title": "Avo, the worried avocado",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "flesh": "#cfe37a",
+  "skin": "#3f6b2a",
+  "lid": "#e5f0a4",
+  "pit": "#8a5232",
+  "dark": "#2b1d12",
+  "white": "#ffffff",
+  "pink": "#f39aa8"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 42",
+    "inc 6 to 54 every 2",
+    "even 8",
+    "dec 6 to 42 every 2",
+    "dec 6 to 30 every 2",
+    "even 4",
+    "dec 6 to 6"
+   ],
+   "colour": "flesh",
+   "end": "closed",
+   "stuff": "firm",
+   "flatten": 0.3,
+   "colours": [
+    {
+     "rounds": [
+      1,
+      40
+     ],
+     "az": [
+      80,
+      280
+     ],
+     "colour": "skin"
+    }
+   ]
+  },
+  {
+   "id": "pit",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "even 4",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "pit",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 3",
+    "10",
+    "8",
+    "even 16"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "cheek",
+   "rounds": [
+    "mr 6",
+    "12"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "none"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "pit",
+   "on": "body",
+   "at": {
+    "round": 10,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.1,
+    1
+   ],
+   "sink": 7
+  },
+  {
+   "part": "cheek",
+   "on": "body",
+   "at": {
+    "round": 22.5,
+    "az": 42
+   },
+   "applique": true,
+   "mirror": true,
+   "pad": 2,
+   "lift": 0.8
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 18,
+    "az": 78
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.6
+   ],
+   "mirror": true
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": 30
+   },
+   "dir": [
+    0.2,
+    -1,
+    0.25
+   ],
+   "mirror": true
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "body",
+   "at": {
+    "round": 27,
+    "az": 15
+   },
+   "dir": [
+    0.25,
+    0.2,
+    1
+   ],
+   "size": 22,
+   "lid": 0.3,
+   "tilt": 26,
+   "lower": 0.0,
+   "gaze": [
+    0.12,
+    -0.3
+   ],
+   "lid_colour": "lid",
+   "skin": "flesh",
+   "sink": 0.5
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "id": "mouth",
+   "on": "body",
+   "points": [
+    [
+     20.5,
+     -12
+    ],
+    [
+     19.8,
+     -6
+    ],
+    [
+     19.6,
+     0
+    ],
+    [
+     19.8,
+     6
+    ],
+    [
+     20.5,
+     12
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 1.8
+  }
+ ]
+}

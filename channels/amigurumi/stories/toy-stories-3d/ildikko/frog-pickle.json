@@ -13,7 +13,8 @@
   "lime": "#d6ea8a",
   "dark": "#2f5a22",
   "rose": "#e9828a",
-  "red": "#d8443c"
+  "red": "#d8443c",
+  "lidfrog": "#9bd65e"
  },
  "parts": [
   {
@@ -193,14 +194,14 @@
    ],
    "size": 30,
    "lid": 0.36,
-   "tilt": 2,
-   "pupil_mm": 10,
-   "gaze": [
-    35,
-    -0.1
-   ],
+   "tilt": 8,
    "skin": "green",
-   "sink": 1.5
+   "sink": 0.8,
+   "gaze": [
+    0.2,
+    0.0
+   ],
+   "lid_colour": "lidfrog"
   }
  ],
  "face": [

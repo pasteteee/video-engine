@@ -14,7 +14,8 @@
   "hoof": "#5a4434",
   "horn": "#e6d6b0",
   "rose": "#e9928f",
-  "brown": "#7a5236"
+  "brown": "#7a5236",
+  "lidtan": "#dbb486"
  },
  "parts": [
   {
@@ -301,15 +302,15 @@
     1
    ],
    "size": 28,
-   "lid": 0.45,
-   "tilt": 8,
-   "pupil_mm": 10,
-   "gaze": [
-    30,
-    -0.2
-   ],
+   "lid": 0.42,
+   "tilt": 10,
    "skin": "tan",
-   "sink": 1.5
+   "sink": 1.5,
+   "lid_colour": "lidtan",
+   "gaze": [
+    0.22,
+    0.0
+   ]
   }
  ],
  "face": [

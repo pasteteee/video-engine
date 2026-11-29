@@ -14,7 +14,8 @@
   "hoof": "#6b4a4a",
   "dark": "#5a3036",
   "blue": "#4a7fc1",
-  "white": "#ffffff"
+  "white": "#ffffff",
+  "lidpig": "#f8c4cf"
  },
  "parts": [
   {
@@ -291,13 +292,13 @@
    "size": 27,
    "lid": 0.36,
    "tilt": 10,
-   "pupil_mm": 10,
-   "gaze": [
-    30,
-    -0.2
-   ],
    "skin": "pink",
-   "sink": 1.5
+   "sink": 0.8,
+   "gaze": [
+    0.22,
+    0.0
+   ],
+   "lid_colour": "lidpig"
   }
  ],
  "face": [
