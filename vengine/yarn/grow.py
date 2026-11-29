@@ -93,8 +93,8 @@ class Grow:
             pal2 = pal2 + [list(METAL), list(GRIP)]
         self.skin_pal = len(pal2)
         if hook and hands:
-            from .hands import SKIN, NAIL
-            pal2 = pal2 + [list(SKIN), list(NAIL)]
+            from .hands import CREASE, NAIL, SKIN
+            pal2 = pal2 + [list(SKIN), list(NAIL), list(CREASE)]
         self.tool_pal = len(pal2)
         pal2 = pal2 + [list(c) for c in (tool_palette or [])]
         # a hidden core: the same yarn pushed inwards, only a little darker, so what shows between the stitches is yarn of

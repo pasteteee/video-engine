@@ -1177,7 +1177,12 @@ class Renderer:
         rv = self.r * self.soft
         if self._shape is not None:
             idx = np.arange(n) if shape_idx is None else np.asarray(shape_idx)
-            Qn, cn = self._shape[0][idx], self._shape[1][idx]
+            Qn, cn = self._shape[0][np.maximum(idx, 0)], self._shape[1][np.maximum(idx, 0)]
+            live = idx < 0                 # yarn that is not part of the scene (the stitch in work): round
+            if live.any():
+                Qn, cn = Qn.copy(), cn.copy()
+                Qn[live] = D[live]
+                cn[live] = 1.0
         else:
             Qn, cn = soft_shape(X, rv, self.h, self.cmin)
         ii = np.minimum(np.arange(m) // sub, n - 2)
