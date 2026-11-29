@@ -18,6 +18,8 @@
   "shoe": "#5b3a22",
   "nose": "#e8ae8a",
   "pink": "#e8807c",
+  "glow": "#f6d23c",
+  "metal": "#8d9399",
   "eyewhite": "#ffffff",
   "dark": "#1c1718"
  },
@@ -361,6 +363,32 @@
      0.9351
     ]
    }
+  },
+  {
+   "id": "bulb",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "22",
+    "even 4",
+    "18",
+    "12",
+    "9",
+    "even 3"
+   ],
+   "colour": "glow",
+   "end": "closed",
+   "stuff": "firm",
+   "colours": [
+    {
+     "rounds": [
+      11,
+      14
+     ],
+     "colour": "metal"
+    }
+   ]
   }
  ],
  "assembly": [
@@ -682,6 +710,21 @@
    ],
    "sink": 5,
    "sink_dir": "axis"
+  },
+  {
+   "part": "bulb",
+   "on": "arm_R",
+   "at": {
+    "round": 1.5,
+    "az": 0
+   },
+   "dir": [
+    0.4,
+    1,
+    0.3
+   ],
+   "sink": 5,
+   "attach": "end"
   }
  ],
  "face": [

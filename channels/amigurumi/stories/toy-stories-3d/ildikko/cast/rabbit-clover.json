@@ -16,6 +16,8 @@
   "pink": "#ee9db0",
   "lid": "#eeb5c2",
   "in": "#e9c9cf",
+  "orange": "#e8731c",
+  "leaf": "#3f9a3a",
   "eyewhite": "#ffffff",
   "dark": "#1c1718"
  },
@@ -241,6 +243,47 @@
      0.5855
     ]
    }
+  },
+  {
+   "id": "carrot",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "14",
+    "even 4",
+    "10",
+    "6"
+   ],
+   "colour": "orange",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "leaf",
+   "rounds": [
+    "mr 4",
+    "6",
+    "even 6"
+   ],
+   "colour": "leaf",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.6
+  },
+  {
+   "id": "leaf2",
+   "rounds": [
+    "mr 4",
+    "6",
+    "even 5"
+   ],
+   "colour": "leaf",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.6
   }
  ],
  "assembly": [
@@ -364,6 +407,51 @@
     0.0
    ],
    "seam": "flat"
+  },
+  {
+   "part": "carrot",
+   "on": "arm_L",
+   "at": {
+    "round": 2,
+    "az": 0
+   },
+   "dir": [
+    -0.5,
+    -0.4,
+    0.8
+   ],
+   "sink": 3,
+   "attach": "end"
+  },
+  {
+   "part": "leaf",
+   "on": "carrot",
+   "at": {
+    "round": 14,
+    "az": 0
+   },
+   "dir": [
+    0.5,
+    0.8,
+    -0.3
+   ],
+   "sink": 1.5,
+   "attach": "end"
+  },
+  {
+   "part": "leaf2",
+   "on": "carrot",
+   "at": {
+    "round": 14,
+    "az": 180
+   },
+   "dir": [
+    0.9,
+    0.2,
+    -0.5
+   ],
+   "sink": 1.5,
+   "attach": "end"
   }
  ],
  "face": [
@@ -401,6 +489,102 @@
     [
      2.3,
      235
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -17.0
+    ],
+    [
+     2.5,
+     -17.0
+    ],
+    [
+     1.0,
+     -17.0
+    ],
+    [
+     2.5,
+     163.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     17.0
+    ],
+    [
+     2.5,
+     17.0
+    ],
+    [
+     1.0,
+     17.0
+    ],
+    [
+     2.5,
+     197.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     17.0
+    ],
+    [
+     2.5,
+     17.0
+    ],
+    [
+     1.0,
+     17.0
+    ],
+    [
+     2.5,
+     197.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -17.0
+    ],
+    [
+     2.5,
+     -17.0
+    ],
+    [
+     1.0,
+     -17.0
+    ],
+    [
+     2.5,
+     163.0
     ]
    ]
   },

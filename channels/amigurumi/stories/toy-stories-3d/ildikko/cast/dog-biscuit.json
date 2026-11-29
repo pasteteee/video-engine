@@ -18,6 +18,7 @@
   "pink": "#ee8fa0",
   "lid": "#a4571f",
   "paw": "#d99a5b",
+  "bone": "#f1ead8",
   "eyewhite": "#ffffff",
   "dark": "#1c1718"
  },
@@ -291,6 +292,66 @@
      -0.1998
     ]
    }
+  },
+  {
+   "id": "bone",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 16",
+    "6"
+   ],
+   "colour": "bone",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "knob",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "6"
+   ],
+   "colour": "bone",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "knob2",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "6"
+   ],
+   "colour": "bone",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "knob3",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "6"
+   ],
+   "colour": "bone",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "knob4",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "6"
+   ],
+   "colour": "bone",
+   "end": "closed",
+   "stuff": "firm"
   }
  ],
  "assembly": [
@@ -428,6 +489,78 @@
     0.9523809523809523
    ],
    "seam": "flat"
+  },
+  {
+   "part": "bone",
+   "on": "muzzle",
+   "at": {
+    "round": 6.0,
+    "az": 180
+   },
+   "dir": [
+    1,
+    -0.15,
+    0.25
+   ],
+   "sink": 22,
+   "attach": "end"
+  },
+  {
+   "part": "knob",
+   "on": "bone",
+   "at": {
+    "round": 1.5,
+    "az": 60
+   },
+   "dir": [
+    0.3,
+    1,
+    0
+   ],
+   "sink": 2,
+   "name": "knob_a"
+  },
+  {
+   "part": "knob2",
+   "on": "bone",
+   "at": {
+    "round": 1.5,
+    "az": -120
+   },
+   "dir": [
+    0.3,
+    -1,
+    0
+   ],
+   "sink": 2
+  },
+  {
+   "part": "knob3",
+   "on": "bone",
+   "at": {
+    "round": 17.5,
+    "az": 60
+   },
+   "dir": [
+    -0.3,
+    1,
+    0
+   ],
+   "sink": 2
+  },
+  {
+   "part": "knob4",
+   "on": "bone",
+   "at": {
+    "round": 17.5,
+    "az": -120
+   },
+   "dir": [
+    -0.3,
+    -1,
+    0
+   ],
+   "sink": 2
   }
  ],
  "face": [
@@ -465,6 +598,294 @@
     [
      3.8,
      242
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     0.0
+    ],
+    [
+     2.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     0.0
+    ],
+    [
+     2.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -0.0
+    ],
+    [
+     2.5,
+     -0.0
+    ],
+    [
+     1.0,
+     -0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -0.0
+    ],
+    [
+     2.5,
+     -0.0
+    ],
+    [
+     1.0,
+     -0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
     ]
    ]
   },

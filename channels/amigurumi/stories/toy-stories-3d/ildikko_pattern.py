@@ -463,6 +463,14 @@ def figure(sheet, pose='stand'):
                     "at": {"round": at.get('round', nb - 2 if kind == 'arm' else 2.5),
                            "az": sgn * at.get('az', 85 if kind == 'arm' else 35)},
                     "dir": [float(x) for x in _unit(pose[0])], "seam": "flat"})
+        if L.get('toes'):
+            tz = L['toes']
+            k_, a0, sp_ = int(tz.get('n', 3)), tz.get('az', 0), tz.get('spread', 30)
+            for i in range(k_ - 1):
+                az = sgn * (a0 + (i - (k_ - 2) / 2) * sp_)
+                face.append({"type": "stitch", "on": pid, "colour": tz.get('colour', 'dark'),
+                             "thickness_mm": tz.get('mm', 1.8),
+                             "points": [[tz.get('to', 4.2), az], [2.5, az], [1.0, az], [tz.get('under', 2.5), az + 180]]})
         cf = L.get('cuff')
         if cf:
             cid = f'{kind}cuff'
@@ -522,6 +530,39 @@ def figure(sheet, pose='stand'):
                     asm.append({"part": "bootcuff", "name": f"bootcuff_{sd}", "on": bid,
                                 "at": {"round": nbt - cf.get('up', 1)}, "around": True,
                                 "dir": [float(x) for x in tip]})
+
+    # flat motifs (wings, back spikes, scales, leaves, petals): {"id", "motif": {...amikit motif...}, "colour",
+    # "sew": [{"on", "at": [round, az], "dir", "face", "mirror"}, ...]}; rounds on the face piece count from the top
+    for mt in sh.get('motifs', []):
+        parts.append({"id": mt['id'], "motif": mt['motif'], "colour": mt['colour']})
+        for i_, sw in enumerate(mt['sew']):
+            on = sw.get('on', 'body')
+            ent = {"part": mt['id'], "on": on, "attach": sw.get('attach', 'edge'),
+                   "at": {"round": fr(sw['at'][0]) if on == FP and FP == 'body' else sw['at'][0], "az": sw['at'][1]},
+                   "dir": sw.get('dir', [0, 1, 0])}
+            for k_ in ('face', 'mirror', 'sink', 'roll', 'lift'):
+                if k_ in sw:
+                    ent[k_] = sw[k_]
+            if len(mt['sew']) > 1 and not sw.get('mirror'):
+                ent['name'] = f"{mt['id']}{i_}"
+            asm.append(ent)
+
+    # props: small pieces of their own, held in a hand, in the mouth or sewn anywhere
+    #   {"id", "counts", "colour", "on": "arm_L" (default: the left hand), "at": [round, az], "dir", ...}
+    for pr in sh.get('props', []):
+        pp = part(pr['id'], pr['counts'], pr['colour'], pr.get('end', 'closed'), pr.get('stuff', 'firm'),
+                  flatten=pr.get('flatten'))
+        if pr.get('zones'):
+            pp['colours'] = zones(pr['zones'])
+        if pr.get('bend'):
+            pp['bend'] = pr['bend']
+        at = pr.get('at', [1.5, 0])
+        ent = {"part": pr['id'], "on": pr.get('on', 'arm_L'), "at": {"round": at[0], "az": at[1]},
+               "dir": pr.get('dir', [0, 1, 0]), "sink": pr.get('sink', 1.5)}
+        for k_ in ('attach', 'mirror', 'seam', 'name'):
+            if k_ in pr:
+                ent[k_] = pr[k_]
+        asm.append(ent)
 
     parts += sh.get('extra_parts', [])
     asm += sh.get('extra_assembly', [])
@@ -726,7 +767,7 @@ MONSTER = {
     "arm": {"counts": "6 10 10x2 8 8x30", "colour": "fur", "hand_colour": "claw", "fingers": {"n": 3, "counts": "4 6 6x4"},
             "at": {"round": 17, "az": 88}},
     "leg": {"counts": "6 12 18 18x3 14 12 12x9", "colour": "fur", "zones": [((1, 2), 'claw')], "stuff": "medium",
-            "at": {"round": 4, "az": 42}},
+            "at": {"round": 4, "az": 42}, "toes": {"n": 3, "spread": 40}},
     "tail": {"counts": "4 6 8 8x8", "colour": "fur", "at": [[5, 180]], "dir": [0, 0.2, -1],
              "bend": {"deg": 70, "at": 5, "over": 4, "toward": [0, 1, 0]}},
     "fuzz": {"body": {"length_mm": 5.5, "density": 60, "curl": 0.6, "clear_mm": 4}, "arm": {"length_mm": 3.5, "density": 60},
@@ -741,7 +782,7 @@ DOG = {
     "description": "Biscuit the Dog, a wired sitting dog in the ildikko style: a big muzzle with a ball nose, long "
                    "hanging ears, eyeballs with lids, a tongue out.",
     "colours": {"coat": "#b5652a", "muz": "#d99a5b", "ear": "#8a4519", "nose": "#2a1c16", "pink": "#ee8fa0",
-                "lid": "#a4571f", "paw": "#d99a5b"},
+                "lid": "#a4571f", "paw": "#d99a5b", "bone": "#f1ead8"},
     "body": {"counts": "6 12 18 24 30 36 36x6 32 28 28x3 24 24x2 20", "colour": "coat"},
     "head": {"counts": "6 12 18 24 30 36 42 48 48x7 42 36 30 24 18 12 6", "colour": "coat", "sink": 7},
     "googly_eyes": _lids('coat', 'lid', 8.6, 15, size=19, lid=0.26, tilt=12,
@@ -751,9 +792,20 @@ DOG = {
     "mouth": {"on": "muzzle", "round": 5.2, "az0": 180, "width": 62, "smile": 1.4, "mm": 2.0, "corners": False},
     "ears": {"counts": "6 12 18 22 22x12 18 14", "colour": "ear", "flatten": 0.85, "round": 6.5, "az": 78,
              "dir": [1, 0.1, -0.1], "bend": {"deg": 100, "at": 16, "over": 6, "toward": [0, -1, 0.15], "drape": True}},
-    "arm": {"counts": "6 12 14 14x2 10 10x24", "colour": "coat", "zones": [((1, 4), 'paw')], "at": {"round": 16, "az": 70}},
+    "arm": {"counts": "6 12 14 14x2 10 10x24", "colour": "coat", "zones": [((1, 4), 'paw')], "at": {"round": 16, "az": 70},
+            "toes": {"n": 4, "spread": 32}},
     "leg": {"counts": "6 12 16 16x3 12 11 11x20", "colour": "coat", "zones": [((1, 5), 'paw')], "stuff": "medium",
-            "at": {"round": 4, "az": 48}},
+            "at": {"round": 4, "az": 48}, "toes": {"n": 4, "spread": 32}},
+    "props": [{"id": "bone", "counts": "6 9 9x16 6", "colour": "bone", "on": "muzzle", "at": [6.0, 180],
+               "dir": [1, -0.15, 0.25], "sink": 22, "attach": "end"},
+              {"id": "knob", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [1.5, 60], "dir": [0.3, 1, 0],
+               "sink": 2, "name": "knob_a"},
+              {"id": "knob2", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [1.5, -120],
+               "dir": [0.3, -1, 0], "sink": 2},
+              {"id": "knob3", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [17.5, 60],
+               "dir": [-0.3, 1, 0], "sink": 2},
+              {"id": "knob4", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [17.5, -120],
+               "dir": [-0.3, -1, 0], "sink": 2}],
     "tail": {"counts": "4 6 7 7x14", "colour": "coat", "at": [[4, 180]], "dir": [0.3, 0.3, -1],
              "bend": {"deg": 80, "at": 8, "over": 6, "toward": [0.3, 1, 0]}},
     "fuzz": {"ear": {"length_mm": 5, "density": 55, "curl": 0.7, "droop": 0.3}, "tail": {"length_mm": 5, "density": 55}},
@@ -767,7 +819,7 @@ PROF = {
     "description": "Professor Ludo, a wired human doll in the ildikko style who has just had an idea: wild white "
                    "wool hair, a moustache, a ball nose, a red jumper.",
     "colours": {"skin": "#efc4a2", "red": "#b3121a", "navy": "#27344e", "white": "#f5f2ea", "shoe": "#5b3a22",
-                "nose": "#e8ae8a", "pink": "#e8807c"},
+                "nose": "#e8ae8a", "pink": "#e8807c", "glow": "#f6d23c", "metal": "#8d9399"},
     "body": {"counts": "6 12 18 24 30 34 34x8 30 26 22 18 16 16", "colour": "red",
              "zones": [((1, 5), 'navy'), ((17, 18), 'white')]},
     "head": {"counts": "6 12 18 24 30 36 42 48 54 54x8 48 42 36 30 24 18 12 6", "colour": "skin", "sink": 7},
@@ -781,6 +833,8 @@ PROF = {
     "crest": {"counts": "4 7 8 8x3 6", "colour": "white", "at": [[18.3, 13]], "dir": [1, -0.45, 0.55]},
     "fuzz": {"hat": {"length_mm": 24, "density": 26, "curl": 1.0, "splay": 1.0, "droop": 0.0, "fibre_mm": 1.0},
              "crest": {"length_mm": 7, "density": 60, "curl": 0.5, "droop": 0.5, "fibre_mm": 0.7}},
+    "props": [{"id": "bulb", "counts": "6 12 18 22 22x4 18 12 9 9x3", "colour": "glow", "on": "arm_R", "at": [1.5, 0],
+               "dir": [0.4, 1, 0.3], "sink": 5, "attach": "end", "zones": [((11, 14), 'metal')]}],
     "arm": {"counts": "6 12 12x3 9 9x26", "colour": "red", "hand_colour": "skin", "zones": [((1, 5), 'skin'), ((6, 7), 'white')],
             "fingers": {"n": 3}, "at": {"round": 15.5, "az": 85}},
     "leg": {"counts": "8 10 10x24", "colour": "navy", "at": {"round": 2.6, "az": 38},
@@ -792,7 +846,7 @@ RABBIT = {
     "name": "rabbit_clover", "title": "Clover the Rabbit",
     "description": "Clover the Rabbit, a small standing rabbit in the ildikko style: very tall ears, eyeballs with "
                    "pink lids, a white muzzle, big feet.",
-    "colours": {"fur": "#9aa0a8", "white": "#f4f1ea", "pink": "#ee9db0", "lid": "#eeb5c2", "in": "#e9c9cf"},
+    "colours": {"fur": "#9aa0a8", "white": "#f4f1ea", "pink": "#ee9db0", "lid": "#eeb5c2", "in": "#e9c9cf", "orange": "#e8731c", "leaf": "#3f9a3a"},
     "body": {"counts": "6 12 18 24 30 30x6 26 22 22x2 18 16", "colour": "fur",
              "zones": []},
     "head": {"counts": "6 12 18 24 30 36 42 42x6 36 30 24 18 12 6", "colour": "fur", "sink": 6},
@@ -804,8 +858,14 @@ RABBIT = {
              "dir": [0.22, 1, -0.05], "bend": {"deg": 25, "at": 12, "over": 8, "toward": [1, 0, 0.2]}},
     "arm": {"counts": "6 10 10x2 8 8x10", "colour": "fur", "at": {"round": 12.5, "az": 80}},
     "leg": {"counts": "ch5 14 18 18x4 12 9 9x6", "colour": "fur", "zones": [((1, 2), 'white')], "stuff": "medium",
-            "at": {"round": 3, "az": 40}},
+            "at": {"round": 3, "az": 40}, "toes": {"n": 3, "spread": 34}},
     "tail": {"counts": "6 12 12x2 8", "colour": "white", "end": "closed", "at": [[4, 180]], "dir": [0, 0.1, -1]},
+    "props": [{"id": "carrot", "counts": "4 6 8 10 12 14 14x4 10 6", "colour": "orange", "on": "arm_L", "at": [2, 0],
+               "dir": [-0.5, -0.4, 0.8], "sink": 3, "attach": "end"},
+              {"id": "leaf", "counts": "4 6 6x6", "colour": "leaf", "flatten": 0.6, "end": "open", "stuff": "none",
+               "on": "carrot", "at": [14, 0], "dir": [0.5, 0.8, -0.3], "attach": "end"},
+              {"id": "leaf2", "counts": "4 6 6x5", "colour": "leaf", "flatten": 0.6, "end": "open", "stuff": "none",
+               "on": "carrot", "at": [14, 180], "dir": [0.9, 0.2, -0.5], "attach": "end"}],
     "fuzz": {k_: {"length_mm": 3.2, "density": 70, "curl": 0.5, "fibre_mm": 0.4, "clear_mm": 3} for k_ in
              ("body", "head", "ear", "arm", "leg")} | {"tail": {"length_mm": 8, "density": 90, "curl": 0.8}},
     "extra_face": [{"type": "satin", "on": "muzzle", "at": {"round": 1.4, "az": 0}, "width_mm": 7, "height_mm": 5,
@@ -842,9 +902,52 @@ DONKEY = {
 }
 
 
+# a dragon: a long muzzle with nostrils, horns, flat motifs for the wings and the row of back spikes, a long
+# tail on a wire, a pale belly
+DRAGON = {
+    "name": "dragon_ember", "title": "Ember the Dragon",
+    "description": "Ember the Dragon, a wired sitting dragon in the ildikko style who is afraid of his own sneeze: "
+                   "a long muzzle, horns, crocheted wings, a row of back spikes, a long curled tail.",
+    "colours": {"skin": "#3f9a6a", "belly": "#e7d58a", "spike": "#e8862a", "horn": "#efe6cf", "lid": "#2f7d55",
+                "wing": "#e8862a", "pink": "#ee8fa0"},
+    "body": {"counts": "6 12 18 24 30 36 40 40x6 36 32 32x3 28 24 24x2 20", "colour": "skin"},
+    "head": {"counts": "6 12 18 24 30 36 42 46 46x6 42 36 30 24 18 12 6", "colour": "skin", "sink": 7},
+    "googly_eyes": _lids('skin', 'lid', 7.4, 17, size=19, lid=0.3, tilt=-4,
+                         L={"gaze": [0.3, 0.1]}, R={"gaze": [0.3, 0.1], "lid": 0.2}),
+    "muzzle": {"counts": "ch9 22 28 32 32x8", "colour": "skin", "round": 14.6, "up": -0.25},
+    "mouth": {"on": "muzzle", "round": 6.0, "az0": 180, "width": 70, "smile": 1.6, "mm": 2.0, "corners": False},
+    "horn": {"counts": "4 6 8 9 9x4", "colour": "horn", "at": [[3.4, 48]], "dir": [0.55, 1, -0.2],
+             "bend": {"deg": 40, "at": 4, "over": 4, "toward": [0, 0.3, -1]}},
+    "ears": {"counts": "4 6 8 10 12 12x3 10", "colour": "skin", "flatten": 0.75, "round": 8.5, "az": 96,
+             "dir": [1, 0.35, -0.2]},
+    "arm": {"counts": "6 10 12 12x2 9 9x18", "colour": "skin", "at": {"round": 17, "az": 72},
+            "toes": {"n": 4, "spread": 32}},
+    "leg": {"counts": "6 12 16 18 18x3 13 11 11x16", "colour": "skin", "stuff": "medium", "at": {"round": 4, "az": 50},
+            "toes": {"n": 4, "spread": 32}},
+    "tail": {"counts": "4 5 6 7 8 9 10 11 12 12x4 14 14x4 16 16x4 18 18x3", "colour": "skin", "at": [[3.2, 180]],
+             "dir": [0.1, -0.1, -1],
+             "bend": {"deg": 70, "at": 18, "over": 6, "toward": [1, 0.1, 0.2],
+                      "then": [{"deg": 100, "at": 8, "over": 6, "twist": 0}]}},
+    "motifs": [
+        {"id": "wing", "motif": {"kind": "triangle", "width": 16, "ends": "one", "sew": "side"}, "colour": "wing",
+         "sew": [{"on": "body", "at": [15, 150], "dir": [1, 0.9, -0.6], "face": [0.2, 0.1, 1], "mirror": True}]},
+        {"id": "spike", "motif": {"kind": "leaf", "chain": 6, "tall": "dc", "tip": "picot"}, "colour": "spike",
+         "sew": [{"on": "head", "at": [3, 180], "dir": [0, 1, -0.4], "face": [1, 0, 0]},
+                 {"on": "head", "at": [8, 180], "dir": [0, 0.6, -1], "face": [1, 0, 0]},
+                 {"on": "head", "at": [13, 180], "dir": [0, 0.1, -1], "face": [1, 0, 0]},
+                 {"on": "body", "at": [17, 180], "dir": [0, 0.5, -1], "face": [1, 0, 0]},
+                 {"on": "body", "at": [12, 180], "dir": [0, 0.2, -1], "face": [1, 0, 0]},
+                 {"on": "body", "at": [7, 180], "dir": [0, -0.1, -1], "face": [1, 0, 0]}]},
+    ],
+    "extra_face": [{"type": "stitch", "on": "muzzle", "points": [[1.6, 24], [2.6, 40]], "colour": "dark",
+                    "thickness_mm": 2.2, "mirror": True},
+                   {"type": "satin", "on": "body", "at": {"round": 9, "az": 0}, "width_mm": 30, "height_mm": 36,
+                    "shape": "oval", "colour": "belly"}],
+}
+
 SHEETS = {'elf-fritzi': (ELF, 'lying'), 'elf-fritzi-stand': (ELF, 'stand'), 'elf-fritzi-wave': (ELF, 'wave'),
           'monster-grumble': (MONSTER, 'boo'), 'dog-biscuit': (DOG, 'sit'), 'professor-ludo': (PROF, 'think'),
-          'rabbit-clover': (RABBIT, 'stand'), 'donkey-olive': (DONKEY, 'four')}
+          'rabbit-clover': (RABBIT, 'stand'), 'donkey-olive': (DONKEY, 'four'), 'dragon-ember': (DRAGON, 'sit')}
 
 
 def main():
