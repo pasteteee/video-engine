@@ -1,0 +1,360 @@
+{
+ "name": "goat_gunnar",
+ "title": "Gunnar the Goat",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "tan": "#c99d6b",
+  "cream": "#f2e7d3",
+  "hoof": "#5a4434",
+  "horn": "#e6d6b0",
+  "rose": "#e9928f",
+  "brown": "#7a5236"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "even 4",
+    "dec 6 to 30 every 3",
+    "even 1",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "tan",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       9,
+       0
+      ],
+      "radii": [
+       5,
+       40
+      ]
+     },
+     "colour": "cream"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 48",
+    "inc 6 to 60 every 2",
+    "even 7",
+    "dec 6 to 42 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "tan",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "snout",
+   "rounds": [
+    "ch 11",
+    "inc 4 to 30",
+    "even 7"
+   ],
+   "colour": "cream",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 4",
+    "8",
+    "12",
+    "15",
+    "even 4",
+    "13",
+    "11",
+    "9"
+   ],
+   "colour": "tan",
+   "end": "open",
+   "stuff": "none",
+   "spoon": 0.45,
+   "colours": [
+    {
+     "inner": true,
+     "colour": "rose"
+    }
+   ]
+  },
+  {
+   "id": "horn",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "even 1",
+    "10",
+    "even 2"
+   ],
+   "colour": "horn",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 55,
+    "at": 2,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     -1
+    ]
+   }
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "8",
+    "even 9"
+   ],
+   "colour": "tan",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      3
+     ],
+     "colour": "hoof"
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 3",
+    "11",
+    "9",
+    "even 15"
+   ],
+   "colour": "tan",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "hoof"
+    }
+   ]
+  },
+  {
+   "id": "tail",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "even 2"
+   ],
+   "colour": "cream",
+   "end": "open",
+   "stuff": "light"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    0.08
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "snout",
+   "on": "head",
+   "at": {
+    "round": 16,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.25,
+    1
+   ]
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 9.5,
+    "az": 80
+   },
+   "dir": [
+    1,
+    0.05,
+    0.05
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "horn",
+   "on": "head",
+   "at": {
+    "round": 3.5,
+    "az": 38
+   },
+   "dir": [
+    0.35,
+    1,
+    0.1
+   ],
+   "mirror": true
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 88
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.5
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 30
+   },
+   "dir": [
+    0.25,
+    -0.15,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "tail",
+   "on": "body",
+   "at": {
+    "round": 6,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.5,
+    -1
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 9,
+    "az": 16
+   },
+   "dir": [
+    0.2,
+    0.15,
+    1
+   ],
+   "size": 28,
+   "lid": 0.45,
+   "tilt": 8,
+   "pupil_mm": 10,
+   "gaze": [
+    30,
+    -0.2
+   ],
+   "skin": "tan",
+   "sink": 1.5
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "snout",
+   "at": {
+    "round": 2.2,
+    "az": 40
+   },
+   "width_mm": 5,
+   "height_mm": 6,
+   "shape": "oval",
+   "colour": "brown",
+   "mirror": true,
+   "id": "nostril"
+  },
+  {
+   "type": "stitch",
+   "on": "snout",
+   "points": [
+    [
+     5.5,
+     150
+    ],
+    [
+     6.3,
+     170
+    ],
+    [
+     6.5,
+     180
+    ],
+    [
+     6.3,
+     190
+    ],
+    [
+     5.5,
+     210
+    ]
+   ],
+   "colour": "brown",
+   "thickness_mm": 1.5,
+   "id": "mouth"
+  }
+ ]
+}

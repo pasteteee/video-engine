@@ -11,6 +11,9 @@ ROOT = '/home/user/video-engine/channels/amigurumi'
 
 
 def load_spec(tid):
+    if tid.endswith('.json'):                  # a style spec file (ildikko/*.json): googly eyes etc. expanded
+        from ildikko import expand
+        return expand(json.load(open(tid)))
     if tid == 'knife':
         sys.path.insert(0, '/home/user/work/story')
         from engine import subspec
@@ -62,7 +65,7 @@ def export(tid, height=None, ku=4, kv=4, relief=0.6, dest=None):
     # rig from the Dancer export, mapped by a least-squares fit of piece centroids (scale + offset)
     rig = None
     try:
-        z = np.load(f'/home/user/work/b3d/{tid}.npz', allow_pickle=True)
+        z = np.load(f'/home/user/work/b3d/{tid}.npz' if not tid.endswith('.json') else '/nonexistent.npz', allow_pickle=True)
         pcs = json.loads(str(z['pieces']))
         A, B = [], []
         for pc in pcs:
@@ -102,7 +105,10 @@ def export(tid, height=None, ku=4, kv=4, relief=0.6, dest=None):
     rig['alias'] = {a['part']: a['on'] for a in sp.get('assembly', []) if a.get('on')}
     allV = np.concatenate([o['V'] for o in out])
     res = dict(parts=out, rig=rig, height=float(allV[:, 1].max()), width=float(allV[:, 0].max() - allV[:, 0].min()))
-    pickle.dump(res, open(dest or f'/home/user/work/b3d/{tid}.ami.pkl', 'wb'))
+    if dest is None:
+        import os
+        dest = f"/home/user/work/b3d/{os.path.basename(tid)[:-5] if tid.endswith('.json') else tid}.ami.pkl"
+    pickle.dump(res, open(dest, 'wb'))
     print(tid, len(out), 'meshes', sum(len(o['V']) for o in out), 'verts', 'h', round(res['height'], 1))
 
 

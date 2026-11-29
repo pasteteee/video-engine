@@ -1,0 +1,348 @@
+{
+ "name": "pig_rosie",
+ "title": "Rosie the Pig",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "pink": "#f3a7b5",
+  "deep": "#e07f93",
+  "hoof": "#6b4a4a",
+  "dark": "#5a3036",
+  "blue": "#4a7fc1",
+  "white": "#ffffff"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 6",
+    "dec 6 to 30 every 2",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "rounds": [
+      5,
+      16
+     ],
+     "colour": "blue"
+    },
+    {
+     "rounds": [
+      5,
+      16
+     ],
+     "az": [
+      -60,
+      -40
+     ],
+     "colour": "white"
+    },
+    {
+     "rounds": [
+      5,
+      16
+     ],
+     "az": [
+      40,
+      60
+     ],
+     "colour": "white"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 48",
+    "inc 6 to 60 every 2",
+    "even 7",
+    "dec 6 to 42 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "pink",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "snout",
+   "rounds": [
+    "ch 7",
+    "inc 4 to 22",
+    "blo 22",
+    "even 3"
+   ],
+   "colour": "deep",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 4",
+    "8",
+    "12",
+    "16",
+    "20",
+    "even 3",
+    "18",
+    "15"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "none",
+   "spoon": 0.4,
+   "bend": {
+    "deg": 70,
+    "at": 4,
+    "over": 2
+   },
+   "colours": [
+    {
+     "inner": true,
+     "colour": "deep"
+    }
+   ]
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "8",
+    "even 11"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      3
+     ],
+     "colour": "hoof"
+    }
+   ]
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 3",
+    "11",
+    "9",
+    "even 15"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "hoof"
+    }
+   ]
+  },
+  {
+   "id": "tail",
+   "rounds": [
+    "mr 4",
+    "even 14"
+   ],
+   "colour": "pink",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 420,
+    "at": 2,
+    "over": 12,
+    "coil": 3
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    0.08
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "snout",
+   "on": "head",
+   "at": {
+    "round": 15,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.1,
+    1
+   ]
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 5.5,
+    "az": 52
+   },
+   "dir": [
+    0.7,
+    1,
+    0.2
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 15,
+    "az": 85
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.5
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 30
+   },
+   "dir": [
+    0.25,
+    -0.15,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "tail",
+   "on": "body",
+   "at": {
+    "round": 7,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.3,
+    -1
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 9,
+    "az": 16
+   },
+   "dir": [
+    0.2,
+    0.15,
+    1
+   ],
+   "size": 27,
+   "lid": 0.36,
+   "tilt": 10,
+   "pupil_mm": 10,
+   "gaze": [
+    30,
+    -0.2
+   ],
+   "skin": "pink",
+   "sink": 1.5
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "snout",
+   "at": {
+    "round": 1.5,
+    "az": 90
+   },
+   "width_mm": 5,
+   "height_mm": 8,
+   "shape": "oval",
+   "colour": "dark",
+   "mirror": true,
+   "id": "nostril"
+  },
+  {
+   "type": "stitch",
+   "on": "head",
+   "points": [
+    [
+     19.5,
+     -24
+    ],
+    [
+     20.5,
+     -10
+    ],
+    [
+     20.8,
+     0
+    ],
+    [
+     20.5,
+     10
+    ],
+    [
+     19.5,
+     24
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "id": "mouth"
+  }
+ ]
+}

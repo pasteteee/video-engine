@@ -27,3 +27,21 @@ The toys as on the site's studio previews, acting in a modelled living room. Eve
 `xmas_set.py` (coffee-table Christmas set), `xmas3d.py` (story, acting, camera, set events; renders on twos),
 `xstory.py` (captions), `xpost.py` (24 fps assembly, post, amigurumi.ai end card, audio mux).
 Music: Lyria prompt in `santas-stuck.music-prompt.txt`.
+
+## Styles: the site's cute toys and cartoon characters ("ildikko")
+
+The default look is the site's cute toys. `STYLE=ildikko` switches to a second look, cartoon characters in cotton
+(studied from IlDikko's free patterns and photos; our own characters, never copies of their designs):
+
+- `ildikko.py`: `STYLE['ildikko']` (crisp cotton stitch, slight sheen, darker safety eyes, white studio, AgX
+  look) and `expand(spec)`, which turns a spec's `googly_eyes` entry into real crochet parts: a white stuffed
+  eyeball (rounds from its size in mm) standing out of the head, the eyelid as a skin-colour zone over its top
+  (`lid` share of the height, `tilt` for sly/sad/angry), a chain rim along the lid edge and a 6–10 mm safety eye
+  low and toward the nose (`gaze`). Any toy can use it.
+- `ildikko/*.json`: style specs (goat, frog, pig): oversized heads (60+ sts) on small bodies, chain-oval snouts,
+  long thin arms and legs with big feet or hooves.
+- `export_ami.py ildikko/goat-gunnar.json` exports a style spec (no Dancer rig yet: stills only);
+  `STYLE=ildikko python lookdev.py goat-gunnar.ami.pkl out/goat --views front,q34,face` renders it in the white
+  studio (`--studio white` gives that studio to any toy).
+- To animate these toys, they still need a Dancer rig export (`export_toy.py`), and blinks should roll the
+  eyelid zone down over the eyeball instead of the default lid cap.

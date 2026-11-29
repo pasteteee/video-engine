@@ -14,6 +14,8 @@ ap.add_argument('--views', default='front,q34,face')
 ap.add_argument('--px', type=int, default=700)
 ap.add_argument('--samples', type=int, default=48)
 ap.add_argument('--hide', default='')
+ap.add_argument('--studio', default='', help="'white': seamless white cove and high-key light (default: the style's studio)")
+ap.add_argument('--az', type=float, default=None, help='extra view: azimuth in degrees')
 a = ap.parse_args(sys.argv[1:])
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -32,32 +34,67 @@ for x in toy.objs:
     if x['name'] in a.hide.split(','):
         x['ob'].hide_render = True
 h = toy.height
-# backdrop: a big soft cove
-bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0, 0))
-fl = bpy.context.active_object
-fl.data.materials.append(plain('backdrop', (0.78, 0.74, 0.70), rough=0.9)[0])
-bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0.6, 1.0), rotation=(math.radians(90), 0, 0))
-bpy.context.active_object.data.materials.append(bpy.data.materials['backdrop'])
-w = sc.world or bpy.data.worlds.new('w'); sc.world = w
-w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.5, 0.48, 0.46, 1)
-w.node_tree.nodes['Background'].inputs[1].default_value = 0.3
+from ami3d import style  # noqa: E402
+ST = style()
+studio = a.studio or ST.get('studio', '')
 H = h * MM
-area('key', (0.25, -0.35, H * 1.8), (0, 0, H * 0.55), 0.35, (1.0, 0.95, 0.88), 6)
-area('fill', (-0.35, -0.25, H * 1.0), (0, 0, H * 0.5), 0.5, (0.85, 0.9, 1.0), 2)
-area('rim', (0.05, 0.35, H * 1.6), (0, 0, H * 0.6), 0.3, (1.0, 0.95, 0.9), 4)
+if studio == 'white':
+    # seamless white paper cove (floor curving up into the wall), big soft key, fill and a top light:
+    # a clean product photo with soft contact shadows
+    R, y0, nx = 0.5, 0.35, 2
+    prof = [(yy, 0.0) for yy in np.linspace(-3, y0, 12)]
+    prof += [(y0 + R * math.sin(t), R - R * math.cos(t)) for t in np.linspace(0, math.pi / 2, 16)[1:]]
+    prof += [(y0 + R, z) for z in np.linspace(R, 3, 8)[1:]]
+    verts, faces = [], []
+    for i, (yy, zz) in enumerate(prof):
+        for xx in (-8.0, 8.0):
+            verts.append((xx, yy, zz))
+    for i in range(len(prof) - 1):
+        faces.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+    me = bpy.data.meshes.new('cove'); me.from_pydata(verts, [], faces); me.update()
+    for poly in me.polygons:
+        poly.use_smooth = True
+    cv = bpy.data.objects.new('cove', me); sc.collection.objects.link(cv)
+    cv.data.materials.append(plain('backdrop', (0.8, 0.8, 0.8), rough=0.95)[0])
+    w = sc.world or bpy.data.worlds.new('w'); sc.world = w
+    w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (1, 1, 1, 1)
+    w.node_tree.nodes['Background'].inputs[1].default_value = 0.35
+    area('key', (0.35, -0.55, H * 2.2), (0, 0, H * 0.55), 0.9, (1.0, 0.97, 0.93), 9)
+    area('fill', (-0.55, -0.4, H * 1.2), (0, 0, H * 0.5), 1.2, (0.95, 0.97, 1.0), 3)
+    area('top', (0.0, -0.05, H * 3.5), (0, 0, 0), 1.0, (1, 1, 1), 4)
+    area('back', (0.0, 0.3, 1.2), (0, 0.85, 0.6), 3.0, (1, 1, 1), 25)
+else:
+    # backdrop: a big soft cove
+    bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0, 0))
+    fl = bpy.context.active_object
+    fl.data.materials.append(plain('backdrop', (0.78, 0.74, 0.70), rough=0.9)[0])
+    bpy.ops.mesh.primitive_plane_add(size=4, location=(0, 0.6, 1.0), rotation=(math.radians(90), 0, 0))
+    bpy.context.active_object.data.materials.append(bpy.data.materials['backdrop'])
+    w = sc.world or bpy.data.worlds.new('w'); sc.world = w
+    w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = (0.5, 0.48, 0.46, 1)
+    w.node_tree.nodes['Background'].inputs[1].default_value = 0.3
+    area('key', (0.25, -0.35, H * 1.8), (0, 0, H * 0.55), 0.35, (1.0, 0.95, 0.88), 6)
+    area('fill', (-0.35, -0.25, H * 1.0), (0, 0, H * 0.5), 0.5, (0.85, 0.9, 1.0), 2)
+    area('rim', (0.05, 0.35, H * 1.6), (0, 0, H * 0.6), 0.3, (1.0, 0.95, 0.9), 4)
 
 cd = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cd)
 sc.collection.objects.link(cam); sc.camera = cam
+cd.clip_start = 0.002
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = a.samples
 sc.cycles.use_denoising = True
 sc.render.resolution_x = sc.render.resolution_y = a.px
 sc.view_settings.view_transform = 'AgX'
 try:
-    sc.view_settings.look = os.environ.get('LOOK', 'AgX - Medium High Contrast')
+    sc.view_settings.look = os.environ.get('LOOK', ST.get('look', 'AgX - Medium High Contrast'))
 except Exception:
     pass
 VIEWS = {'front': (0, H * 0.5, 2.6 * H, 40), 'q34': (35, H * 0.5, 2.6 * H, 40), 'face': (12, H * 0.72, 1.25 * H, 40),
          'side': (80, H * 0.5, 2.6 * H, 40)}
+if studio == 'white':
+    # product framing: the toy fills the frame
+    VIEWS.update({'front': (0, H * 0.5, 2.0 * H, 40), 'q34': (35, H * 0.5, 2.0 * H, 40)})
+if a.az is not None:
+    VIEWS['az'] = (a.az, H * 0.5, 2.6 * H, 40)
 for v in a.views.split(','):
     az, tz, d, lens = VIEWS[v]
     tg = Vector((0, 0, tz))

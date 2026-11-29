@@ -14,6 +14,17 @@ from set3d import new_mat, N, L, setp, bump  # noqa: E402
 B3 = '/home/user/work/b3d/'
 
 
+def style(name=None):
+    """Look preset: '' / 'site' = the site's cute toys (default), 'ildikko' = cartoon characters in cotton
+    (ildikko.py). Chosen by the STYLE env var or passed in."""
+    import os
+    name = name if name is not None else os.environ.get('STYLE', '')
+    if name in ('', 'site'):
+        return {}
+    from ildikko import STYLE
+    return STYLE[name]
+
+
 def ami_materials():
     M = {}
     h_img = bpy.data.images.load(B3 + 'stitch_h.png'); h_img.colorspace_settings.name = 'Non-Color'
@@ -26,22 +37,26 @@ def ami_materials():
     at = N(nt, 'ShaderNodeAttribute', attribute_name='col')
     mx = N(nt, 'ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY')
     import os as _os
-    YB = float(_os.environ.get('YARN_BUMP', 1.0)); YD = float(_os.environ.get('YARN_DIST', 0.003))
-    YA = float(_os.environ.get('YARN_AO', 1.0)); YS = float(_os.environ.get('YARN_SHEEN', 0.1))
-    YT = float(_os.environ.get('YARN_SAT', 1.25))
+    st = style()
+    dv = dict(YARN_BUMP=1.0, YARN_DIST=0.003, YARN_AO=1.0, YARN_SHEEN=0.1, YARN_SAT=1.25)
+    dv.update(st.get('yarn', {}))
+    ev = lambda k: float(_os.environ.get(k, dv[k]))          # env vars still win for tuning
+    YB, YD, YA, YS, YT = ev('YARN_BUMP'), ev('YARN_DIST'), ev('YARN_AO'), ev('YARN_SHEEN'), ev('YARN_SAT')
     mx.inputs['Factor'].default_value = YA
     L(nt, at.outputs['Color'], mx.inputs[6]); L(nt, ta.outputs['Color'], mx.inputs[7])
     hs = N(nt, 'ShaderNodeHueSaturation')
     hs.inputs['Saturation'].default_value = YT
     L(nt, mx.outputs[2], hs.inputs['Color'])
     L(nt, hs.outputs['Color'], bs.inputs['Base Color'])
-    setp(bs, Roughness=0.85, Sheen_Weight=YS, Sheen_Roughness=0.5, Subsurface_Weight=0.08, Subsurface_Scale=0.002)
+    setp(bs, Roughness=st.get('rough', 0.85), Sheen_Weight=YS, Sheen_Roughness=0.5,
+         Subsurface_Weight=st.get('subsurface', 0.08), Subsurface_Scale=0.002)
     bump(nt, bs, th.outputs['Color'], YB, YD)
     M[0] = m
     m, nt, bs = new_mat('ami_eye')
     at = N(nt, 'ShaderNodeAttribute', attribute_name='col')
     L(nt, at.outputs['Color'], bs.inputs['Base Color'])
-    setp(bs, Roughness=0.06, Coat_Weight=1.0, Coat_Roughness=0.01, Specular_IOR_Level=0.8)
+    setp(bs, Roughness=st.get('eye_rough', 0.06), Coat_Weight=st.get('eye_coat', 1.0), Coat_Roughness=0.01,
+         Specular_IOR_Level=st.get('eye_spec', 0.8))
     M[1] = m
     m, nt, bs = new_mat('ami_thread')
     at = N(nt, 'ShaderNodeAttribute', attribute_name='col')

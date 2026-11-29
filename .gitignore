@@ -6,3 +6,7 @@ node_modules/
 .env
 client_secret*.json
 token*.json
+
+# toy-stories-3d build outputs
+channels/amigurumi/stories/toy-stories-3d/*.ami.pkl
+channels/amigurumi/stories/toy-stories-3d/stitch_*.png
