@@ -1,0 +1,402 @@
+{
+ "name": "monster_bobo",
+ "title": "Bobo, the three-eyed monster",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "teal": "#2fa7a0",
+  "lid": "#9fe0d6",
+  "belly": "#f4d35e",
+  "dark": "#3a1020",
+  "white": "#ffffff",
+  "horn": "#ff8a5c",
+  "toe": "#ff8a5c",
+  "pink": "#f58aa8"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "ch 11",
+    "inc 6 to 46",
+    "inc 6 to 64 every 2",
+    "even 10",
+    "dec 6 to 46 every 2",
+    "dec 4 to 42",
+    "dec 6 to 18",
+    "12",
+    "6"
+   ],
+   "colour": "teal",
+   "end": "closed",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       25,
+       0
+      ],
+      "radii": [
+       7,
+       45
+      ]
+     },
+     "colour": "belly"
+    }
+   ]
+  },
+  {
+   "id": "horn",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "even 2"
+   ],
+   "colour": "horn",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 50,
+    "at": 3,
+    "over": 2,
+    "toward": [
+     1,
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "teal",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "finger",
+   "rounds": [
+    "mr 4",
+    "6",
+    "even 3"
+   ],
+   "colour": "toe",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 7",
+    "18",
+    "even 3",
+    "12",
+    "10",
+    "even 10"
+   ],
+   "colour": "teal",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "toe"
+    }
+   ]
+  },
+  {
+   "id": "tooth",
+   "rounds": [
+    "mr 4",
+    "6",
+    "even 1"
+   ],
+   "colour": "white",
+   "end": "open",
+   "stuff": "light"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "horn",
+   "on": "body",
+   "at": {
+    "round": 3.5,
+    "az": 50
+   },
+   "dir": [
+    0.6,
+    1,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 17,
+    "az": 84
+   },
+   "dir": [
+    1,
+    0.9,
+    0.35
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "finger",
+   "name": "f1",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": 20
+   },
+   "attach": "end",
+   "dir": [
+    0.6,
+    1,
+    0.3
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "finger",
+   "name": "f2",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": 100
+   },
+   "attach": "end",
+   "dir": [
+    1,
+    0.6,
+    0.3
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "finger",
+   "name": "f3",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": -60
+   },
+   "attach": "end",
+   "dir": [
+    0.2,
+    1,
+    0.6
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 30,
+    "az": 32
+   },
+   "dir": [
+    0.3,
+    -0.4,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "tooth",
+   "name": "toothL",
+   "on": "body",
+   "at": {
+    "round": 18.2,
+    "az": 10
+   },
+   "attach": "end",
+   "dir": [
+    0.1,
+    -1,
+    0.6
+   ],
+   "sink": 0
+  },
+  {
+   "part": "tooth",
+   "name": "toothR",
+   "on": "body",
+   "at": {
+    "round": 18.2,
+    "az": -14
+   },
+   "attach": "end",
+   "dir": [
+    -0.1,
+    -1,
+    0.6
+   ],
+   "sink": 0
+  }
+ ],
+ "googly_eyes": [
+  {
+   "id": "eyeM",
+   "single": true,
+   "on": "body",
+   "at": {
+    "round": 10,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.35,
+    1
+   ],
+   "size": 28,
+   "lid": 0.02,
+   "gaze": [
+    0,
+    0.1
+   ],
+   "pupil_mm": 9,
+   "lid_colour": "lid",
+   "skin": "teal"
+  },
+  {
+   "id": "eyeA",
+   "single": true,
+   "on": "body",
+   "at": {
+    "round": 12,
+    "az": 38
+   },
+   "dir": [
+    0.35,
+    0.3,
+    1
+   ],
+   "size": 19,
+   "lid": 0.3,
+   "tilt": -28,
+   "lower": 0.12,
+   "gaze": [
+    -0.25,
+    0.05
+   ],
+   "lid_colour": "lid",
+   "skin": "teal"
+  },
+  {
+   "id": "eyeB",
+   "single": true,
+   "on": "body",
+   "at": {
+    "round": 12,
+    "az": -38
+   },
+   "dir": [
+    -0.35,
+    0.3,
+    1
+   ],
+   "size": 19,
+   "lid": 0.45,
+   "tilt": 14,
+   "lower": 0.12,
+   "gaze": [
+    -0.1,
+    0.1
+   ],
+   "lid_colour": "lid",
+   "skin": "teal"
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 19,
+    "az": 0
+   },
+   "width_mm": 40,
+   "height_mm": 14,
+   "shape": "oval",
+   "colour": "dark",
+   "id": "mouthhole"
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 20.2,
+    "az": 4
+   },
+   "width_mm": 14,
+   "height_mm": 5,
+   "shape": "oval",
+   "colour": "pink",
+   "id": "tongue",
+   "lift_mm": 0.6
+  },
+  {
+   "type": "fringe",
+   "on": "body",
+   "points": [
+    [
+     2,
+     -35
+    ],
+    [
+     1.5,
+     0
+    ],
+    [
+     2,
+     35
+    ]
+   ],
+   "count": 16,
+   "length_mm": 20,
+   "thickness_mm": 1.1,
+   "droop": 0.05,
+   "curl": 100,
+   "spread": 0.5,
+   "colour": "lid",
+   "seed": 6
+  }
+ ]
+}

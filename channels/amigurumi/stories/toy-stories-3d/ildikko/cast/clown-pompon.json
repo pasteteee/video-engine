@@ -1,0 +1,840 @@
+{
+ "name": "clown_pompon",
+ "title": "Pompon the Clown",
+ "style": "ildikko",
+ "description": "Pompon the Clown, a wired clown doll in the ildikko style who trips over his own shoes on purpose: a red ball nose, wild orange hair, a yellow jumper, enormous red shoes.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#f3e3d3",
+  "red": "#f2c230",
+  "navy": "#2f6fb5",
+  "white": "#f5f2ea",
+  "shoe": "#c9181f",
+  "nose": "#d3141c",
+  "pink": "#e8807c",
+  "hair": "#e8641c",
+  "ball": "#2f9a52",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "34",
+    "even 8",
+    "30",
+    "26",
+    "22",
+    "18",
+    "16",
+    "even 1"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "navy"
+    },
+    {
+     "rounds": [
+      17,
+      18
+     ],
+     "colour": "white"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "even 8",
+    "48",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2"
+   ],
+   "colour": "eyewhite",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "20",
+    "even 4",
+    "12",
+    "6"
+   ],
+   "colour": "nose",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 2",
+    "10"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.7
+  },
+  {
+   "id": "hat",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "56",
+    "even 5"
+   ],
+   "colour": "hair",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 3",
+    "9",
+    "even 26"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "skin"
+    },
+    {
+     "rounds": [
+      6,
+      7
+     ],
+     "colour": "white"
+    }
+   ],
+   "bend": {
+    "deg": 47.0,
+    "at": 28.66,
+    "over": 3,
+    "toward": [
+     -0.3238,
+     -0.9421,
+     0.0876
+    ],
+    "then": [
+     {
+      "deg": 38.2,
+      "at": 14.9,
+      "over": 3,
+      "twist": 47.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "finger",
+   "rounds": [
+    "mr 4",
+    "5",
+    "even 3"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 8",
+    "10",
+    "even 24"
+   ],
+   "colour": "navy",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 4.0,
+    "at": 13.5,
+    "over": 3,
+    "toward": [
+     -0.6954,
+     -0.1043,
+     0.711
+    ]
+   }
+  },
+  {
+   "id": "boot_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "26",
+    "even 8",
+    "20",
+    "14",
+    "12",
+    "even 2"
+   ],
+   "colour": "shoe",
+   "end": "open",
+   "stuff": "firm",
+   "bend": {
+    "deg": 88.3,
+    "at": 13.1,
+    "over": 3,
+    "toward": [
+     0.2806,
+     0.0759,
+     0.9568
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 3",
+    "9",
+    "even 26"
+   ],
+   "colour": "red",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "skin"
+    },
+    {
+     "rounds": [
+      6,
+      7
+     ],
+     "colour": "white"
+    }
+   ],
+   "bend": {
+    "deg": 12.9,
+    "at": 28.66,
+    "over": 3,
+    "toward": [
+     0.3126,
+     0.9493,
+     -0.0347
+    ],
+    "then": [
+     {
+      "deg": 44.6,
+      "at": 16.5,
+      "over": 3,
+      "twist": 17.2
+     },
+     {
+      "deg": 30.3,
+      "at": 4.98,
+      "over": 3,
+      "twist": -168.3
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 8",
+    "10",
+    "even 24"
+   ],
+   "colour": "navy",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 23.5,
+    "at": 14.8,
+    "over": 3,
+    "toward": [
+     -0.5135,
+     0.077,
+     0.8547
+    ],
+    "then": [
+     {
+      "deg": 32.5,
+      "at": 7.0,
+      "over": 3,
+      "twist": -164.8
+     }
+    ]
+   }
+  },
+  {
+   "id": "boot_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "26",
+    "even 8",
+    "20",
+    "14",
+    "12",
+    "even 2"
+   ],
+   "colour": "shoe",
+   "end": "open",
+   "stuff": "firm",
+   "bend": {
+    "deg": 93.0,
+    "at": 13.1,
+    "over": 3,
+    "toward": [
+     -0.3148,
+     -0.1252,
+     0.9409
+    ]
+   }
+  },
+  {
+   "id": "ball",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 4",
+    "12",
+    "6"
+   ],
+   "colour": "ball",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    -0.12,
+    1,
+    0.1
+   ],
+   "sink": 7,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "head",
+   "at": {
+    "round": 11.6,
+    "az": 14
+   },
+   "attach": "end",
+   "dir": [
+    0.22,
+    0.05,
+    1
+   ],
+   "sink": 2.2
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "head",
+   "at": {
+    "round": 11.6,
+    "az": -14
+   },
+   "attach": "end",
+   "dir": [
+    -0.22,
+    0.05,
+    1
+   ],
+   "sink": 2.2
+  },
+  {
+   "part": "nose",
+   "on": "head",
+   "at": {
+    "round": 15.4,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.1,
+    1
+   ],
+   "sink": 3.0
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 14,
+    "az": 92
+   },
+   "dir": [
+    1,
+    0.1,
+    -0.1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "hat",
+   "on": "head",
+   "at": {
+    "round": 1.5,
+    "az": 180
+   },
+   "wear": true,
+   "dir": [
+    0.10851191113714934,
+    -0.9042659261429111,
+    0.4129507234020381
+   ],
+   "pad": 1.0
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": 85
+   },
+   "dir": [
+    0.9434563530497265,
+    -0.3144854510165755,
+    0.10482848367219183
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "finger",
+   "name": "finger0_L",
+   "on": "arm_L",
+   "at": {
+    "round": 2.1,
+    "az": -90
+   },
+   "dir": [
+    -0.09205746178983235,
+    -0.8285171561084911,
+    0.552344770738994
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger1_L",
+   "on": "arm_L",
+   "at": {
+    "round": 1.0,
+    "az": 90
+   },
+   "dir": [
+    -0.09205746178983235,
+    -0.8285171561084911,
+    0.552344770738994
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger2_L",
+   "on": "arm_L",
+   "at": {
+    "round": 2.1,
+    "az": 90
+   },
+   "dir": [
+    -0.09205746178983235,
+    -0.8285171561084911,
+    0.552344770738994
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "thumb_L",
+   "on": "arm_L",
+   "at": {
+    "round": 3.6,
+    "az": 0
+   },
+   "dir": [
+    0.013387379281722745,
+    0.12048641353550475,
+    0.9926247036162855
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 2.6,
+    "az": 38
+   },
+   "dir": [
+    0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "boot_L",
+   "on": "leg_L",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    0.09938079899999067,
+    -0.9938079899999066,
+    0.04969039949999533
+   ],
+   "sink": 5,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": -85
+   },
+   "dir": [
+    -0.9434563530497265,
+    0.3144854510165755,
+    0.10482848367219183
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "finger",
+   "name": "finger0_R",
+   "on": "arm_R",
+   "at": {
+    "round": 2.1,
+    "az": -90
+   },
+   "dir": [
+    -0.6931032800836721,
+    0.6931032800836721,
+    0.1980295085953349
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger1_R",
+   "on": "arm_R",
+   "at": {
+    "round": 1.0,
+    "az": 90
+   },
+   "dir": [
+    -0.6931032800836721,
+    0.6931032800836721,
+    0.1980295085953349
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "finger2_R",
+   "on": "arm_R",
+   "at": {
+    "round": 2.1,
+    "az": 90
+   },
+   "dir": [
+    -0.6931032800836721,
+    0.6931032800836721,
+    0.1980295085953349
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "finger",
+   "name": "thumb_R",
+   "on": "arm_R",
+   "at": {
+    "round": 3.6,
+    "az": 0
+   },
+   "dir": [
+    -0.18472035172200343,
+    0.18472035172200343,
+    0.9652754960732188
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 2.6,
+    "az": -38
+   },
+   "dir": [
+    -0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "boot_R",
+   "on": "leg_R",
+   "at": {
+    "round": 1
+   },
+   "attach": "end",
+   "dir": [
+    -0.19245008972987523,
+    -0.9622504486493761,
+    -0.19245008972987523
+   ],
+   "sink": 5,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "ball",
+   "on": "arm_R",
+   "at": {
+    "round": 1.5,
+    "az": 0
+   },
+   "dir": [
+    0.2,
+    1,
+    0.2
+   ],
+   "sink": 0.3,
+   "attach": "end"
+  }
+ ],
+ "face": [
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 2.3832208789632983,
+    "az": -15.945395900922858
+   },
+   "size_mm": 7,
+   "sink": 0.5,
+   "highlight": 0.0,
+   "id": "pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 2.307553440590479,
+    "az": 35.53767779197438
+   },
+   "size_mm": 7,
+   "sink": 0.5,
+   "highlight": 0.0,
+   "id": "pupil_R"
+  },
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 2.4,
+   "points": [
+    [
+     18.0,
+     -44
+    ],
+    [
+     19.39,
+     -31.7
+    ],
+    [
+     20.62,
+     -17.6
+    ],
+    [
+     21.4,
+     0
+    ],
+    [
+     20.62,
+     17.6
+    ],
+    [
+     19.39,
+     31.7
+    ],
+    [
+     18.0,
+     44
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "head",
+   "colour": "dark",
+   "thickness_mm": 2.4,
+   "points": [
+    [
+     17.2,
+     46.5
+    ],
+    [
+     18.599999999999998,
+     42.5
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "head",
+   "colour": "dark",
+   "thickness_mm": 2.4,
+   "points": [
+    [
+     17.2,
+     -46.5
+    ],
+    [
+     18.599999999999998,
+     -42.5
+    ]
+   ]
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 8.5,
+    "az": 0
+   },
+   "width_mm": 8,
+   "height_mm": 8,
+   "shape": "oval",
+   "colour": "shoe",
+   "lift_mm": 0.6
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 12.5,
+    "az": 0
+   },
+   "width_mm": 8,
+   "height_mm": 8,
+   "shape": "oval",
+   "colour": "shoe",
+   "lift_mm": 0.6
+  }
+ ],
+ "_fuzz": {
+  "hat": {
+   "length_mm": 19,
+   "density": 170,
+   "curl": 1.9,
+   "splay": 1.3,
+   "droop": 0.08,
+   "fibre_mm": 0.45,
+   "segments": 7,
+   "pale": 0.0
+  }
+ },
+ "_check_ok": [
+  "finger~ball"
+ ]
+}

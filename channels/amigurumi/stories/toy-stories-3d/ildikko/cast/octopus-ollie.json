@@ -1,0 +1,280 @@
+{
+ "name": "octopus_ollie",
+ "title": "Ollie the Octopus",
+ "style": "ildikko",
+ "description": "Ollie the Octopus, a small toy in the ildikko style who gives the best hugs in the sea: a ball body, eight curled arms, eyeballs in socket cups.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#8a5fb5",
+  "light": "#c7a9e6",
+  "pink": "#ee8fa0",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "even 9",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "leg",
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "cord": {
+    "length_mm": 62,
+    "thickness_mm": 7.5,
+    "curl_deg": 150,
+    "toward": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "eyeball_socket",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 3.5,
+    "az": 22
+   },
+   "dir": [
+    1,
+    -0.25,
+    1
+   ],
+   "mirror": true,
+   "name": "leg0",
+   "part": "leg"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 3.5,
+    "az": 67
+   },
+   "dir": [
+    1,
+    -0.25,
+    0.45
+   ],
+   "mirror": true,
+   "name": "leg1",
+   "part": "leg"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 3.5,
+    "az": 112
+   },
+   "dir": [
+    0.75,
+    -0.25,
+    -0.45
+   ],
+   "mirror": true,
+   "name": "leg2",
+   "part": "leg"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 3.5,
+    "az": 157
+   },
+   "dir": [
+    0.75,
+    -0.25,
+    -1
+   ],
+   "mirror": true,
+   "name": "leg3",
+   "part": "leg"
+  },
+  {
+   "part": "eyeball_socket",
+   "name": "eyeball_socket_L",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": 24
+   },
+   "attach": "end",
+   "dir": [
+    0.3,
+    0.5,
+    1
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "eyeball_socket_L",
+   "attach": "end",
+   "dir": [
+    0.3,
+    0.5,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 1
+   },
+   "sink_dir": "axis"
+  },
+  {
+   "part": "eyeball_socket",
+   "name": "eyeball_socket_R",
+   "on": "body",
+   "at": {
+    "round": 15.5,
+    "az": -24
+   },
+   "attach": "end",
+   "dir": [
+    -0.3,
+    0.5,
+    1
+   ],
+   "sink": 1.0
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "eyeball_socket_R",
+   "attach": "end",
+   "dir": [
+    -0.3,
+    0.5,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 1
+   },
+   "sink_dir": "axis"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     12.7,
+     -26
+    ],
+    [
+     12.02993578442884,
+     -15.6
+    ],
+    [
+     11.5,
+     0
+    ],
+    [
+     12.02993578442884,
+     15.6
+    ],
+    [
+     12.7,
+     26
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 12.6,
+    "az": 55
+   },
+   "size_mm": [
+    5,
+    4
+   ],
+   "colour": "pink",
+   "mirror": true
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

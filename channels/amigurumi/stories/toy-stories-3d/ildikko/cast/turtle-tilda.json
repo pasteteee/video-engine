@@ -1,0 +1,316 @@
+{
+ "name": "turtle_tilda",
+ "title": "Tilda the Turtle",
+ "style": "ildikko",
+ "description": "Tilda the Turtle, a small toy in the ildikko style who is never late because she leaves a day early: a bobbled shell with a scalloped rim worn like a hat, eyeballs on top of the head.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#8fb04a",
+  "shell": "#7a5a3c",
+  "rim": "#d9b36a",
+  "belly": "#e6d79a",
+  "pink": "#e8807c",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "belly",
+   "end": "closed",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "even 3",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "shell",
+   "colour": "shell",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "popcorns every 4",
+    "30",
+    "36",
+    "popcorns every 4 from 2",
+    "42",
+    "48",
+    "popcorns every 4",
+    "54",
+    "56",
+    "popcorns every 4 from 2",
+    "even 1",
+    "shells 5 every 4"
+   ],
+   "colours": [
+    {
+     "rounds": [
+      15,
+      16
+     ],
+     "colour": "rim"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "colour": "skin",
+   "end": "open",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "28",
+    "even 5",
+    "24",
+    "18",
+    "14",
+    "even 7"
+   ]
+  },
+  {
+   "id": "flipper",
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "10",
+    "14",
+    "even 4",
+    "12",
+    "10",
+    "even 2"
+   ],
+   "flatten": 0.55
+  },
+  {
+   "id": "tail",
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "even 5"
+   ]
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "wear": true,
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "pad": 1.0,
+   "part": "shell"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.6,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.08,
+    1
+   ],
+   "sink": 1,
+   "part": "head"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 6,
+    "az": 48
+   },
+   "dir": [
+    0.75,
+    -0.35,
+    0.8
+   ],
+   "mirror": true,
+   "seam": "flat",
+   "part": "flipper"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.5,
+    "az": 135
+   },
+   "dir": [
+    0.8,
+    -0.5,
+    -0.7
+   ],
+   "mirror": true,
+   "seam": "flat",
+   "name": "hindflipper",
+   "part": "flipper"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.2,
+    "az": 180
+   },
+   "dir": [
+    0,
+    -0.45,
+    -1
+   ],
+   "sink": 1,
+   "part": "tail"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "head",
+   "attach": "end",
+   "dir": [
+    0.4,
+    1.0,
+    1
+   ],
+   "sink": 2.5,
+   "at": {
+    "round": 6.5,
+    "az": 30
+   }
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "head",
+   "attach": "end",
+   "dir": [
+    -0.4,
+    1.0,
+    1
+   ],
+   "sink": 2.5,
+   "at": {
+    "round": 6.5,
+    "az": -30
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     6.0,
+     100
+    ],
+    [
+     4.6,
+     135
+    ],
+    [
+     4.0,
+     180
+    ],
+    [
+     4.6,
+     -135
+    ],
+    [
+     6.0,
+     -100
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "head",
+   "at": {
+    "round": 7.5,
+    "az": 80
+   },
+   "size_mm": [
+    5,
+    4
+   ],
+   "colour": "pink",
+   "mirror": true
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5590169943749475,
+    "az": -63.43494882292201
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5590169943749475,
+    "az": 63.43494882292201
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

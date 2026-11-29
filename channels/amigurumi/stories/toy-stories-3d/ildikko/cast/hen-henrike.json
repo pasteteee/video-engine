@@ -1,0 +1,266 @@
+{
+ "name": "hen_henrike",
+ "title": "Henrike the Hen",
+ "style": "ildikko",
+ "description": "Henrike the Hen: laid an egg and is still not over it. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: surprised.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#f8f4ec",
+  "muz": "#f8f4ec",
+  "lid": "#f2c0b0",
+  "dark": "#3a2620",
+  "eyewhite": "#ffffff",
+  "pink": "#f08aa0",
+  "feet": "#f2a22e",
+  "tuft": "#d8342c",
+  "nose": "#3a2620",
+  "acc": "#3a2620",
+  "belly": "#f8f4ec",
+  "beak": "#f2a22e"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "even 4",
+    "dec 6 to 30 every 3",
+    "even 1",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 4",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 16"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 70,
+    "at": 13,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "blo 12",
+    "9",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 35,
+    "at": 6,
+    "over": 3,
+    "toward": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "feet"
+    }
+   ]
+  },
+  {
+   "id": "beak",
+   "rounds": [
+    "mr 4",
+    "6",
+    "9",
+    "12",
+    "even 1"
+   ],
+   "colour": "beak",
+   "end": "open",
+   "stuff": "light",
+   "flatten": 0.0
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.12,
+    1,
+    0.1
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 88
+   },
+   "dir": [
+    0.5,
+    -1,
+    0.25
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 30
+   },
+   "dir": [
+    0.25,
+    -0.15,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "beak",
+   "on": "head",
+   "at": {
+    "round": 12,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.2,
+    1
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 7,
+    "az": 22
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 20,
+   "lid": 0.02,
+   "tilt": 0,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.0,
+   "gaze": [
+    0.0,
+    -0.1
+   ],
+   "pupil_mm": 5.3999999999999995,
+   "L": {
+    "lid": 0.0,
+    "tilt": 1.2,
+    "gaze": [
+     0.01,
+     -0.14
+    ]
+   },
+   "R": {
+    "lid": 0.0,
+    "tilt": 4.4,
+    "gaze": [
+     -0.01,
+     -0.12
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "fringe",
+   "on": "head",
+   "points": [
+    [
+     1.5,
+     -30
+    ],
+    [
+     1.2,
+     0
+    ],
+    [
+     1.5,
+     30
+    ]
+   ],
+   "count": 10,
+   "length_mm": 14,
+   "thickness_mm": 2.4,
+   "droop": 0.0,
+   "curl": 30,
+   "spread": 0.2,
+   "colour": "tuft",
+   "seed": 127
+  }
+ ]
+}

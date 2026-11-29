@@ -1,0 +1,210 @@
+{
+ "name": "egg_egon",
+ "title": "Egon the Egg",
+ "style": "ildikko",
+ "description": "Egon the Egg: hatched an idea, cracked a little. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: crazy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#f6ecd6",
+  "lid": "#f2d9a6",
+  "dark": "#3a1020",
+  "eyewhite": "#ffffff",
+  "pink": "#f58aa8",
+  "acc": "#f2a83a",
+  "tuft": "#f2a83a",
+  "belly": "#f6ecd6",
+  "leaf": "#3f8f2a",
+  "stem": "#6b4426"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 42",
+    "inc 6 to 54 every 2",
+    "even 12",
+    "dec 6 to 42 every 2",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 7",
+    "18",
+    "even 3",
+    "12",
+    "10",
+    "even 10"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "acc"
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 15,
+    "az": 84
+   },
+   "dir": [
+    1,
+    0.9,
+    0.35
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 25,
+    "az": 32
+   },
+   "dir": [
+    0.3,
+    -0.4,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "body",
+   "at": {
+    "round": 9,
+    "az": 17
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 24,
+   "lid": 0.1,
+   "tilt": 0,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.0,
+   "L": {
+    "gaze": [
+     0.42,
+     -0.25
+    ],
+    "lid": 0.05
+   },
+   "R": {
+    "gaze": [
+     -0.2,
+     0.25
+    ],
+    "lid": 0.3,
+    "tilt": -10
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "fringe",
+   "on": "body",
+   "points": [
+    [
+     2,
+     -35
+    ],
+    [
+     1.5,
+     0
+    ],
+    [
+     2,
+     35
+    ]
+   ],
+   "count": 18,
+   "length_mm": 20,
+   "thickness_mm": 1.1,
+   "droop": 0.05,
+   "curl": 100,
+   "spread": 0.5,
+   "colour": "tuft",
+   "seed": 253
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": 0
+   },
+   "width_mm": 30,
+   "height_mm": 12,
+   "shape": "oval",
+   "colour": "dark",
+   "id": "mouthhole"
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 17.1,
+    "az": 4
+   },
+   "width_mm": 11,
+   "height_mm": 4,
+   "shape": "oval",
+   "colour": "pink",
+   "id": "tongue",
+   "lift_mm": 0.6
+  }
+ ]
+}

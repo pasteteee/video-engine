@@ -1,0 +1,255 @@
+{
+ "name": "toad_tobi",
+ "title": "Tobi the Toad",
+ "style": "ildikko",
+ "description": "Tobi the Toad: has seen it all from his lily pad. Cartoon-character amigurumi in the ildikko style (IlDikko-inspired): crocheted white eyeballs with their own eyelids, an oversized head, long bendy limbs, crisp cotton stitches. Mood: sleepy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "skin": "#7c8f3a",
+  "muz": "#7c8f3a",
+  "lid": "#a9bb5e",
+  "dark": "#3a2620",
+  "eyewhite": "#ffffff",
+  "pink": "#f08aa0",
+  "feet": "#7c8f3a",
+  "tuft": "#f1e4c9",
+  "nose": "#3a2620",
+  "acc": "#3a2620",
+  "belly": "#d9d48a"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "even 4",
+    "dec 6 to 30 every 3",
+    "even 1",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       9,
+       0
+      ],
+      "radii": [
+       5,
+       40
+      ]
+     },
+     "colour": "belly"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 4",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "skin",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 16"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 70,
+    "at": 13,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 2",
+    "blo 12",
+    "9",
+    "even 14"
+   ],
+   "colour": "skin",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 35,
+    "at": 6,
+    "over": 3,
+    "toward": [
+     0,
+     -1,
+     0
+    ]
+   },
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "feet"
+    }
+   ]
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.12,
+    1,
+    0.1
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 88
+   },
+   "dir": [
+    0.5,
+    -1,
+    0.25
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 30
+   },
+   "dir": [
+    0.25,
+    -0.15,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 4,
+    "az": 26
+   },
+   "dir": [
+    0.2,
+    0.35,
+    1
+   ],
+   "size": 22,
+   "lid": 0.66,
+   "tilt": 12,
+   "skin": "skin",
+   "lid_colour": "lid",
+   "socket": 0.58,
+   "lower": 0.14,
+   "gaze": [
+    0.1,
+    0.1
+   ],
+   "L": {
+    "lid": 0.66,
+    "tilt": 8.3,
+    "gaze": [
+     0.04,
+     0.07
+    ]
+   },
+   "R": {
+    "lid": 0.62,
+    "tilt": 12.8,
+    "gaze": [
+     0.09,
+     0.14
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     13.56,
+     -50
+    ],
+    [
+     13.92,
+     -25
+    ],
+    [
+     14.040000000000001,
+     0
+    ],
+    [
+     13.92,
+     25
+    ],
+    [
+     13.56,
+     50
+    ]
+   ]
+  }
+ ]
+}

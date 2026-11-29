@@ -1,0 +1,763 @@
+{
+ "name": "dragon_three_heads",
+ "title": "Zmey: three heads, three moods (angry, asleep, in love)",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "green": "#7b3f93",
+  "lidgreen": "#c497dc",
+  "belly": "#e7b73e",
+  "horn": "#f1e4c0",
+  "spike": "#e7b73e",
+  "dark": "#2e1236",
+  "mouth": "#8c2a2a",
+  "tongue": "#f08aa0",
+  "white": "#ffffff",
+  "brow": "#2f6a22",
+  "blushp": "#f18fb0",
+  "eyewhite": "#ffffff"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 42",
+    "inc 6 to 54 every 2",
+    "even 6",
+    "dec 6 to 42 every 2",
+    "dec 6 to 30",
+    "dec 6 to 18",
+    "12",
+    "6"
+   ],
+   "colour": "green",
+   "end": "closed",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       12,
+       0
+      ],
+      "radii": [
+       8,
+       50
+      ]
+     },
+     "colour": "belly"
+    }
+   ]
+  },
+  {
+   "id": "neck",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 13"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "inc 6 to 42 every 2",
+    "even 5",
+    "dec 6 to 30 every 2",
+    "dec 6 to 6"
+   ],
+   "colour": "green",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "snout",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 3",
+    "21",
+    "even 4",
+    "24",
+    "even 2"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "horn",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "even 1"
+   ],
+   "colour": "horn",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8",
+    "even 10"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "finger",
+   "rounds": [
+    "mr 4",
+    "5",
+    "even 2"
+   ],
+   "colour": "lidgreen",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 6",
+    "16",
+    "even 2",
+    "12",
+    "10",
+    "even 8"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium",
+   "oval_axis": "front",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      2
+     ],
+     "colour": "lidgreen"
+    }
+   ]
+  },
+  {
+   "id": "tail",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "even 6",
+    "14",
+    "even 4"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 70,
+    "at": 6,
+    "over": 4,
+    "toward": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "spike",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8"
+   ],
+   "colour": "spike",
+   "end": "open",
+   "stuff": "light"
+  },
+  {
+   "id": "wing",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12"
+   ],
+   "colour": "spike",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.9
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "neck",
+   "name": "neckA",
+   "on": "body",
+   "at": {
+    "round": 18,
+    "az": 55
+   },
+   "attach": "end",
+   "dir": [
+    1,
+    0.75,
+    0.3
+   ],
+   "sink": 3
+  },
+  {
+   "part": "neck",
+   "name": "neckB",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    0.25
+   ],
+   "sink": 3
+  },
+  {
+   "part": "neck",
+   "name": "neckC",
+   "on": "body",
+   "at": {
+    "round": 18,
+    "az": -55
+   },
+   "attach": "end",
+   "dir": [
+    -1,
+    0.75,
+    0.3
+   ],
+   "sink": 3
+  },
+  {
+   "part": "head",
+   "name": "headA",
+   "on": "neckA",
+   "at": {
+    "round": "start"
+   },
+   "attach": "end",
+   "dir": [
+    0.5,
+    1,
+    0.1
+   ],
+   "sink": 11
+  },
+  {
+   "part": "head",
+   "name": "headB",
+   "on": "neckB",
+   "at": {
+    "round": "start"
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    0.1
+   ],
+   "sink": 11
+  },
+  {
+   "part": "head",
+   "name": "headC",
+   "on": "neckC",
+   "at": {
+    "round": "start"
+   },
+   "attach": "end",
+   "dir": [
+    -0.5,
+    1,
+    0.1
+   ],
+   "sink": 11
+  },
+  {
+   "part": "snout",
+   "name": "snoutA",
+   "on": "headA",
+   "at": {
+    "round": 10,
+    "az": 0
+   },
+   "dir": [
+    0.35,
+    -0.1,
+    1
+   ]
+  },
+  {
+   "part": "snout",
+   "name": "snoutB",
+   "on": "headB",
+   "at": {
+    "round": 10,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.15,
+    1
+   ]
+  },
+  {
+   "part": "snout",
+   "name": "snoutC",
+   "on": "headC",
+   "at": {
+    "round": 10,
+    "az": 0
+   },
+   "dir": [
+    -0.35,
+    -0.1,
+    1
+   ]
+  },
+  {
+   "part": "horn",
+   "name": "hornA",
+   "on": "headA",
+   "at": {
+    "round": 2.5,
+    "az": 45
+   },
+   "dir": [
+    0.4,
+    1,
+    -0.3
+   ],
+   "mirror": true
+  },
+  {
+   "part": "horn",
+   "name": "hornB",
+   "on": "headB",
+   "at": {
+    "round": 2.5,
+    "az": 45
+   },
+   "dir": [
+    0.4,
+    1,
+    -0.3
+   ],
+   "mirror": true
+  },
+  {
+   "part": "horn",
+   "name": "hornC",
+   "on": "headC",
+   "at": {
+    "round": 2.5,
+    "az": 45
+   },
+   "dir": [
+    0.4,
+    1,
+    -0.3
+   ],
+   "mirror": true
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": 72
+   },
+   "dir": [
+    0.5,
+    -0.6,
+    0.8
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "finger",
+   "name": "f1",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": 0
+   },
+   "attach": "end",
+   "dir": [
+    0.3,
+    -0.5,
+    1
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "finger",
+   "name": "f2",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": 90
+   },
+   "attach": "end",
+   "dir": [
+    0.8,
+    -0.5,
+    0.6
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "finger",
+   "name": "f3",
+   "on": "arm",
+   "at": {
+    "round": 1.5,
+    "az": -90
+   },
+   "attach": "end",
+   "dir": [
+    -0.3,
+    -0.5,
+    1
+   ],
+   "mirror": true,
+   "sink": 1
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 5,
+    "az": 34
+   },
+   "dir": [
+    0.35,
+    -0.12,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "tail",
+   "on": "body",
+   "at": {
+    "round": 6,
+    "az": 180
+   },
+   "dir": [
+    0.2,
+    0.1,
+    -1
+   ]
+  },
+  {
+   "part": "wing",
+   "on": "body",
+   "at": {
+    "round": 17,
+    "az": 150
+   },
+   "dir": [
+    0.8,
+    0.6,
+    -0.6
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "spike",
+   "name": "sp1",
+   "on": "body",
+   "at": {
+    "round": 10,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.3,
+    -1
+   ]
+  },
+  {
+   "part": "spike",
+   "name": "sp2",
+   "on": "body",
+   "at": {
+    "round": 15,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.6,
+    -1
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "id": "eyeA",
+   "on": "headA",
+   "at": {
+    "round": 6,
+    "az": 19
+   },
+   "dir": [
+    0.6,
+    0.3,
+    1
+   ],
+   "size": 21,
+   "lid": 0.5,
+   "tilt": -25,
+   "lid_colour": "lidgreen",
+   "skin": "green",
+   "gaze": [
+    0.25,
+    0.05
+   ]
+  },
+  {
+   "id": "eyeB",
+   "on": "headB",
+   "at": {
+    "round": 6,
+    "az": 19
+   },
+   "dir": [
+    0.2,
+    0.3,
+    1
+   ],
+   "size": 21,
+   "lid": 0.97,
+   "tilt": 0,
+   "lid_colour": "lidgreen",
+   "skin": "green",
+   "lower": 0.1,
+   "gaze": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": "eyeC",
+   "on": "headC",
+   "at": {
+    "round": 6,
+    "az": 19
+   },
+   "dir": [
+    -0.25,
+    0.3,
+    1
+   ],
+   "size": 21,
+   "lid": 0.28,
+   "tilt": 18,
+   "lower": 0.0,
+   "lid_colour": "lidgreen",
+   "skin": "green",
+   "gaze": [
+    0.1,
+    0.0
+   ],
+   "L": {
+    "gaze": [
+     0.2,
+     -0.3
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.3,
+     -0.35
+    ]
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "snoutA",
+   "at": {
+    "round": 1.8,
+    "az": 55
+   },
+   "width_mm": 3.5,
+   "height_mm": 4.5,
+   "shape": "oval",
+   "colour": "dark",
+   "mirror": true,
+   "id": "nA"
+  },
+  {
+   "type": "satin",
+   "on": "snoutB",
+   "at": {
+    "round": 1.8,
+    "az": 55
+   },
+   "width_mm": 3.5,
+   "height_mm": 4.5,
+   "shape": "oval",
+   "colour": "dark",
+   "mirror": true,
+   "id": "nB"
+  },
+  {
+   "type": "satin",
+   "on": "snoutC",
+   "at": {
+    "round": 1.8,
+    "az": 55
+   },
+   "width_mm": 3.5,
+   "height_mm": 4.5,
+   "shape": "oval",
+   "colour": "dark",
+   "mirror": true,
+   "id": "nC"
+  },
+  {
+   "type": "stitch",
+   "on": "snoutA",
+   "points": [
+    [
+     5.5,
+     135
+    ],
+    [
+     6.6,
+     160
+    ],
+    [
+     6.9,
+     180
+    ],
+    [
+     6.6,
+     200
+    ],
+    [
+     5.5,
+     225
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "id": "mouthA"
+  },
+  {
+   "type": "satin",
+   "on": "snoutA",
+   "at": {
+    "round": 5.6,
+    "az": 160
+   },
+   "width_mm": 3,
+   "height_mm": 4,
+   "shape": "triangle",
+   "colour": "white",
+   "id": "toothA1",
+   "lift_mm": 0.4
+  },
+  {
+   "type": "satin",
+   "on": "snoutA",
+   "at": {
+    "round": 5.6,
+    "az": 200
+   },
+   "width_mm": 3,
+   "height_mm": 4,
+   "shape": "triangle",
+   "colour": "white",
+   "id": "toothA2",
+   "lift_mm": 0.4
+  },
+  {
+   "type": "satin",
+   "on": "snoutB",
+   "at": {
+    "round": 5.6,
+    "az": 180
+   },
+   "width_mm": 6,
+   "height_mm": 6,
+   "shape": "oval",
+   "colour": "dark",
+   "id": "snoreB"
+  },
+  {
+   "type": "stitch",
+   "on": "snoutC",
+   "points": [
+    [
+     5.0,
+     140
+    ],
+    [
+     6.2,
+     160
+    ],
+    [
+     6.6,
+     180
+    ],
+    [
+     6.2,
+     200
+    ],
+    [
+     5.0,
+     220
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "id": "smileC"
+  }
+ ]
+}

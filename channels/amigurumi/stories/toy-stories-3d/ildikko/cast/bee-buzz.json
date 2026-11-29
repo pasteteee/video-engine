@@ -1,0 +1,272 @@
+{
+ "name": "bee_buzz",
+ "title": "Buzz the Bee",
+ "style": "ildikko",
+ "description": "Buzz the Bee, a small toy in the ildikko style who is busy doing nothing: a striped ball body, white wings, two antennae.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "yellow": "#f4c62a",
+  "black": "#201d1f",
+  "wing": "#f7f6f2",
+  "pink": "#e8807c",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "yellow",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "40",
+    "even 7",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colours": [
+    {
+     "rounds": [
+      1,
+      3
+     ],
+     "colour": "black"
+    },
+    {
+     "rounds": [
+      6,
+      7
+     ],
+     "colour": "black"
+    },
+    {
+     "rounds": [
+      10,
+      11
+     ],
+     "colour": "black"
+    }
+   ]
+  },
+  {
+   "id": "wing",
+   "colour": "wing",
+   "end": "open",
+   "stuff": "none",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "18",
+    "even 4",
+    "14",
+    "10"
+   ],
+   "flatten": 0.85
+  },
+  {
+   "id": "antenna",
+   "colour": "black",
+   "end": "open",
+   "stuff": "medium",
+   "cord": {
+    "length_mm": 22,
+    "thickness_mm": 2.2,
+    "curl_deg": 60,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "foot",
+   "colour": "black",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ]
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 14.5,
+    "az": 118
+   },
+   "dir": [
+    1,
+    0.9,
+    -0.25
+   ],
+   "mirror": true,
+   "seam": "flat",
+   "part": "wing"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 18.5,
+    "az": 30
+   },
+   "dir": [
+    0.35,
+    1,
+    0.1
+   ],
+   "mirror": true,
+   "part": "antenna"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 38
+   },
+   "dir": [
+    0.4,
+    -0.3,
+    1
+   ],
+   "mirror": true,
+   "sink": 2,
+   "part": "foot"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 14.5,
+    "az": 22
+   }
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    -0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 14.5,
+    "az": -22
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     12.6,
+     -30
+    ],
+    [
+     12.0416131536907,
+     -18.0
+    ],
+    [
+     11.6,
+     0
+    ],
+    [
+     12.0416131536907,
+     18.0
+    ],
+    [
+     12.6,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 12.6,
+    "az": 52
+   },
+   "size_mm": [
+    5,
+    4
+   ],
+   "colour": "pink",
+   "mirror": true
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

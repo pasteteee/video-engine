@@ -1,0 +1,430 @@
+{
+ "name": "panda_domino",
+ "title": "Domino the Panda",
+ "style": "ildikko",
+ "description": "Domino the Panda, a wired sitting panda in the ildikko style who counts bamboo instead of sheep: black ears, black eye patches, black arms and legs.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "coat": "#f4f1ea",
+  "muz": "#f4f1ea",
+  "ink": "#25232a",
+  "nose": "#25232a",
+  "pink": "#ee8fa0",
+  "paw": "#25232a",
+  "leaf": "#4f9a3a",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "40",
+    "even 6",
+    "36",
+    "32",
+    "even 3",
+    "28",
+    "24",
+    "even 2",
+    "20"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "rounds": [
+      17,
+      22
+     ],
+     "colour": "ink"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "even 7",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "coat",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "muzzle",
+   "rounds": [
+    "ch 6",
+    "16",
+    "22",
+    "24",
+    "even 3"
+   ],
+   "colour": "muz",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "15",
+    "even 2",
+    "10"
+   ],
+   "colour": "nose",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "even 2",
+    "16"
+   ],
+   "colour": "ink",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.7
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "14",
+    "even 2",
+    "10",
+    "even 24"
+   ],
+   "colour": "ink",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 44.0,
+    "at": 26.9,
+    "over": 3,
+    "toward": [
+     -0.4156,
+     -0.8957,
+     0.1582
+    ],
+    "then": [
+     {
+      "deg": 63.0,
+      "at": 14.0,
+      "over": 3,
+      "twist": 55.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12",
+    "11",
+    "even 20"
+   ],
+   "colour": "ink",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 44.1,
+    "at": 14.5,
+    "over": 3,
+    "toward": [
+     0.0154,
+     -0.9797,
+     -0.1998
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "14",
+    "even 2",
+    "10",
+    "even 24"
+   ],
+   "colour": "ink",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 44.0,
+    "at": 26.9,
+    "over": 3,
+    "toward": [
+     0.4156,
+     -0.8957,
+     0.1582
+    ],
+    "then": [
+     {
+      "deg": 63.0,
+      "at": 14.0,
+      "over": 3,
+      "twist": -55.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12",
+    "11",
+    "even 20"
+   ],
+   "colour": "ink",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 44.1,
+    "at": 14.5,
+    "over": 3,
+    "toward": [
+     -0.0154,
+     -0.9797,
+     -0.1998
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    -0.12
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.1,
+    1,
+    0.12
+   ],
+   "sink": 7,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "muzzle",
+   "on": "head",
+   "at": {
+    "round": 15.5,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.3,
+    1
+   ],
+   "conform_span": 2.5
+  },
+  {
+   "part": "nose",
+   "on": "muzzle",
+   "at": {
+    "round": 1.6,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.5,
+    1
+   ],
+   "sink": 2.5
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 5,
+    "az": 58
+   },
+   "dir": [
+    0.7,
+    1,
+    -0.1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": 70
+   },
+   "dir": [
+    0.9091372900969896,
+    -0.4040610178208843,
+    0.10101525445522108
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": 48
+   },
+   "dir": [
+    0.23809523809523808,
+    -0.19047619047619047,
+    0.9523809523809523
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": -70
+   },
+   "dir": [
+    -0.9091372900969896,
+    -0.4040610178208843,
+    0.10101525445522108
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": -48
+   },
+   "dir": [
+    -0.23809523809523808,
+    -0.19047619047619047,
+    0.9523809523809523
+   ],
+   "seam": "flat"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "muzzle",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 2.0,
+   "points": [
+    [
+     3.8,
+     118
+    ],
+    [
+     4.37,
+     135.4
+    ],
+    [
+     4.88,
+     155.2
+    ],
+    [
+     5.2,
+     180
+    ],
+    [
+     4.88,
+     204.8
+    ],
+    [
+     4.37,
+     224.6
+    ],
+    [
+     3.8,
+     242
+    ]
+   ]
+  }
+ ],
+ "googly_eyes": [
+  {
+   "at": {
+    "round": 8.8,
+    "az": 16
+   },
+   "dir": [
+    0.22,
+    0.3,
+    1
+   ],
+   "size": 19,
+   "lid": 0.22,
+   "tilt": 14,
+   "skin": "ink",
+   "lid_colour": "ink",
+   "L": {
+    "gaze": [
+     0.2,
+     0.1
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.2,
+     0.1
+    ]
+   },
+   "on": "head"
+  }
+ ]
+}

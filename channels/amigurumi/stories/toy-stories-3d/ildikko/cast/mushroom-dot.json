@@ -1,0 +1,337 @@
+{
+ "name": "mushroom_dot",
+ "title": "Dot the Mushroom",
+ "style": "ildikko",
+ "description": "Dot the Mushroom, a small toy in the ildikko style who stands very still and hopes: a red cap with white spots worn like a hat, eyeballs on the stem, tiny feet.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "stem": "#f1e8d6",
+  "cap": "#c9181f",
+  "white": "#fbfaf6",
+  "pink": "#e8807c",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "stem",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "28",
+    "even 9",
+    "24",
+    "20",
+    "16",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "cap",
+   "colour": "cap",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "60",
+    "even 3",
+    "54"
+   ]
+  },
+  {
+   "id": "foot",
+   "colour": "stem",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 2",
+    "8"
+   ]
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "wear": true,
+   "dir": [
+    0.05,
+    -1,
+    0.05
+   ],
+   "pad": 1.0,
+   "part": "cap"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 40
+   },
+   "dir": [
+    0.4,
+    -0.3,
+    1
+   ],
+   "mirror": true,
+   "sink": 2,
+   "part": "foot"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 9.5,
+    "az": 24
+   }
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    -0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 9.5,
+    "az": -24
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     7.4,
+     -30
+    ],
+    [
+     6.8416131536907,
+     -18.0
+    ],
+    [
+     6.4,
+     0
+    ],
+    [
+     6.8416131536907,
+     18.0
+    ],
+    [
+     7.4,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "body",
+   "at": {
+    "round": 7.4,
+    "az": 58
+   },
+   "size_mm": [
+    5,
+    4
+   ],
+   "colour": "pink",
+   "mirror": true
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 3,
+    "az": 20
+   },
+   "size_mm": [
+    7,
+    7
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 6,
+    "az": -60
+   },
+   "size_mm": [
+    9,
+    9
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 6.5,
+    "az": 100
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 9,
+    "az": 10
+   },
+   "size_mm": [
+    9,
+    9
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 9.5,
+    "az": -130
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 10,
+    "az": 150
+   },
+   "size_mm": [
+    7,
+    7
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 11.5,
+    "az": 60
+   },
+   "size_mm": [
+    6,
+    6
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 11.5,
+    "az": -30
+   },
+   "size_mm": [
+    7,
+    7
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "felt",
+   "on": "cap",
+   "at": {
+    "round": 5,
+    "az": 180
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "white"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

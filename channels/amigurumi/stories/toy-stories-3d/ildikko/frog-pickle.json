@@ -1,0 +1,257 @@
+{
+ "name": "frog_pickle",
+ "title": "Pickle the Frog",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "green": "#4fa32c",
+  "lime": "#cfe57a",
+  "dark": "#2f5a22",
+  "rose": "#e9828a",
+  "red": "#d8443c",
+  "lidfrog": "#8fd257"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "inc 6 to 36",
+    "even 5",
+    "dec 6 to 30 every 3",
+    "even 1",
+    "dec 6 to 24",
+    "even 1"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       9,
+       0
+      ],
+      "radii": [
+       6,
+       46
+      ]
+     },
+     "colour": "lime"
+    }
+   ]
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "ch 11",
+    "inc 6 to 52",
+    "inc 6 to 64 every 2",
+    "even 6",
+    "dec 6 to 46 every 2",
+    "dec 4 to 42",
+    "dec 6 to 6"
+   ],
+   "colour": "green",
+   "end": "closed",
+   "stuff": "firm",
+   "colours": [
+    {
+     "ellipse": {
+      "center": [
+       21,
+       0
+      ],
+      "radii": [
+       9,
+       80
+      ]
+     },
+     "colour": "lime"
+    }
+   ]
+  },
+  {
+   "id": "arm",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "7",
+    "even 12"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 60,
+    "at": 10,
+    "over": 3,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "leg",
+   "rounds": [
+    "ch 6",
+    "16",
+    "even 2",
+    "10",
+    "8",
+    "even 18"
+   ],
+   "colour": "green",
+   "end": "open",
+   "stuff": "light",
+   "oval_axis": "front"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0,
+    1,
+    0.08
+   ],
+   "sink": 16,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "arm",
+   "on": "body",
+   "at": {
+    "round": 13,
+    "az": 85
+   },
+   "dir": [
+    0.6,
+    -1,
+    0.55
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "leg",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": 34
+   },
+   "dir": [
+    0.4,
+    -0.12,
+    1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  }
+ ],
+ "googly_eyes": [
+  {
+   "on": "head",
+   "at": {
+    "round": 5.5,
+    "az": 25
+   },
+   "dir": [
+    0.45,
+    0.45,
+    0.85
+   ],
+   "size": 30,
+   "lid": 0.22,
+   "tilt": 8,
+   "skin": "green",
+   "gaze": [
+    0.2,
+    0.0
+   ],
+   "lid_colour": "lidfrog",
+   "sink": 6,
+   "socket": 0.55,
+   "socket_colour": "green"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "points": [
+    [
+     14,
+     -55
+    ],
+    [
+     15.5,
+     -35
+    ],
+    [
+     16.3,
+     -15
+    ],
+    [
+     16.5,
+     0
+    ],
+    [
+     16.3,
+     15
+    ],
+    [
+     15.5,
+     35
+    ],
+    [
+     14,
+     55
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 2.0,
+   "id": "mouth"
+  },
+  {
+   "type": "stitch",
+   "on": "head",
+   "points": [
+    [
+     11,
+     -6
+    ],
+    [
+     11,
+     -5
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 2.2,
+   "mirror": true,
+   "id": "nostril"
+  }
+ ]
+}
