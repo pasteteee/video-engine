@@ -128,23 +128,13 @@
     "mr 6",
     "10",
     "12",
-    "even 7",
-    "8"
+    "even 3",
+    "10"
    ],
    "colour": "mane",
    "end": "open",
    "stuff": "medium",
-   "flatten": 0.6,
-   "bend": {
-    "deg": 70,
-    "at": 5,
-    "over": 6,
-    "toward": [
-     0,
-     -1,
-     -0.2
-    ]
-   }
+   "flatten": 0.75
   },
   {
    "id": "arm_L",
@@ -355,14 +345,57 @@
    "part": "crest",
    "on": "head",
    "at": {
-    "round": 3.2,
+    "round": 1.2,
     "az": 180
    },
    "dir": [
     0,
-    0.75,
-    -1
-   ]
+    1,
+    0.45
+   ],
+   "name": "crest0"
+  },
+  {
+   "part": "crest",
+   "on": "head",
+   "at": {
+    "round": 4.5,
+    "az": 180
+   },
+   "dir": [
+    0,
+    1,
+    -0.2
+   ],
+   "name": "crest1"
+  },
+  {
+   "part": "crest",
+   "on": "head",
+   "at": {
+    "round": 8.5,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.8,
+    -0.6
+   ],
+   "name": "crest2"
+  },
+  {
+   "part": "crest",
+   "on": "head",
+   "at": {
+    "round": 12.5,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.45,
+    -0.9
+   ],
+   "name": "crest3"
   },
   {
    "part": "arm_L",
@@ -479,10 +512,12 @@
  ],
  "_fuzz": {
   "crest": {
-   "length_mm": 11,
-   "density": 70,
-   "curl": 0.8,
-   "fibre_mm": 0.7
+   "length_mm": 13,
+   "density": 150,
+   "curl": 1.2,
+   "fibre_mm": 0.5,
+   "segments": 6,
+   "droop": 0.12
   },
   "tail": {
    "length_mm": 5,

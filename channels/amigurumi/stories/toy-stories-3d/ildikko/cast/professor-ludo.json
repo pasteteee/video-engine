@@ -797,12 +797,14 @@
  ],
  "_fuzz": {
   "hat": {
-   "length_mm": 24,
-   "density": 26,
-   "curl": 1.0,
-   "splay": 1.0,
-   "droop": 0.0,
-   "fibre_mm": 1.0
+   "length_mm": 21,
+   "density": 170,
+   "curl": 1.7,
+   "splay": 1.3,
+   "droop": 0.1,
+   "fibre_mm": 0.42,
+   "segments": 7,
+   "pale": 0.02
   },
   "crest": {
    "length_mm": 7,

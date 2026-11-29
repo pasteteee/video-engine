@@ -699,7 +699,7 @@ GNOME = {
         {"id": "beard", "counts": "6 12 18 22 22x4 16 10", "colour": "beard", "flatten": 0.75, "stuff": "none",
          "sew": {"on": "body", "at": {"round": 14.2, "az": 0}, "attach": "end", "dir": [0, -1, 0.75], "seam": "flat"}},
         {"id": "hat", "colour": "hat", "stuff": "light",
-         "counts": "3 4 5 6 9 9 12 12 15 18 24 30 36 40 44 44x5",
+         "counts": "3 4 5 6 9 9 12 12 15 18 24 30 36 40 44 44 rib_44_x2",
          "zones": [((4, 5), 'stripe'), ((8, 9), 'stripe'), ((12, 13), 'stripe'), ((16, 17), 'stripe'),
                    ((20, 20), 'stripe')],
          "sew": {"on": "body", "at": {"round": "end"}, "wear": True, "dir": [-0.08, -1, 0.1], "pad": 0.5}},
@@ -710,7 +710,8 @@ GNOME = {
          "sew": {"on": "body", "at": {"round": 12, "az": 80}, "dir": [0.8, -0.8, 0.5], "mirror": True,
                  "seam": "flat"}},
     ],
-    "fuzz": {"beard": {"length_mm": 15, "density": 45, "curl": 0.5, "droop": 0.7, "splay": 0.3, "fibre_mm": 0.9}},
+    "fuzz": {"beard": {"length_mm": 16, "density": 150, "curl": 1.0, "droop": 0.22, "splay": 0.5, "fibre_mm": 0.45,
+                       "segments": 6, "pale": 0.02}},
 }
 
 FROG = {
@@ -741,7 +742,42 @@ FROG = {
     ],
 }
 
-SMALL = {'gnome-moss': GNOME, 'frog-pip': FROG}
+# a turtle: a low body, a head on a neck sticking forward, four flippers, and a shell worked as a separate cap
+# with popcorn bobbles and a scalloped rim, put on the body like a hat
+TURTLE = {
+    "name": "turtle_tilda", "title": "Tilda the Turtle",
+    "description": "Tilda the Turtle, a small toy in the ildikko style who is never late because she leaves a day "
+                   "early: a bobbled shell with a scalloped rim worn like a hat, eyeballs on top of the head.",
+    "colours": {"skin": "#8fb04a", "shell": "#7a5a3c", "rim": "#d9b36a", "belly": "#e6d79a", "pink": "#e8807c"},
+    "pieces": [
+        {"id": "body", "counts": "6 12 18 24 30 36 42 48 48x3 42 36 30 24 18 12 6", "colour": "belly",
+         "end": "closed", "stuff": "medium"},
+        {"id": "shell", "colour": "shell", "stuff": "light",
+         "counts": "6 12 18 24 popcorns_every_4 30 36 popcorns_every_4_from_2 42 48 popcorns_every_4 54 56 "
+                   "popcorns_every_4_from_2 56 shells_5_every_4",
+         "zones": [((15, 16), 'rim')],
+         "sew": {"on": "body", "at": {"round": "end"}, "wear": True, "dir": [0, -1, 0], "pad": 1.0}},
+        {"id": "head", "counts": "6 12 18 24 28 28x5 24 18 14 14x7", "colour": "skin", "stuff": "firm",
+         "sew": {"on": "body", "at": {"round": 4.6, "az": 0}, "dir": [0, 0.08, 1], "sink": 1}},
+        {"id": "flipper", "counts": "6 10 14 14x4 12 10 10x2", "colour": "skin", "stuff": "light", "flatten": 0.55,
+         "sew": [{"on": "body", "at": {"round": 6, "az": 48}, "dir": [0.75, -0.35, 0.8], "mirror": True,
+                  "seam": "flat"},
+                 {"on": "body", "at": {"round": 4.5, "az": 135}, "dir": [0.8, -0.5, -0.7], "mirror": True,
+                  "seam": "flat", "name": "hindflipper"}]},
+        {"id": "tail", "counts": "4 6 8 8x5", "colour": "skin", "stuff": "light",
+         "sew": {"on": "body", "at": {"round": 4.2, "az": 180}, "dir": [0, -0.45, -1], "sink": 1}},
+    ],
+    "eyes": [{"on": "head", "round": 6.5, "az": 30, "counts": "6 9 9x2 6", "pupil_mm": 6, "splay": 0.4, "up": 1.0,
+              "gaze": [0.2, -0.1], "sink": 2.5}],
+    "face": [
+        {"type": "stitch", "on": "head", "id": "mouth", "colour": "dark", "thickness_mm": 1.8,
+         "points": [[6.0, 100], [4.6, 135], [4.0, 180], [4.6, -135], [6.0, -100]]},
+        {"type": "felt", "on": "head", "at": {"round": 7.5, "az": 80}, "size_mm": [5, 4], "colour": "pink",
+         "mirror": True},
+    ],
+}
+
+SMALL = {'gnome-moss': GNOME, 'frog-pip': FROG, 'turtle-tilda': TURTLE}
 
 
 # ---- more characters of our own on the constructions seen across the designer's catalogue ----------------------
@@ -824,7 +860,8 @@ PROF = {
     "ears": {"counts": "6 10 12 12x2 10", "round": 14, "az": 92, "dir": [1, 0.1, -0.1], "flatten": 0.7},
     "hat": {"counts": "6 12 18 24 30 36 42 48 54 56 56x5", "colour": "white", "lean": [0, 0, -0.55], "pad": 1.0},
     "crest": {"counts": "4 7 8 8x3 6", "colour": "white", "at": [[18.3, 13]], "dir": [1, -0.45, 0.55]},
-    "fuzz": {"hat": {"length_mm": 24, "density": 26, "curl": 1.0, "splay": 1.0, "droop": 0.0, "fibre_mm": 1.0},
+    "fuzz": {"hat": {"length_mm": 21, "density": 170, "curl": 1.7, "splay": 1.3, "droop": 0.1, "fibre_mm": 0.42,
+                     "segments": 7, "pale": 0.02},
              "crest": {"length_mm": 7, "density": 60, "curl": 0.5, "droop": 0.5, "fibre_mm": 0.7}},
     "props": [{"id": "bulb", "counts": "6 12 18 22 22x4 18 12 9 9x3", "colour": "glow", "on": "arm_R", "at": [1.5, 0],
                "dir": [0.4, 1, 0.3], "sink": 0.5, "attach": "end", "zones": [((11, 14), 'metal')]}],
@@ -886,9 +923,10 @@ DONKEY = {
             "at": {"round": 6, "az": 28}},
     "tail": {"counts": "4 6 6x12", "colour": "coat", "zones": [((1, 4), 'mane')], "at": [[2, 180]],
              "dir": [-0.4, 0.3, -0.8], "bend": {"deg": 80, "at": 9, "over": 5, "toward": [0, -1, 0]}},
-    "crest": {"counts": "6 10 12 12x7 8", "colour": "mane", "flatten": 0.6, "at": [[3.2, 180]], "dir": [0, 0.75, -1],
-              "bend": {"deg": 70, "at": 5, "over": 6, "toward": [0, -1, -0.2]}},
-    "fuzz": {"crest": {"length_mm": 11, "density": 70, "curl": 0.8, "fibre_mm": 0.7},
+    "crest": {"counts": "6 10 12 12x3 10", "colour": "mane", "flatten": 0.75,
+              "at": [[1.2, 180, [0, 1, 0.45]], [4.5, 180, [0, 1, -0.2]], [8.5, 180, [0, 0.8, -0.6]],
+                     [12.5, 180, [0, 0.45, -0.9]]], "dir": [0, 1, 0]},
+    "fuzz": {"crest": {"length_mm": 13, "density": 150, "curl": 1.2, "fibre_mm": 0.5, "segments": 6, "droop": 0.12},
              "tail": {"length_mm": 5, "density": 50, "colour": "mane"}},
     "extra_face": [{"type": "stitch", "on": "muzzle", "points": [[1.8, 28], [2.8, 42]], "colour": "dark",
                     "thickness_mm": 2.2, "mirror": True}],

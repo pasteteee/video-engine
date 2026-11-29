@@ -92,7 +92,8 @@
     "36",
     "40",
     "44",
-    "even 5"
+    "even 1",
+    "rib 44 x2"
    ],
    "colours": [
     {
@@ -255,12 +256,14 @@
  "face": [],
  "_fuzz": {
   "beard": {
-   "length_mm": 15,
-   "density": 45,
-   "curl": 0.5,
-   "droop": 0.7,
-   "splay": 0.3,
-   "fibre_mm": 0.9
+   "length_mm": 16,
+   "density": 150,
+   "curl": 1.0,
+   "droop": 0.22,
+   "splay": 0.5,
+   "fibre_mm": 0.45,
+   "segments": 6,
+   "pale": 0.02
   }
  }
 }

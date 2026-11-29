@@ -406,7 +406,7 @@ def add_fuzz(out, sp, seed=7):
         d = nr + float(f.get('splay', 0.5)) * r1 * rng.random((n, 1))
         wd = np.cross(d, r2); wd /= np.maximum(np.linalg.norm(wd, axis=1, keepdims=True), 1e-9)
         hw = float(f.get('fibre_mm', 0.5)) / 2
-        K = 4
+        K = int(f.get("segments", 4))
         P = [root - nr * 0.3]
         for i in range(1, K):
             d = d + curl * 0.55 * r2 * (i / K) + droop * np.array([0.0, -1.0, 0.0]) * i

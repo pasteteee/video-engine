@@ -32,16 +32,35 @@ def inside(A, B, depth):
     return float(((sd < -depth) & (d < 14.0) & (-sd > 0.8 * d)).mean())
 
 
+def pierces(A, B):
+    """For a thin cover B (a worn hat, a shell, a skirt): the share of A that pokes through B's fabric away from
+    its rim. Lying under the cover or coming out below its rim is fine; going through the fabric is not."""
+    d, j = B['tree'].query(A['V'])
+    sd = ((A['V'] - B['V'][j]) * B['N'][j]).sum(1)
+    m = (d < 6.0) & (np.abs(sd) > 0.8 * d)
+    if B.get('rim') is not None:
+        m &= B['rim'].query(B['V'][j])[0] > 7.0
+    return float(min((m & (sd > 1.0)).sum(), (m & (sd < -1.0)).sum())) / max(1, len(A['V']))
+
+
 def check(spec_path):
     from ildikko import expand
     sp = expand(json.load(open(spec_path)))
     pkl = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(spec_path)[:-5] + '.ami.pkl')
+    if not os.path.exists(pkl) or os.path.getmtime(pkl) < os.path.getmtime(spec_path):
+        # never judge a stale model: rebuild it when the spec is newer
+        import subprocess, sys
+        subprocess.run([sys.executable, 'export_ami.py', spec_path], check=True, stdout=subprocess.DEVNULL,
+                       cwd=os.path.dirname(os.path.abspath(__file__)))
     d = pickle.load(open(pkl, 'rb'))
     P = {}
     for o in d['parts']:
         if o['mat'] == 0 and '@' not in o['name'] and '#' not in o['name']:
             V = o['V'].astype(float)
             P[o['name']] = dict(V=V, N=o['N'].astype(float), tree=cKDTree(V), c=V.mean(0))
+            # the free edge of an open piece: its last round (UV v counts rounds)
+            rv = np.asarray(o['UV'])[:, 1]
+            P[o['name']]['rim'] = cKDTree(V[rv >= rv.max() - 0.6])
     on = {}
     for a in sp['assembly']:
         if a.get('on'):
@@ -49,6 +68,7 @@ def check(spec_path):
             on[a['part']] = a['on']
     flat = {p['id'] for p in sp['parts'] if p.get('motif') or p.get('flat') or p.get('cord') or
             float(p.get('flatten', 0) or 0) >= 0.6 or str(p.get('rounds', [''])[0]).startswith('ring')}
+    covers = {a.get('name', a['part']) for a in sp['assembly'] if a.get('wear') or a.get('around')}
     ok = set(sp.get('_check_ok', []))
     probs = []
 
@@ -84,6 +104,13 @@ def check(spec_path):
             if np.linalg.norm(P[a]['c'] - P[b]['c']) > 120:
                 continue
             small, big = (a, b) if len(P[a]['V']) <= len(P[b]['V']) else (b, a)
+            cov = next((x for x in (a, b) if x in covers or base(x) in covers), None)
+            if cov:
+                other = b if cov == a else a
+                sh = pierces(P[other], P[cov])
+                if sh > 0.03:
+                    probs.append(('pierces', other, cov, f'{sh:.0%} of it pokes through the fabric'))
+                continue
             sh = inside(P[small], P[big], CUT_MM)
             if sh > CUT_SHARE:
                 probs.append(('cuts', small, big, f'{sh:.0%} of it is more than {CUT_MM} mm inside'))

@@ -121,7 +121,12 @@ for v in a.views.split(','):
         v = 'focus_' + key + (('_' + faz) if faz else '')
     else:
         az, tz, d, lens = VIEWS[v]
-        tg = Vector((0, 0, tz))
+        # aim at the middle of the whole toy, not at its root piece: a head or a tail sticking far out stays in frame
+        _all = [x['ob'].matrix_world @ Vector(q) for x in toy.objs for q in np.asarray(x['V'])[::max(1, len(x['V']) // 40)]]
+        _lo = [min(q[i] for q in _all) for i in (0, 1)]
+        _hi = [max(q[i] for q in _all) for i in (0, 1)]
+        tg = Vector(((_lo[0] + _hi[0]) / 2, (_lo[1] + _hi[1]) / 2, tz))
+        d = max(d, 1.9 * max(_hi[0] - _lo[0], _hi[1] - _lo[1])) if studio == 'white' else d
     el = 0.06 if studio == 'white' else 0.18        # product photo: camera near the toy's eye level
     p = tg + Vector((d * math.sin(math.radians(az)), -d * math.cos(math.radians(az)), d * el))
     cam.location = p
@@ -137,7 +142,9 @@ for v in a.views.split(','):
             cd.dof.focus_distance = max(0.01, (EYE - p).dot(fwd))
         else:
             cd.dof.focus_distance = (tg - p).length * 0.92
-        cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 4.0 if v == 'face' else (11 if v.startswith('focus_') else 5.6)))
+        # a small toy is shot closer, so the same f-number blurs more of it: stop down as the camera comes in
+        cd.dof.aperture_fstop = float(os.environ.get('FSTOP', (4.0 if v == 'face' else (
+            11 if v.startswith('focus_') else 5.6)) * min(3.0, max(1.0, (0.55 / max(d, 0.05)) ** 2))))
     sc.render.filepath = os.path.abspath(f'{a.out}_{v}.png')
     bpy.ops.render.render(write_still=True)
     print('wrote', sc.render.filepath, flush=True)
