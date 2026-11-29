@@ -60,7 +60,7 @@ YARN_BEGINNER = dict(weight='worsted', hook_mm=5.0, stitch_mm=7.0, round_mm=6.3,
 YARN_LESSON = dict(YARN_BEGINNER, anatomy=True, width_mm=3.0, mirror=True)
 # camera of the steps with the hook in the work: (radius mm, elevation, degrees round to the left of straight on,
 # where the stitch sits in the frame as fractions from the middle: right, up)
-VIEWS = {'macro': (25.0, 40.0, 14.0, (-0.03, 0.13)), 'hands': (62.0, 44.0, 10.0, (-0.13, -0.05))}
+VIEWS = {'macro': (25.0, 40.0, 14.0, (-0.14, 0.13)), 'hands': (88.0, 46.0, 6.0, (-0.10, 0.0))}
 COLOURS = {'pink': '#e7a9b2', 'cream': '#f3e4c8', 'sage': '#a9c29a', 'blue': '#9cc0e0', 'yellow': '#f2cf6b'}
 
 # the moves of one stitch, at the hook's own phases (hook.STITCH_MOVES: insert, yarn over, pull up, yarn over, pull
@@ -450,7 +450,7 @@ class Lesson(Grow):
                 if log and k % 60 == 0:
                     log('yarn sim %d/%d' % (k, self.NF))
         if path:
-            keep = {k: {a: v[a] for a in ('n0', 'X', 'fi', 'fd', 'm', 'key', 'still', 'G')}
+            keep = {k: {a: v[a] for a in ('n0', 'X', 'fi', 'fd', 'm', 'key', 'still', 'G', 'free_turn')}
                     for k, v in self._sim.items()}
             tmp = '%s.%d.tmp' % (path, os.getpid())
             with open(tmp, 'wb') as fh:

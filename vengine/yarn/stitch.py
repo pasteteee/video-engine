@@ -149,13 +149,13 @@ class Anatomy:
         m = lambda u: pP * (1 - u) + hH * u
         pre = [W(pP + 0.06 * a, 0.78, -1.5), W(m(0.55), 0.28, -2.0), W(hH - 0.10 * a, y0, -1.3)]
         leg = [W(hH - 0.12 * a, y0 + 0.02, 1.2),
-               W(_l(hH, pK, 0.25) - 0.20 * a, 0.12, 2.9),
-               W(_l(hH, pK, 0.6) - 0.26 * a, 0.45, 2.5),
-               W(pK - 0.26 * a, 0.72, 1.7),
-               W(pK, 0.84, 0.9),
-               W(pK + 0.26 * a, 0.72, 1.7),
-               W(_l(hH, pK, 0.6) + 0.26 * a, 0.45, 2.5),
-               W(_l(hH, pK, 0.25) + 0.20 * a, 0.12, 2.9),
+               W(_l(hH, pK, 0.25) - 0.16 * a, 0.12, 2.9),
+               W(_l(hH, pK, 0.6) - 0.24 * a, 0.45, 2.1),
+               W(pK - 0.27 * a, 0.76, 1.2),
+               W(pK, 0.90, 0.0),
+               W(pK + 0.27 * a, 0.76, 1.2),
+               W(_l(hH, pK, 0.6) + 0.24 * a, 0.45, 2.1),
+               W(_l(hH, pK, 0.25) + 0.16 * a, 0.12, 2.9),
                W(hH + 0.12 * a, y0 + 0.02, 1.2)]
         post = [W(hH + 0.10 * a, y0, -1.3), W(_l(hH, pK, 0.6) + 0.05 * a, 0.30, -2.5), W(pK - 0.08 * a, 0.76, -1.7)]
         return pre, leg, post
@@ -180,6 +180,18 @@ class Anatomy:
         if w <= 0 or m + 1 >= G:
             return a
         b = self.frame(m + 1)
+        out = {k: _lerp(a[k], b[k], w) for k in a}
+        for k in ('eo', 'ew', 'eu'):
+            out[k] = _unit(out[k])
+        return out
+
+    def frame_glide(self, s):
+        """The frame at stitch position s moving on steadily from stitch to stitch (the hand that holds the work
+        does not hop: it slides along the edge as the work is turned)."""
+        G = len(self.st)
+        m = int(np.clip(math.floor(s + 1e-9), 1, G - 2))
+        w = float(np.clip(s - m, 0.0, 1.0))
+        a, b = self.frame(m), self.frame(m + 1)
         out = {k: _lerp(a[k], b[k], w) for k in a}
         for k in ('eo', 'ew', 'eu'):
             out[k] = _unit(out[k])
@@ -481,7 +493,7 @@ def sim_step(prev, cur, Xt, ry, n_pin_tail, w=0.5, sub_mm=0.5, max_sub=80, reach
             rr = X[ft] - tip_
             tg_ = np.cross(U_, rr)
             tg_ /= np.linalg.norm(tg_, axis=1, keepdims=True) + 1e-9
-            dxf = dx[ft] * 0.5
+            dxf = dx[ft]
             dx[ft] = dxf - (dxf * tg_).sum(1, keepdims=True) * tg_
         ln = np.linalg.norm(dx, axis=1)
         dx *= np.minimum(1.0, 0.6 / (ln + 1e-9))[:, None]
@@ -534,6 +546,7 @@ def sim_step(prev, cur, Xt, ry, n_pin_tail, w=0.5, sub_mm=0.5, max_sub=80, reach
 
 # ------------------------------------------------------------------------------------------------- the hook
 NECK, NLIP = 12, 8
+GRIP_AT = 40.0          # mm from the tip to where the handle starts (the thumb rest of a real hook is about here)
 LIP = tuple(range(NECK, NECK + NLIP))         # the rows of hook_rows that are the lip over the throat
 
 
@@ -559,16 +572,17 @@ def hook_rows(tip, U, N, sc, pal0):
         for p0, p1 in zip(P[:-1], P[1:]):
             cap(p0[0], p0[1], p1[0], p1[1], 0.5 * (p0[2] + p1[2]))
 
-    run([(1.7, 0.15, 1.7), (3.3, 0.40, 1.72), (4.0, -0.25, 1.55), (4.7, -0.95, 1.3), (5.4, -1.3, 1.12),
-         (8.6, -1.25, 1.1)], NECK)
-    run([(2.9, 0.75, 1.1), (3.6, 1.3, 1.0), (4.4, 1.8, 0.82), (5.6, 2.35, 0.62), (6.6, 2.72, 0.45)], NLIP)
+    run([(2.0, 0.0, 2.0), (3.1, 0.0, 2.3), (3.9, -0.5, 1.85), (4.6, -1.15, 1.25), (5.4, -1.6, 0.9),
+         (8.6, -1.5, 0.95)], NECK)
+    # the lip: its top carries on the line of the shaft, the throat is a slanting cut under it
+    run([(2.9, 0.9, 1.4), (3.7, 1.5, 0.95), (4.8, 1.85, 0.62), (6.0, 1.95, 0.5)], NLIP)
     for j in range(4):                                  # the notch runs out into the shaft
         u0, u1 = j / 4.0, (j + 1) / 4.0
-        cap(8.6 + 3.2 * u0, -1.25 * (1 - u0), 8.6 + 3.2 * u1, -1.25 * (1 - u1), 1.1 + 1.4 * u1)
-    cap(11.8, 0.0, 58.0 / sc, 0.0, 2.5)
+        cap(8.6 + 3.2 * u0, -1.5 * (1 - u0), 8.6 + 3.2 * u1, -1.5 * (1 - u1), 0.95 + 1.55 * u1)
+    cap(11.8, 0.0, GRIP_AT / sc, 0.0, 2.5)
     for j, rr in enumerate(np.linspace(2.5 * sc + 0.3, GRIP_R - 0.2, 5)):
-        cap(58.0 + 2.0 * j, 0.0, 60.0 + 2.0 * j, 0.0, rr, 0, 5, 1.0)
-    cap(68.0, 0.0, 160.0, 0.0, GRIP_R, 1, 6, 1.0)
+        cap(GRIP_AT + 2.0 * j, 0.0, GRIP_AT + 2.0 + 2.0 * j, 0.0, rr, 0, 5, 1.0)
+    cap(GRIP_AT + 10.0, 0.0, 150.0, 0.0, GRIP_R, 1, 6, 1.0)
     return rows
 
 
@@ -607,7 +621,7 @@ class StitchRig:
         self.G = len(an.st)
         self.pose = None
         self._st = (None, None)
-        self.pinch_ahead = 3.0
+        self.pinch_ahead = 4.0
 
     # ---------------------------------------------------------------------------------------- per stitch
     def frame(self, m):
@@ -633,7 +647,7 @@ class StitchRig:
         return [F, F + fr['ew'] * 70.0 + fr['eu'] * 40.0 - fr['eo'] * 30.0]
 
     def seat(self, tip, U, N):
-        return tip + U * 5.3 * self.sc + N * (-0.2 * self.sc + 0.95 * self.ry)
+        return tip + U * 5.3 * self.sc + N * (-0.62 * self.sc + 0.95 * self.ry)
 
     def keys(self, m):
         """Hook keyframes of stitch m: tip, shaft U and roll (degrees, the notch from up) for rest, in, yarn over,
@@ -823,7 +837,7 @@ class StitchRig:
         ph, e = P['ph'], P['e']
         eo, ew = fr['eo'], fr['ew']
         hfr = dict(self.frame_at(s))
-        hfr['pinch'] = self.frame_at(min(s + self.pinch_ahead, self.G - 1.001))   # where the yarn hand holds
+        hfr['pinch'] = self.an.frame_glide(min(s + self.pinch_ahead, self.G - 1.001))   # where the yarn hand holds
         fin = self.finger(t, hfr) if self.finger else self.default_finger(hfr)
         F = np.asarray(fin[0], float)
         prev, cur = self.settled(m - 1), self.settled(m)
@@ -836,7 +850,7 @@ class StitchRig:
         if ph < 4 and float(g.hook_away(t)) < 1.0:
             # the loop is on the hook and stays on it: it slides up the shaft freely, but the hand never lets it
             # past the head, and it stays on the crocheter's side of the fabric the hook is pushed through
-            s1 = max(s1, 9.5 * sc, float(P['U'] @ (fr['hf'] - P['tip'])) + 2.0 * self.ry)
+            s1 = max(s1, 12.2 * sc, float(P['U'] @ (fr['hf'] - P['tip'])) + 2.0 * self.ry)
         if 2 <= ph <= 4:
             # two loops on the hook lie side by side, they cannot share a place on the shaft
             s2e = 5.3 * sc if ph == 2 else max(5.3 * sc if ph == 3 else -1e9, self._s(cur['leg'][0], cur['leg'][-1], P))

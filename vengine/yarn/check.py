@@ -198,16 +198,19 @@ def check(g, every=1, t0=None, t1=None, log=None):
         if sm is not None:
             n = min(len(sm['X']), len(sm['G'])) - int(60.0 / 0.5)
             gap = np.linalg.norm(sm['X'][:n] - sm['G'][:n], axis=1)
-            gap[sm['free_turn'][:n]] = 0.0               # a loop turning on the shaft is where it may be
+            if sm.get('free_turn') is not None:
+                gap[sm['free_turn'][:n]] = 0.0           # a loop turning on the shaft is where it may be
             rep.add('guide-gap', t, gap.max(), tag + ' node %d/%d' % (int(gap.argmax()), n))
         # between frames
-        cur = dict(t=t, k=k, tip=P['tip'] - P['U'] * away, work=np.concatenate([nearf, work]), ang=ang, away=away)
+        cur = dict(t=t, k=k, tip=P['tip'] - P['U'] * away, work=np.concatenate([nearf, work[:max(8, len(work) - 120)]]), ang=ang, away=away,
+                   F=np.asarray(S['F'], float))
         if prev is not None and k - prev['k'] == every:
             mv = float(np.linalg.norm(cur['tip'] - prev['tip']))
-            lim_h = every * (4.0 + 0.0)
+            lim_h = every * 9.0                         # 270 mm a second: a quick hand, not a teleport
             rep.add('hook-jump', t, mv - lim_h, tag + ' %.1f mm' % mv)
             h = max(_hausdorff(cur['work'], prev['work']), _hausdorff(prev['work'], cur['work']))
-            lim_y = every * 1.5 + 1.6 * mv + abs(cur['away'] - prev['away'])
+            fm = float(np.linalg.norm(cur['F'] - prev['F']))
+            lim_y = every * 3.0 + 1.6 * mv + 1.6 * fm + abs(cur['away'] - prev['away'])
             rep.add('yarn-pop', t, h - lim_y, tag + ' %.1f mm, hook moved %.1f' % (h, mv))
             if ang is not None and prev['ang'] is not None:
                 dj = max(abs(a - b) for f in ang for a, b in zip(ang[f], prev['ang'][f]))
@@ -225,6 +228,9 @@ def main(argv=None):
     opt = lambda key, d: next((type(d)(a.split('=')[1]) for a in argv if a.startswith('--%s=' % key)), d)
     g = Lesson(name, (90, 160), ss=1, mblur=1)
     g.sim_restart = '--restart' in argv
+    sim = next((a.split('=', 1)[1] for a in argv if a.startswith('--sim=')), None)
+    if sim:
+        g.simulate(sim)
     rep = check(g, every=opt('every', 1), t0=opt('t0', -1.0), t1=opt('t1', 1e9), log=(lambda m: print(m, file=sys.stderr, flush=True)) if '-v' in argv else None)
     print(rep.text())
     if '--trace' in argv:

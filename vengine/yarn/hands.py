@@ -389,7 +389,7 @@ class StitchHands:
     YARN = {'middle': {'a': 0.85, 'c': 0.62, 'd': 0.28}, 'ring': {'a': 1.05, 'c': 1.25, 'd': 0.6},
             'little': {'a': 1.15, 'c': 1.30, 'd': 0.6}, 'index': {'a': 0.12, 'c': 0.50, 'd': 0.28, 'spread': -0.10}}
 
-    def __init__(self, rig, pal0, hand_roll=0.33, pinch=(3.0, 1.0)):
+    def __init__(self, rig, pal0, hand_roll=0.33, pinch=(4.0, 1.5)):
         self.rig, self.pal0, self.hand_roll = rig, int(pal0), float(hand_roll)
         self.pinch = pinch                    # where the work is held: stitches left of the stitch, rounds below
         axis = _unit(np.array([0.34, -0.94, -0.07]))
@@ -489,7 +489,7 @@ class StitchHands:
         upv = fr['eu'] + 0.5 * fr['eo']
         back = _unit(0.25 * back + _unit(upv - U * float(np.dot(upv, U))))
         R = _frame(U, back).T @ _frame(self.axis_l, np.array([0.0, 0.0, 1.0]))
-        tip_l = self.pad_l - self.axis_l * 62.0              # the index pad on the thumb rest
+        tip_l = self.pad_l - self.axis_l * 46.0              # the index pad on the thumb rest
         return R, tip - R @ tip_l
 
     def _rows(self, t):
