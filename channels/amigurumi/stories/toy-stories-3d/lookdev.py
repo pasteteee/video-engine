@@ -106,8 +106,22 @@ if _ec:
     _ec = [x['ob'].matrix_world @ Vector(np.asarray(x['V']).mean(0)) for x in toy.objs if x['mat'] == 1]
     EYE = sum(_ec, Vector()) / len(_ec)
 for v in a.views.split(','):
-    az, tz, d, lens = VIEWS[v]
-    tg = Vector((0, 0, tz))
+    if v.startswith('focus:'):
+        # a close-up of one piece (focus:<piece>[@az]): for checking props, seams and faces
+        key, _, faz = v[6:].partition('@')
+        pts = [x['ob'].matrix_world @ Vector(p) for x in toy.objs if key in x['name'].split('@')[-1].split('#')[0]
+               for p in np.asarray(x['V'])[::max(1, len(x['V']) // 60)]]
+        if not pts:
+            print('no piece', key, flush=True)
+            continue
+        ctr = sum(pts, Vector()) / len(pts)
+        rad = max((p - ctr).length for p in pts)
+        az, d, lens = float(faz or 20), max(rad * 9.0, 0.12), 85
+        tg = ctr
+        v = 'focus_' + key + (('_' + faz) if faz else '')
+    else:
+        az, tz, d, lens = VIEWS[v]
+        tg = Vector((0, 0, tz))
     el = 0.06 if studio == 'white' else 0.18        # product photo: camera near the toy's eye level
     p = tg + Vector((d * math.sin(math.radians(az)), -d * math.cos(math.radians(az)), d * el))
     cam.location = p
@@ -116,12 +130,14 @@ for v in a.views.split(','):
     if studio == 'white':
         # shallow depth of field focused on the eyes: reads as a small real object
         cd.dof.use_dof = True
-        if EYE is not None:                          # focus plane through the eyes
+        if v.startswith('focus_'):
+            cd.dof.focus_distance = (tg - p).length
+        elif EYE is not None:                          # focus plane through the eyes
             fwd = (tg - p).normalized()
             cd.dof.focus_distance = max(0.01, (EYE - p).dot(fwd))
         else:
             cd.dof.focus_distance = (tg - p).length * 0.92
-        cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 4.0 if v == 'face' else 5.6))
+        cd.dof.aperture_fstop = float(os.environ.get('FSTOP', 4.0 if v == 'face' else (11 if v.startswith('focus_') else 5.6)))
     sc.render.filepath = os.path.abspath(f'{a.out}_{v}.png')
     bpy.ops.render.render(write_still=True)
     print('wrote', sc.render.filepath, flush=True)

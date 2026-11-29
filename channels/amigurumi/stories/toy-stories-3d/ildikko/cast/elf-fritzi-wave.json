@@ -810,7 +810,7 @@
    "part": "brim",
    "on": "hat",
    "at": {
-    "round": 34.5
+    "round": 34.0
    },
    "around": true,
    "dir": [

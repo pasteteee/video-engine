@@ -296,61 +296,17 @@
   {
    "id": "bone",
    "rounds": [
-    "mr 6",
-    "9",
-    "even 16",
-    "6"
-   ],
-   "colour": "bone",
-   "end": "closed",
-   "stuff": "firm"
-  },
-  {
-   "id": "knob",
-   "rounds": [
-    "mr 6",
-    "10",
+    "ch 4",
+    "12",
+    "16",
     "even 2",
-    "6"
+    "12",
+    "8",
+    "7",
+    "even 7"
    ],
    "colour": "bone",
-   "end": "closed",
-   "stuff": "firm"
-  },
-  {
-   "id": "knob2",
-   "rounds": [
-    "mr 6",
-    "10",
-    "even 2",
-    "6"
-   ],
-   "colour": "bone",
-   "end": "closed",
-   "stuff": "firm"
-  },
-  {
-   "id": "knob3",
-   "rounds": [
-    "mr 6",
-    "10",
-    "even 2",
-    "6"
-   ],
-   "colour": "bone",
-   "end": "closed",
-   "stuff": "firm"
-  },
-  {
-   "id": "knob4",
-   "rounds": [
-    "mr 6",
-    "10",
-    "even 2",
-    "6"
-   ],
-   "colour": "bone",
-   "end": "closed",
+   "end": "open",
    "stuff": "firm"
   }
  ],
@@ -494,73 +450,16 @@
    "part": "bone",
    "on": "muzzle",
    "at": {
-    "round": 6.0,
-    "az": 180
+    "round": 5.4,
+    "az": 112
    },
    "dir": [
     1,
-    -0.15,
-    0.25
+    -0.05,
+    0.12
    ],
-   "sink": 22,
-   "attach": "end"
-  },
-  {
-   "part": "knob",
-   "on": "bone",
-   "at": {
-    "round": 1.5,
-    "az": 60
-   },
-   "dir": [
-    0.3,
-    1,
-    0
-   ],
-   "sink": 2,
-   "name": "knob_a"
-  },
-  {
-   "part": "knob2",
-   "on": "bone",
-   "at": {
-    "round": 1.5,
-    "az": -120
-   },
-   "dir": [
-    0.3,
-    -1,
-    0
-   ],
-   "sink": 2
-  },
-  {
-   "part": "knob3",
-   "on": "bone",
-   "at": {
-    "round": 17.5,
-    "az": 60
-   },
-   "dir": [
-    -0.3,
-    1,
-    0
-   ],
-   "sink": 2
-  },
-  {
-   "part": "knob4",
-   "on": "bone",
-   "at": {
-    "round": 17.5,
-    "az": -120
-   },
-   "dir": [
-    -0.3,
-    -1,
-    0
-   ],
-   "sink": 2
+   "sink": 3,
+   "mirror": true
   }
  ],
  "face": [

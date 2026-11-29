@@ -180,7 +180,7 @@ POSES = {
     # sitting, one hand at the chin, thinking
     'think': dict(
         axis=[0, 1, -0.1], front=None, head=[0.12, 1, 0.1],
-        arm=[[0.9, -0.4, 0.1], (0.12, [0.3, -1, 0.3]), (0.5, [-0.75, 0.55, 0.6]), (0.88, [-0.6, 0.75, -0.1])],
+        arm=[[0.9, -0.4, 0.1], (0.12, [0.45, -1, 0.35]), (0.48, [-0.4, 0.9, 0.3])],
         arm_R=[[-0.9, -0.4, 0.1], (0.12, [-0.3, -1, 0.3]), (0.5, [0.9, -0.1, 0.5])],
         leg=[[0.3, -0.15, 1], (0.5, [0.15, -1, 0.3])],
         foot=[0.2, 0.2, 1],
@@ -197,12 +197,12 @@ POSES = {
     # the floor, knees bent with the boots in the air
     'lying': dict(
         axis=[0.86, 0.2, 0.42], front=[0, -1, 0.15], head=[0.1, 1, 0.12], head_front=[0.25, -0.1, 1],
-        arm=[[0.5, -0.6, 0.6], (0.1, [0.35, -0.85, 0.75]), (0.5, [-0.35, 0.9, 0.1]), (0.9, [-0.7, 0.5, -0.2])],
+        arm=[[0.6, -0.73, 0.4], (0.52, [-0.5, 0.72, 0.42])],
         arm_R=[[-0.2, -0.7, 0.7], (0.1, [0.1, -0.8, 0.8]), (0.5, [0.95, -0.02, 0.3])],
         leg=[[-0.8, -0.25, -0.2], (0.12, [-1, -0.12, -0.25]), (0.5, [-0.25, 1, -0.1])],
-        leg_R=[[-0.8, -0.25, -0.55], (0.12, [-1, -0.12, -0.5]), (0.5, [0.2, 0.95, -0.3])],
+        leg_R=[[-0.8, -0.25, -0.55], (0.12, [-1, -0.12, -0.6]), (0.5, [0.35, 0.9, -0.6])],
         foot=[-1, 0.25, 0],
-        foot_R=[-1, 0.5, 0.2],
+        foot_R=[-1, 0.5, 0.7],
     ),
 }
 
@@ -385,7 +385,7 @@ def figure(sheet, pose='stand'):
         if ht.get('brim'):
             br = ht['brim']
             part('brim', br['counts'], br['colour'], 'open', 'none')
-            asm.append({"part": "brim", "on": "hat", "at": {"round": nt - br.get('up', 0.5)}, "around": True,
+            asm.append({"part": "brim", "on": "hat", "at": {"round": nt - br.get('up', 1.0)}, "around": True,
                         "dir": [float(x) for x in hat_dir]})
         if ht.get('pompom'):
             part('pompom', ht.get('pompom_counts', '6 12 12x2 6'), ht['pompom'], 'closed', 'firm')
@@ -796,16 +796,9 @@ DOG = {
             "toes": {"n": 4, "spread": 32}},
     "leg": {"counts": "6 12 16 16x3 12 11 11x20", "colour": "coat", "zones": [((1, 5), 'paw')], "stuff": "medium",
             "at": {"round": 4, "az": 48}, "toes": {"n": 4, "spread": 32}},
-    "props": [{"id": "bone", "counts": "6 9 9x16 6", "colour": "bone", "on": "muzzle", "at": [6.0, 180],
-               "dir": [1, -0.15, 0.25], "sink": 22, "attach": "end"},
-              {"id": "knob", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [1.5, 60], "dir": [0.3, 1, 0],
-               "sink": 2, "name": "knob_a"},
-              {"id": "knob2", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [1.5, -120],
-               "dir": [0.3, -1, 0], "sink": 2},
-              {"id": "knob3", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [17.5, 60],
-               "dir": [-0.3, 1, 0], "sink": 2},
-              {"id": "knob4", "counts": "6 10 10x2 6", "colour": "bone", "on": "bone", "at": [17.5, -120],
-               "dir": [-0.3, -1, 0], "sink": 2}],
+    # a bone carried across the mouth: one half comes out of each corner of the mouth, the wide two-knob end out
+    "props": [{"id": "bone", "counts": "ch4 12 16 16x2 12 8 7 7x7", "colour": "bone", "end": "open",
+               "on": "muzzle", "at": [5.4, 112], "dir": [1, -0.05, 0.12], "sink": 3, "mirror": True}],
     "tail": {"counts": "4 6 7 7x14", "colour": "coat", "at": [[4, 180]], "dir": [0.3, 0.3, -1],
              "bend": {"deg": 80, "at": 8, "over": 6, "toward": [0.3, 1, 0]}},
     "fuzz": {"ear": {"length_mm": 5, "density": 55, "curl": 0.7, "droop": 0.3}, "tail": {"length_mm": 5, "density": 55}},
@@ -834,7 +827,7 @@ PROF = {
     "fuzz": {"hat": {"length_mm": 24, "density": 26, "curl": 1.0, "splay": 1.0, "droop": 0.0, "fibre_mm": 1.0},
              "crest": {"length_mm": 7, "density": 60, "curl": 0.5, "droop": 0.5, "fibre_mm": 0.7}},
     "props": [{"id": "bulb", "counts": "6 12 18 22 22x4 18 12 9 9x3", "colour": "glow", "on": "arm_R", "at": [1.5, 0],
-               "dir": [0.4, 1, 0.3], "sink": 5, "attach": "end", "zones": [((11, 14), 'metal')]}],
+               "dir": [0.4, 1, 0.3], "sink": 0.5, "attach": "end", "zones": [((11, 14), 'metal')]}],
     "arm": {"counts": "6 12 12x3 9 9x26", "colour": "red", "hand_colour": "skin", "zones": [((1, 5), 'skin'), ((6, 7), 'white')],
             "fingers": {"n": 3}, "at": {"round": 15.5, "az": 85}},
     "leg": {"counts": "8 10 10x24", "colour": "navy", "at": {"round": 2.6, "az": 38},
