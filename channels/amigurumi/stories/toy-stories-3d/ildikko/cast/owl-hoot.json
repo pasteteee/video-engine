@@ -1,0 +1,563 @@
+{
+ "name": "owl_hoot",
+ "title": "Hoot the Owl",
+ "style": "ildikko",
+ "description": "Hoot the Owl, a one-piece owl in the ildikko style who knows everything except what day it is: huge eyes with pale lids, ear tufts, a small beak, a speckled tummy.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "fur": "#8a5a34",
+  "lid": "#e9d3a8",
+  "orange": "#ee8a1e",
+  "cream": "#ead9b4",
+  "wing": "#6b4226",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "even 9",
+    "48",
+    "even 3",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "fur",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "horn",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "even 2"
+   ],
+   "colour": "fur",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "crest",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "even 1"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "10",
+    "14",
+    "16",
+    "even 8",
+    "12"
+   ],
+   "colour": "wing",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 41.5,
+    "at": 11.94,
+    "over": 3,
+    "toward": [
+     -0.4881,
+     -0.8722,
+     0.0325
+    ],
+    "then": [
+     {
+      "deg": 15.6,
+      "at": 6.35,
+      "over": 3,
+      "twist": 63.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 2",
+    "9",
+    "even 2"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 4.9,
+    "at": 4.5,
+    "over": 3,
+    "toward": [
+     -0.8017,
+     -0.1203,
+     0.5855
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 6",
+    "10",
+    "14",
+    "16",
+    "even 8",
+    "12"
+   ],
+   "colour": "wing",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 41.5,
+    "at": 11.94,
+    "over": 3,
+    "toward": [
+     0.4881,
+     -0.8722,
+     0.0325
+    ],
+    "then": [
+     {
+      "deg": 15.6,
+      "at": 6.35,
+      "over": 3,
+      "twist": -63.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 2",
+    "9",
+    "even 2"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 4.9,
+    "at": 4.5,
+    "over": 3,
+    "toward": [
+     0.8017,
+     -0.1203,
+     0.5855
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "horn",
+   "on": "body",
+   "at": {
+    "round": 27.6,
+    "az": 48
+   },
+   "dir": [
+    0.6,
+    1,
+    0
+   ],
+   "mirror": true
+  },
+  {
+   "part": "crest",
+   "on": "body",
+   "at": {
+    "round": 18.8,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.5,
+    1
+   ]
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 19,
+    "az": 92
+   },
+   "dir": [
+    0.8700628401410972,
+    -0.4833682445228318,
+    0.09667364890456637
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 36
+   },
+   "dir": [
+    0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 19,
+    "az": -92
+   },
+   "dir": [
+    -0.8700628401410972,
+    -0.4833682445228318,
+    0.09667364890456637
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": -36
+   },
+   "dir": [
+    -0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -20.0
+    ],
+    [
+     2.5,
+     -20.0
+    ],
+    [
+     1.0,
+     -20.0
+    ],
+    [
+     2.5,
+     160.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     20.0
+    ],
+    [
+     2.5,
+     20.0
+    ],
+    [
+     1.0,
+     20.0
+    ],
+    [
+     2.5,
+     200.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     20.0
+    ],
+    [
+     2.5,
+     20.0
+    ],
+    [
+     1.0,
+     20.0
+    ],
+    [
+     2.5,
+     200.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -20.0
+    ],
+    [
+     2.5,
+     -20.0
+    ],
+    [
+     1.0,
+     -20.0
+    ],
+    [
+     2.5,
+     160.0
+    ]
+   ]
+  },
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 9.5,
+    "az": 0
+   },
+   "width_mm": 40,
+   "height_mm": 40,
+   "shape": "oval",
+   "colour": "cream"
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     12,
+     -19
+    ],
+    [
+     11.0,
+     -14
+    ],
+    [
+     12,
+     -9
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     12,
+     9
+    ],
+    [
+     11.0,
+     14
+    ],
+    [
+     12,
+     19
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     9.5,
+     -5
+    ],
+    [
+     8.5,
+     0
+    ],
+    [
+     9.5,
+     5
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     9.5,
+     -31
+    ],
+    [
+     8.5,
+     -26
+    ],
+    [
+     9.5,
+     -21
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     9.5,
+     21
+    ],
+    [
+     8.5,
+     26
+    ],
+    [
+     9.5,
+     31
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     7,
+     -18
+    ],
+    [
+     6.0,
+     -13
+    ],
+    [
+     7,
+     -8
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  },
+  {
+   "type": "stitch",
+   "on": "body",
+   "points": [
+    [
+     7,
+     8
+    ],
+    [
+     6.0,
+     13
+    ],
+    [
+     7,
+     18
+    ]
+   ],
+   "colour": "fur",
+   "thickness_mm": 1.6
+  }
+ ],
+ "googly_eyes": [
+  {
+   "at": {
+    "round": 22.8,
+    "az": 17
+   },
+   "dir": [
+    0.22,
+    0.3,
+    1
+   ],
+   "size": 24,
+   "lid": 0.3,
+   "tilt": -8,
+   "skin": "lid",
+   "lid_colour": "lid",
+   "L": {
+    "gaze": [
+     0.15,
+     0.1
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.15,
+     0.1
+    ]
+   },
+   "on": "body"
+  }
+ ]
+}

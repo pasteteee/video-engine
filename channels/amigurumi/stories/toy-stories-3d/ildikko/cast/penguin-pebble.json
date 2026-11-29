@@ -1,0 +1,300 @@
+{
+ "name": "penguin_pebble",
+ "title": "Pebble the Penguin",
+ "style": "ildikko",
+ "description": "Pebble the Penguin, a one-piece penguin in the ildikko style who slides everywhere on purpose: a white tummy, an orange beak, flippers, big orange feet.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "fur": "#2b3442",
+  "lid": "#2b3442",
+  "orange": "#ee8a1e",
+  "white": "#f6f3ec",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "even 9",
+    "44",
+    "even 3",
+    "40",
+    "36",
+    "32",
+    "28",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "fur",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "horn",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "even 1"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 10",
+    "10"
+   ],
+   "colour": "fur",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 41.5,
+    "at": 12.82,
+    "over": 3,
+    "toward": [
+     -0.4881,
+     -0.8722,
+     0.0325
+    ],
+    "then": [
+     {
+      "deg": 15.6,
+      "at": 6.8,
+      "over": 3,
+      "twist": 63.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 2",
+    "12",
+    "10",
+    "even 2"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 4.9,
+    "at": 5.0,
+    "over": 3,
+    "toward": [
+     -0.8017,
+     -0.1203,
+     0.5855
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 10",
+    "10"
+   ],
+   "colour": "fur",
+   "end": "open",
+   "stuff": "light",
+   "bend": {
+    "deg": 41.5,
+    "at": 12.82,
+    "over": 3,
+    "toward": [
+     0.4881,
+     -0.8722,
+     0.0325
+    ],
+    "then": [
+     {
+      "deg": 15.6,
+      "at": 6.8,
+      "over": 3,
+      "twist": -63.1
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 2",
+    "12",
+    "10",
+    "even 2"
+   ],
+   "colour": "orange",
+   "end": "open",
+   "stuff": "medium",
+   "bend": {
+    "deg": 4.9,
+    "at": 5.0,
+    "over": 3,
+    "toward": [
+     0.8017,
+     -0.1203,
+     0.5855
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "part": "horn",
+   "on": "body",
+   "at": {
+    "round": 20.4,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.15,
+    1
+   ]
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 20,
+    "az": 90
+   },
+   "dir": [
+    0.8700628401410972,
+    -0.4833682445228318,
+    0.09667364890456637
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": 38
+   },
+   "dir": [
+    0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 20,
+    "az": -90
+   },
+   "dir": [
+    -0.8700628401410972,
+    -0.4833682445228318,
+    0.09667364890456637
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 2.5,
+    "az": -38
+   },
+   "dir": [
+    -0.14834045293024462,
+    -0.9889363528682975,
+    0.0
+   ],
+   "seam": "flat"
+  }
+ ],
+ "face": [
+  {
+   "type": "satin",
+   "on": "body",
+   "at": {
+    "round": 10.5,
+    "az": 0
+   },
+   "width_mm": 30,
+   "height_mm": 42,
+   "shape": "oval",
+   "colour": "white"
+  }
+ ],
+ "googly_eyes": [
+  {
+   "at": {
+    "round": 23.6,
+    "az": 16
+   },
+   "dir": [
+    0.22,
+    0.3,
+    1
+   ],
+   "size": 17,
+   "lid": 0.25,
+   "tilt": 6,
+   "skin": "white",
+   "lid_colour": "fur",
+   "L": {
+    "gaze": [
+     0.2,
+     0.1
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.2,
+     0.1
+    ]
+   },
+   "on": "body"
+  }
+ ]
+}

@@ -1,0 +1,505 @@
+{
+ "name": "sheep_nimbus",
+ "title": "Nimbus the Sheep",
+ "style": "ildikko",
+ "description": "Nimbus the Sheep, a four-legged toy in the ildikko style who is a cloud on weekdays: a curly wool body, a dark face and legs, a wool tuft between the ears.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "coat": "#f1ece0",
+  "face": "#4a403b",
+  "muz": "#5a4f49",
+  "hoof": "#2a2422",
+  "mane": "#f1ece0",
+  "lid": "#3d3430",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "even 16",
+    "30",
+    "24",
+    "20"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "40",
+    "even 6",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "face",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "muzzle",
+   "rounds": [
+    "ch 7",
+    "18",
+    "24",
+    "28",
+    "even 7"
+   ],
+   "colour": "muz",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 4",
+    "6",
+    "8",
+    "10",
+    "12",
+    "even 4",
+    "10"
+   ],
+   "colour": "face",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.7
+  },
+  {
+   "id": "tail",
+   "rounds": [
+    "mr 6",
+    "10",
+    "even 2",
+    "8"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "medium"
+  },
+  {
+   "id": "crest",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12"
+   ],
+   "colour": "mane",
+   "end": "open",
+   "stuff": "medium",
+   "flatten": 0.3
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 8",
+    "14",
+    "even 3",
+    "11",
+    "even 12"
+   ],
+   "colour": "face",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "hoof"
+    }
+   ],
+   "bend": {
+    "deg": 10.0,
+    "at": 9.5,
+    "over": 3,
+    "toward": [
+     -0.7969,
+     -0.254,
+     -0.5482
+    ]
+   }
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 8",
+    "14",
+    "even 3",
+    "11",
+    "even 12"
+   ],
+   "colour": "face",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "hoof"
+    }
+   ],
+   "bend": {
+    "deg": 14.0,
+    "at": 9.5,
+    "over": 3,
+    "toward": [
+     -0.5604,
+     -0.2199,
+     0.7985
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 8",
+    "14",
+    "even 3",
+    "11",
+    "even 12"
+   ],
+   "colour": "face",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "hoof"
+    }
+   ],
+   "bend": {
+    "deg": 10.0,
+    "at": 9.5,
+    "over": 3,
+    "toward": [
+     0.7969,
+     -0.254,
+     -0.5482
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 8",
+    "14",
+    "even 3",
+    "11",
+    "even 12"
+   ],
+   "colour": "face",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "hoof"
+    }
+   ],
+   "bend": {
+    "deg": 14.0,
+    "at": 9.5,
+    "over": 3,
+    "toward": [
+     0.5604,
+     -0.2199,
+     0.7985
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0.5,
+    0.12,
+    0.86
+   ],
+   "front": [
+    0,
+    -1,
+    0
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.25,
+    0.75,
+    0.6
+   ],
+   "sink": 8,
+   "sink_dir": "axis",
+   "front": [
+    0.3,
+    -0.2,
+    1
+   ]
+  },
+  {
+   "part": "muzzle",
+   "on": "head",
+   "at": {
+    "round": 13.2,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.45,
+    1
+   ],
+   "conform_span": 2.5
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 5.0,
+    "az": 82
+   },
+   "dir": [
+    1,
+    -0.15,
+    -0.1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "tail",
+   "on": "body",
+   "at": {
+    "round": 3,
+    "az": 180
+   },
+   "dir": [
+    0,
+    0.2,
+    -1
+   ]
+  },
+  {
+   "part": "crest",
+   "on": "head",
+   "at": {
+    "round": 1.2,
+    "az": 180
+   },
+   "dir": [
+    0,
+    1,
+    0.2
+   ]
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 20,
+    "az": 28
+   },
+   "dir": [
+    0.2414022747926338,
+    -0.9656090991705352,
+    0.09656090991705353
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 6,
+    "az": 28
+   },
+   "dir": [
+    0.2414022747926338,
+    -0.9656090991705352,
+    -0.09656090991705353
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 20,
+    "az": -28
+   },
+   "dir": [
+    -0.2414022747926338,
+    -0.9656090991705352,
+    0.09656090991705353
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 6,
+    "az": -28
+   },
+   "dir": [
+    -0.2414022747926338,
+    -0.9656090991705352,
+    -0.09656090991705353
+   ],
+   "seam": "flat"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "muzzle",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     5.2,
+     120
+    ],
+    [
+     5.61,
+     136.8
+    ],
+    [
+     5.97,
+     156.0
+    ],
+    [
+     6.2,
+     180
+    ],
+    [
+     5.97,
+     204.0
+    ],
+    [
+     5.61,
+     223.2
+    ],
+    [
+     5.2,
+     240
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "muzzle",
+   "points": [
+    [
+     1.8,
+     28
+    ],
+    [
+     2.8,
+     42
+    ]
+   ],
+   "colour": "dark",
+   "thickness_mm": 2.2,
+   "mirror": true
+  }
+ ],
+ "_fuzz": {
+  "body": {
+   "length_mm": 6,
+   "density": 130,
+   "curl": 2.0,
+   "fibre_mm": 0.6,
+   "segments": 6,
+   "splay": 0.8
+  },
+  "crest": {
+   "length_mm": 6,
+   "density": 130,
+   "curl": 2.0,
+   "fibre_mm": 0.6,
+   "segments": 6
+  },
+  "tail": {
+   "length_mm": 5,
+   "density": 120,
+   "curl": 2.0,
+   "fibre_mm": 0.6,
+   "segments": 6
+  }
+ },
+ "googly_eyes": [
+  {
+   "at": {
+    "round": 7.0,
+    "az": 20
+   },
+   "dir": [
+    0.22,
+    0.3,
+    1
+   ],
+   "size": 16,
+   "lid": 0.4,
+   "tilt": 10,
+   "skin": "face",
+   "lid_colour": "lid",
+   "L": {
+    "gaze": [
+     0.2,
+     0.0
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.25,
+     0.05
+    ]
+   },
+   "on": "head"
+  }
+ ]
+}

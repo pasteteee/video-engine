@@ -19,6 +19,25 @@ CAST = [('monster-grumble', -455, -140, 14), ('elf-fritzi-wave', -200, -150, 6),
         ('rabbit-clover', 255, -150, -8), ('dragon-ember', 420, -120, -16),
         ('dog-biscuit', -310, 80, 12), ('gnome-moss', -105, 90, 4), ('donkey-olive', 95, 60, 20),
         ('turtle-tilda', 335, 130, -28), ('frog-pip', -5, 215, 8)]
+if os.environ.get('AUTO'):
+    # AUTO="slug,slug,...": rows of ROW toys, the tallest at the back, each row centred, spaced by their widths
+    import pickle
+    info = []
+    for sl in os.environ['AUTO'].split(','):
+        d_ = pickle.load(open(os.path.join(HERE, sl + '.ami.pkl'), 'rb'))
+        V_ = np.concatenate([o['V'] for o in d_['parts']])
+        info.append((sl, d_['height'], V_[:, 0].min(), V_[:, 0].max()))
+    info.sort(key=lambda t: -t[1])
+    ROW, GAP, DEPTH = int(os.environ.get('ROW', 10)), float(os.environ.get('GAP', 22)), float(os.environ.get('DEPTH', 215))
+    rows_ = [info[i:i + ROW] for i in range(0, len(info), ROW)]
+    CAST = []
+    for ri, row in enumerate(rows_):
+        row = row[1::2][::-1] + row[::2]                 # tallest in the middle of the row
+        tot = sum(t[3] - t[2] for t in row) + GAP * (len(row) - 1)
+        x = -tot / 2
+        for sl, h_, x0, x1 in row:
+            CAST.append((sl, x - x0, (ri - (len(rows_) - 1) / 2) * DEPTH, 0.0))
+            x += (x1 - x0) + GAP
 if a.cast:
     CAST = [(s, float(x), float(z), float(r)) for s, x, z, r in (c.split(':') for c in a.cast.split(','))]
 
@@ -79,7 +98,7 @@ sc.collection.objects.link(cam); sc.camera = cam
 cd.clip_start = 0.01
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = a.samples
 sc.cycles.use_denoising = True
-sc.render.resolution_x, sc.render.resolution_y = a.px, int(a.px * 9 / 16)
+sc.render.resolution_x, sc.render.resolution_y = a.px, int(a.px * float(os.environ.get('ASPECT', 9 / 16)))
 sc.view_settings.view_transform = os.environ.get('VIEW', ST.get('view', 'AgX'))
 try:
     sc.view_settings.look = os.environ.get('LOOK', ST.get('look', 'None'))
@@ -89,7 +108,7 @@ sc.view_settings.exposure = float(os.environ.get('EXPOSURE', ST.get('exposure', 
 cd.lens = 85
 d = half / (18.0 / 85.0) * 0.93                       # the row fills the 36 mm wide frame
 tg = Vector((cx, 0.0, tall * 0.47))
-p = tg + Vector((0.0, -d, d * 0.13))
+p = tg + Vector((0.0, -d, d * float(os.environ.get('ELEV', 0.13))))
 cam.location = p
 cam.rotation_euler = (tg - p).to_track_quat('-Z', 'Y').to_euler()
 cd.dof.use_dof = True

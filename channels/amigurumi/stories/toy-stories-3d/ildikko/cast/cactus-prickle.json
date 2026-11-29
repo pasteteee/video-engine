@@ -1,0 +1,265 @@
+{
+ "name": "cactus_prickle",
+ "title": "Prickle the Cactus",
+ "style": "ildikko",
+ "description": "Prickle the Cactus, a small toy in the ildikko style who only wants a hug: a bobbled green body in a terracotta pot, two arms, a pink flower on top.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "pot": "#c8643c",
+  "green": "#4f9a3a",
+  "pink": "#ee7fa6",
+  "soil": "#5a3d2b",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "green",
+   "end": "closed",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "28",
+    "even 2",
+    "popcorns every 4",
+    "even 1",
+    "even 1",
+    "popcorns every 4 from 2",
+    "even 1",
+    "even 1",
+    "popcorns every 4",
+    "even 1",
+    "even 1",
+    "popcorns every 4 from 2",
+    "even 1",
+    "even 1",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "pot",
+   "colour": "pot",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "blo 30",
+    "32",
+    "34",
+    "36",
+    "even 3",
+    "flo 42",
+    "42"
+   ]
+  },
+  {
+   "id": "arm",
+   "colour": "green",
+   "end": "open",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "10",
+    "12",
+    "even 8"
+   ],
+   "bend": {
+    "deg": 85,
+    "at": 5,
+    "over": 3,
+    "toward": [
+     0,
+     1,
+     0
+    ]
+   }
+  },
+  {
+   "id": "flower",
+   "colour": "pink",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "even 1",
+    "8"
+   ]
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 1
+   },
+   "wear": true,
+   "dir": [
+    0,
+    1,
+    0
+   ],
+   "pad": 0.5,
+   "part": "pot"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 11,
+    "az": 90
+   },
+   "dir": [
+    1,
+    0.1,
+    0
+   ],
+   "name": "arm_L",
+   "part": "arm"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 14,
+    "az": -90
+   },
+   "dir": [
+    -1,
+    0.1,
+    0
+   ],
+   "name": "arm_R",
+   "part": "arm"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 20.5,
+    "az": 30
+   },
+   "dir": [
+    0.3,
+    1,
+    0.2
+   ],
+   "sink": 1,
+   "part": "flower"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 16.2,
+    "az": 26
+   }
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "body",
+   "attach": "end",
+   "dir": [
+    -0.3,
+    0.3,
+    1
+   ],
+   "sink": 2.2,
+   "at": {
+    "round": 16.2,
+    "az": -26
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "body",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     13.6,
+     -30
+    ],
+    [
+     13.0416131536907,
+     -18.0
+    ],
+    [
+     12.6,
+     0
+    ],
+    [
+     13.0416131536907,
+     18.0
+    ],
+    [
+     13.6,
+     30
+    ]
+   ]
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

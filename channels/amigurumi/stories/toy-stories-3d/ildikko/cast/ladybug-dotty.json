@@ -1,0 +1,424 @@
+{
+ "name": "ladybug_dotty",
+ "title": "Dotty the Ladybug",
+ "style": "ildikko",
+ "description": "Dotty the Ladybug, a small toy in the ildikko style who has lost count of her spots: a red shell with black spots worn like a hat, a black head on a short neck, antennae.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "black": "#201d1f",
+  "red": "#d3141c",
+  "pink": "#e8807c",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "colour": "black",
+   "end": "closed",
+   "stuff": "medium",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "46",
+    "even 3",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ]
+  },
+  {
+   "id": "shell",
+   "colour": "red",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "54",
+    "even 4"
+   ]
+  },
+  {
+   "id": "head",
+   "colour": "black",
+   "end": "open",
+   "stuff": "firm",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "20",
+    "even 3",
+    "16",
+    "12",
+    "even 6"
+   ]
+  },
+  {
+   "id": "antenna",
+   "colour": "black",
+   "end": "open",
+   "stuff": "medium",
+   "cord": {
+    "length_mm": 20,
+    "thickness_mm": 2.2,
+    "curl_deg": 70,
+    "toward": [
+     0,
+     0,
+     1
+    ]
+   }
+  },
+  {
+   "id": "foot",
+   "colour": "black",
+   "end": "open",
+   "stuff": "light",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 3"
+   ]
+  },
+  {
+   "id": "eyeball",
+   "rounds": [
+    "mr 6",
+    "9",
+    "even 2",
+    "6"
+   ],
+   "colour": "eyewhite",
+   "end": "closed",
+   "stuff": "firm"
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "wear": true,
+   "dir": [
+    0,
+    -1,
+    0
+   ],
+   "pad": 1.0,
+   "part": "shell"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.6,
+    "az": 0
+   },
+   "dir": [
+    0,
+    0.08,
+    1
+   ],
+   "sink": 1,
+   "part": "head"
+  },
+  {
+   "on": "head",
+   "at": {
+    "round": 4.5,
+    "az": 14
+   },
+   "dir": [
+    0.35,
+    1,
+    0.2
+   ],
+   "mirror": true,
+   "part": "antenna"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.5,
+    "az": 55
+   },
+   "dir": [
+    0.8,
+    -0.5,
+    0.6
+   ],
+   "mirror": true,
+   "part": "foot"
+  },
+  {
+   "on": "body",
+   "at": {
+    "round": 4.5,
+    "az": 125
+   },
+   "dir": [
+    0.8,
+    -0.5,
+    -0.6
+   ],
+   "mirror": true,
+   "name": "hindfoot",
+   "part": "foot"
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_L",
+   "on": "head",
+   "attach": "end",
+   "dir": [
+    0.4,
+    1.0,
+    1
+   ],
+   "sink": 2.5,
+   "at": {
+    "round": 4.6,
+    "az": 34
+   }
+  },
+  {
+   "part": "eyeball",
+   "name": "eyeball_R",
+   "on": "head",
+   "attach": "end",
+   "dir": [
+    -0.4,
+    1.0,
+    1
+   ],
+   "sink": 2.5,
+   "at": {
+    "round": 4.6,
+    "az": -34
+   }
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "pink",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.6,
+     105
+    ],
+    [
+     3.6,
+     135
+    ],
+    [
+     3.2,
+     180
+    ],
+    [
+     3.6,
+     -135
+    ],
+    [
+     4.6,
+     -105
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "shell",
+   "colour": "black",
+   "thickness_mm": 2.0,
+   "points": [
+    [
+     1,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     13,
+     0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "shell",
+   "colour": "black",
+   "thickness_mm": 2.0,
+   "points": [
+    [
+     1,
+     180
+    ],
+    [
+     6,
+     180
+    ],
+    [
+     13,
+     180
+    ]
+   ]
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 4,
+    "az": 60
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 4,
+    "az": -60
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 8,
+    "az": 110
+   },
+   "size_mm": [
+    10,
+    10
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 8,
+    "az": -110
+   },
+   "size_mm": [
+    10,
+    10
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 10,
+    "az": 40
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 10,
+    "az": -40
+   },
+   "size_mm": [
+    8,
+    8
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 11,
+    "az": 155
+   },
+   "size_mm": [
+    7,
+    7
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "felt",
+   "on": "shell",
+   "at": {
+    "round": 11,
+    "az": -155
+   },
+   "size_mm": [
+    7,
+    7
+   ],
+   "colour": "black"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_L",
+   "at": {
+    "round": 1.5,
+    "az": -90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_L"
+  },
+  {
+   "type": "safety_eye",
+   "on": "eyeball_R",
+   "at": {
+    "round": 1.5,
+    "az": 90.0
+   },
+   "size_mm": 6,
+   "sink": 0.5,
+   "id": "eyeball_pupil_R"
+  }
+ ]
+}

@@ -1,0 +1,727 @@
+{
+ "name": "koala_kip",
+ "title": "Kip the Koala",
+ "style": "ildikko",
+ "description": "Kip the Koala, a wired sitting koala in the ildikko style who is awake for almost a minute a day: big fluffy ears, a large dark nose, sleepy lids.",
+ "yarn": {
+  "weight": "sport cotton",
+  "hook_mm": 3.0,
+  "stitch_mm": 3.6,
+  "round_mm": 3.2,
+  "thickness_mm": 1.7
+ },
+ "colours": {
+  "coat": "#8f959b",
+  "nose": "#2c2a2e",
+  "pink": "#ee8fa0",
+  "lid": "#7d8389",
+  "paw": "#6c7177",
+  "white": "#f2f0ea",
+  "eyewhite": "#ffffff",
+  "dark": "#1c1718"
+ },
+ "parts": [
+  {
+   "id": "body",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "even 6",
+    "32",
+    "28",
+    "even 3",
+    "24",
+    "even 2",
+    "20"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "firm"
+  },
+  {
+   "id": "head",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "30",
+    "36",
+    "42",
+    "48",
+    "even 7",
+    "42",
+    "36",
+    "30",
+    "24",
+    "18",
+    "12",
+    "6"
+   ],
+   "colour": "coat",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "nose",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 4",
+    "12",
+    "6"
+   ],
+   "colour": "nose",
+   "end": "closed",
+   "stuff": "firm"
+  },
+  {
+   "id": "ear",
+   "rounds": [
+    "mr 6",
+    "12",
+    "18",
+    "24",
+    "even 3",
+    "18"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "none",
+   "flatten": 0.75
+  },
+  {
+   "id": "arm_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "14",
+    "even 2",
+    "10",
+    "even 24"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "paw"
+    }
+   ],
+   "bend": {
+    "deg": 44.0,
+    "at": 26.9,
+    "over": 3,
+    "toward": [
+     -0.4156,
+     -0.8957,
+     0.1582
+    ],
+    "then": [
+     {
+      "deg": 63.0,
+      "at": 14.0,
+      "over": 3,
+      "twist": 55.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_L",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12",
+    "11",
+    "even 20"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "paw"
+    }
+   ],
+   "bend": {
+    "deg": 44.1,
+    "at": 14.5,
+    "over": 3,
+    "toward": [
+     0.0154,
+     -0.9797,
+     -0.1998
+    ]
+   }
+  },
+  {
+   "id": "arm_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "14",
+    "even 2",
+    "10",
+    "even 24"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "light",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      4
+     ],
+     "colour": "paw"
+    }
+   ],
+   "bend": {
+    "deg": 44.0,
+    "at": 26.9,
+    "over": 3,
+    "toward": [
+     0.4156,
+     -0.8957,
+     0.1582
+    ],
+    "then": [
+     {
+      "deg": 63.0,
+      "at": 14.0,
+      "over": 3,
+      "twist": -55.7
+     }
+    ]
+   }
+  },
+  {
+   "id": "leg_R",
+   "rounds": [
+    "mr 6",
+    "12",
+    "16",
+    "even 3",
+    "12",
+    "11",
+    "even 20"
+   ],
+   "colour": "coat",
+   "end": "open",
+   "stuff": "medium",
+   "colours": [
+    {
+     "rounds": [
+      1,
+      5
+     ],
+     "colour": "paw"
+    }
+   ],
+   "bend": {
+    "deg": 44.1,
+    "at": 14.5,
+    "over": 3,
+    "toward": [
+     -0.0154,
+     -0.9797,
+     -0.1998
+    ]
+   }
+  }
+ ],
+ "assembly": [
+  {
+   "part": "body",
+   "axis": [
+    0,
+    1,
+    -0.12
+   ]
+  },
+  {
+   "part": "head",
+   "on": "body",
+   "at": {
+    "round": "end"
+   },
+   "attach": "end",
+   "dir": [
+    0.1,
+    1,
+    0.12
+   ],
+   "sink": 7,
+   "sink_dir": "axis"
+  },
+  {
+   "part": "nose",
+   "on": "head",
+   "at": {
+    "round": 14.2,
+    "az": 0
+   },
+   "dir": [
+    0,
+    -0.1,
+    1
+   ],
+   "sink": 4
+  },
+  {
+   "part": "ear",
+   "on": "head",
+   "at": {
+    "round": 6,
+    "az": 74
+   },
+   "dir": [
+    1,
+    0.6,
+    -0.1
+   ],
+   "mirror": true,
+   "seam": "flat"
+  },
+  {
+   "part": "arm_L",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": 70
+   },
+   "dir": [
+    0.9091372900969896,
+    -0.4040610178208843,
+    0.10101525445522108
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_L",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": 48
+   },
+   "dir": [
+    0.23809523809523808,
+    -0.19047619047619047,
+    0.9523809523809523
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "arm_R",
+   "on": "body",
+   "at": {
+    "round": 16,
+    "az": -70
+   },
+   "dir": [
+    -0.9091372900969896,
+    -0.4040610178208843,
+    0.10101525445522108
+   ],
+   "seam": "flat"
+  },
+  {
+   "part": "leg_R",
+   "on": "body",
+   "at": {
+    "round": 4,
+    "az": -48
+   },
+   "dir": [
+    -0.23809523809523808,
+    -0.19047619047619047,
+    0.9523809523809523
+   ],
+   "seam": "flat"
+  }
+ ],
+ "face": [
+  {
+   "type": "stitch",
+   "on": "head",
+   "id": "mouth",
+   "colour": "dark",
+   "thickness_mm": 2.0,
+   "points": [
+    [
+     17.8,
+     -16
+    ],
+    [
+     18.05,
+     -11.5
+    ],
+    [
+     18.26,
+     -6.4
+    ],
+    [
+     18.4,
+     0
+    ],
+    [
+     18.26,
+     6.4
+    ],
+    [
+     18.05,
+     11.5
+    ],
+    [
+     17.8,
+     16
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     0.0
+    ],
+    [
+     2.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     0.0
+    ],
+    [
+     2.5,
+     0.0
+    ],
+    [
+     1.0,
+     0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_L",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -0.0
+    ],
+    [
+     2.5,
+     -0.0
+    ],
+    [
+     1.0,
+     -0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "arm_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     32.0
+    ],
+    [
+     2.5,
+     32.0
+    ],
+    [
+     1.0,
+     32.0
+    ],
+    [
+     2.5,
+     212.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -0.0
+    ],
+    [
+     2.5,
+     -0.0
+    ],
+    [
+     1.0,
+     -0.0
+    ],
+    [
+     2.5,
+     180.0
+    ]
+   ]
+  },
+  {
+   "type": "stitch",
+   "on": "leg_R",
+   "colour": "dark",
+   "thickness_mm": 1.8,
+   "points": [
+    [
+     4.2,
+     -32.0
+    ],
+    [
+     2.5,
+     -32.0
+    ],
+    [
+     1.0,
+     -32.0
+    ],
+    [
+     2.5,
+     148.0
+    ]
+   ]
+  }
+ ],
+ "_fuzz": {
+  "ear": {
+   "length_mm": 6,
+   "density": 120,
+   "curl": 1.0,
+   "fibre_mm": 0.5,
+   "colour": "white",
+   "segments": 5
+  }
+ },
+ "googly_eyes": [
+  {
+   "at": {
+    "round": 9.4,
+    "az": 17
+   },
+   "dir": [
+    0.22,
+    0.3,
+    1
+   ],
+   "size": 17,
+   "lid": 0.5,
+   "tilt": 10,
+   "skin": "coat",
+   "lid_colour": "lid",
+   "L": {
+    "gaze": [
+     0.2,
+     -0.1
+    ]
+   },
+   "R": {
+    "gaze": [
+     0.2,
+     -0.1
+    ]
+   },
+   "on": "head"
+  }
+ ]
+}

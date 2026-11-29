@@ -126,7 +126,7 @@ for v in a.views.split(','):
         _lo = [min(q[i] for q in _all) for i in (0, 1)]
         _hi = [max(q[i] for q in _all) for i in (0, 1)]
         tg = Vector(((_lo[0] + _hi[0]) / 2, (_lo[1] + _hi[1]) / 2, tz))
-        d = max(d, 1.9 * max(_hi[0] - _lo[0], _hi[1] - _lo[1])) if studio == 'white' else d
+        d = max(d, 2.4 * max(_hi[0] - _lo[0], _hi[1] - _lo[1])) if studio == 'white' else d
     el = 0.06 if studio == 'white' else 0.18        # product photo: camera near the toy's eye level
     p = tg + Vector((d * math.sin(math.radians(az)), -d * math.cos(math.radians(az)), d * el))
     cam.location = p

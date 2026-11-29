@@ -571,6 +571,8 @@ def figure(sheet, pose='stand'):
            "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
     if sh.get('fuzz'):                 # fuzzy yarn per part id: {"body": {"length_mm": 7, "density": 60, "curl": 0.5}}
         out['_fuzz'] = copy.deepcopy(sh['fuzz'])
+    if sh.get('check_ok'):             # contacts that are meant (a hand closed round a ball) for selfcheck.py
+        out['_check_ok'] = list(sh['check_ok'])
     if sh.get('googly_eyes'):          # eyeballs with their own crocheted lids (ildikko.expand builds them)
         ge = copy.deepcopy(sh['googly_eyes'])
         for g in ge:
@@ -679,6 +681,8 @@ def toy(sheet):
            "yarn": sh.get('yarn', YARN), "colours": col, "parts": parts, "assembly": asm, "face": face}
     if sh.get('fuzz'):
         out['_fuzz'] = copy.deepcopy(sh['fuzz'])
+    if sh.get('check_ok'):
+        out['_check_ok'] = list(sh['check_ok'])
     return out
 
 
@@ -981,16 +985,29 @@ SHEETS = {'elf-fritzi': (ELF, 'lying'), 'elf-fritzi-stand': (ELF, 'stand'), 'elf
           'rabbit-clover': (RABBIT, 'stand'), 'donkey-olive': (DONKEY, 'four'), 'dragon-ember': (DRAGON, 'sit')}
 
 
+def _save(sp, path):
+    """Write a spec only when it changed, so an unchanged toy keeps its built model."""
+    import json, os
+    txt = json.dumps(sp, indent=1)
+    if not os.path.exists(path) or open(path).read() != txt:
+        open(path, 'w').write(txt)
+
+
 def main():
     import json, os
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ildikko', 'cast')
     for slug, (sheet, pose) in SHEETS.items():
         sp = figure(sheet, pose)
-        json.dump(sp, open(os.path.join(out, slug + '.json'), 'w'), indent=1)
+        _save(sp, os.path.join(out, slug + '.json'))
         print(slug, len(sp['parts']), 'parts')
-    for slug, sheet in SMALL.items():
+    from ildikko_more import MORE_SHEETS, MORE_SMALL
+    for slug, (sheet, pose) in MORE_SHEETS.items():
+        sp = figure(sheet, pose)
+        _save(sp, os.path.join(out, slug + '.json'))
+        print(slug, len(sp['parts']), 'parts')
+    for slug, sheet in list(SMALL.items()) + list(MORE_SMALL.items()):
         sp = toy(sheet)
-        json.dump(sp, open(os.path.join(out, slug + '.json'), 'w'), indent=1)
+        _save(sp, os.path.join(out, slug + '.json'))
         print(slug, len(sp['parts']), 'parts')
 
 
