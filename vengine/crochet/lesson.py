@@ -259,6 +259,8 @@ def encode(pictures, out, fps=30):
 def make(out, stitches=6, size=(540, 960), aa=2, work_dir=None, say=print):
     """The whole lesson: a magic ring start and `stitches` single crochets into the ring, as an mp4."""
     from .ringwork import RingWork
+    if not 1 <= stitches <= 10:
+        raise ValueError("a magic ring takes 1 to 10 single crochets, not %d" % stitches)
     st = RingWork()
     for k in range(stitches + 1):
         st.stitch()

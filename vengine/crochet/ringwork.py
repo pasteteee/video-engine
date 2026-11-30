@@ -9,6 +9,7 @@ free. So the yarn only moves when the hook, the fingers or the yarn hand move.
 from __future__ import annotations
 
 import numpy as np
+from scipy.spatial import cKDTree
 
 from . import rope
 from .guide import Path, Ring, catmull, in_throat, on_shaft, on_strand
@@ -43,6 +44,7 @@ def on_line(pts, lengths):
         k = int(min(np.searchsorted(cum, t, side="right") - 1, len(seg) - 1))
         out.append(pts[k] + (pts[k + 1] - pts[k]) * ((t - cum[k]) / max(seg[k], 1e-9)))
     return np.array(out)
+
 
 
 class RingWork(Stage):
@@ -206,11 +208,11 @@ class RingWork(Stage):
         if p["n1"]:
             loop = self._live(rg.Wn(rg.leg(g)), p["lift1"], p["s1"], p["x1"], p["open"])
             seg = np.vstack([pre, loop, post[:1]])
-            t = smooth((p["c1"] - 0.2) / 0.5)
+            t = smooth((p["c1"] - 0.75) / 0.25)
             if t < 1.0:
                 # the throat is still behind the ring: the yarn it has caught is a plain bend, down the back to
-                # the throat and off to the hand. Only as the hook carries it to the front does it bend under
-                # the ring strand, and the two legs of the loop appear.
+                # the throat and off to the hand. Only when the hook has carried it to the front do the two
+                # legs take their place under the ring strand (sooner, they would fold back on the bend).
                 k = len(pre)
                 st_ = seg.copy()
                 a, b = loop[2], loop[6]
@@ -417,7 +419,7 @@ class RingWork(Stage):
         self.label = "pull up"
         out = flat.placed((rope.SLOT_BX, 0, 0), Hc + AXIS * 6.0)
         kw = dict(x0=self._x_over(out, w0)) if has0 else {}
-        self.run(12, hook=out, c1=1.0, **kw); say("pulled")
+        self.run(16, hook=out, c1=1.0, **kw); say("pulled")
         wp = flat.placed((SH, 0, 0), rg.W(rg.hole(g) + 0.3, rg.Ht + HW, 2.6))
         S2 = rg.W(rg.hole(g) + 4.0, 26.0, -14.0)
         mid = flat.placed((rope.SLOT_BX, 0, 0), rg.W(rg.hole(g) + 0.3, rg.Ht + HW, 2.6))
@@ -454,7 +456,7 @@ class RingWork(Stage):
         kw = dict(x1=SH - 4.2 - back, d2=1.0)
         if has0:
             kw["x0"] = -5.5
-        self.run(22, hook=off, **kw); say("through")
+        self.run(44, hook=off, **kw); say("through")
         hover = flat.placed((rope.SLOT_BX, 0, 0), rg.W(rg.ptop(g) + 0.5, rg.Ht + HW + 2.0, 1.5))
         self.run(8, hook=hover, feed=rg.W(rg.hole(g) + 4.0, 26.0, -14.0), open=0.0)
         self.calm(); say("settled")
@@ -577,14 +579,34 @@ class RingWork(Stage):
         self.pinch = np.array([np.interp(t_, a, P[:, k]) for k in range(3)])
         self.pinch_dir = unit(np.array([np.interp(t_ + 1.0, a, P[:, k]) for k in range(3)]) - self.pinch)
 
-    def close(self, reach=20, pull=90, gap=4.0):
+    def _tightest(self, R1, squeeze):
+        """The smallest ring, not smaller than R1, on which no two strands of the work are pressed into each
+        other deeper than `squeeze`: a few stitches cannot close a ring as far as many can."""
+        rg = self.rg; c = self.closing; g = self.w.grips
+        keep = (rg.R, c["c"], c["dir"])
+        c["c"] = 1.0
+        best = rg.R
+        for R in np.append(np.arange(rg.R - 0.25, R1, -0.25), R1):
+            rg.R = float(R)
+            self._closed()
+            x = np.array([g[i] for i in range(self.E + 1)])
+            pr = cKDTree(x).query_pairs(2 * self.w.r - squeeze, output_type="ndarray")
+            if len(pr) and (np.abs(pr[:, 0] - pr[:, 1]) > self.w.skip).any():
+                break
+            best = float(R)
+        rg.R, c["c"], c["dir"] = keep
+        self._fabric()
+        return best
+
+    def close(self, reach=20, pull=90, gap=4.0, squeeze=0.85):
         """Close the ring: the left hand lets go of the work, takes the tail and pulls it. The ring strand runs
-        out through the stitches into the tail and the stitches come round into a circle."""
+        out through the stitches into the tail and the stitches come round into a circle, as far as they can
+        without being pressed into each other."""
         rg = self.rg
         self.label = "close"
         self.begin_close()
         c = self.closing
-        R1 = (self.g * rg.a - c["wc"] + gap) / (2 * np.pi)
+        R1 = self._tightest((self.g * rg.a - c["wc"] + gap) / (2 * np.pi), squeeze)
         self.grab = 0.0
         # the hand comes to the tail: thumb and middle finger at its end, the yarn finger beside it
         off = np.array([-32.0, 40.0, -12.0])

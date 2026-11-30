@@ -58,8 +58,7 @@ def test_yarn_does_not_go_through_yarn_or_hook(work):
         assert m[e, 0] < 0.2 * r and m[e, 1] < 0.2 * r, (e, m[e])
     # under the hook it is pressed harder, but its middle never gets into the hook or into another yarn
     assert m[:, 1].max() < 0.5 * r
-    assert m[:, 0].max() < 2 * r - 1.0
-    assert (m[:, 0] > 0.5 * r).mean() < 0.03       # and such moments are a few frames
+    assert m[:, 0].max() < 0.5 * r
 
 
 def test_links_keep_their_length(work):
@@ -140,9 +139,10 @@ def test_closing_does_not_stretch_or_cross_the_yarn(closed):
     st, m, a, b = closed
     length = lambda i: np.linalg.norm(np.diff(_work(st, i), axis=0), axis=1)
     before, after = length(a - 1), length(len(st.frames) - 1)
-    assert abs(after.sum() - before.sum()) < 0.01 * before.sum()   # what the ring loses the tail gains
+    # what the ring loses the tail gains; the yarn squeezed on the inside of the ring bunches up a little
+    assert abs(after.sum() - before.sum()) < 0.02 * before.sum()
     assert after.min() > 0.6 * st.w.d and after.max() < 1.3 * st.w.d
-    assert m[a:, 0].max() < st.w.r
+    assert m[a:, 0].max() < 0.6 * st.w.r
     assert m[a:, 1].max() < 0.5 * st.w.r
 
 
@@ -150,3 +150,14 @@ def test_closed_ring_lies_still(closed):
     st, m, a, b = closed
     for i in range(b + 1, len(st.frames)):
         assert np.abs(st.frames[i]["x"] - st.frames[i - 1]["x"]).max() < 1e-9
+
+
+@pytest.mark.parametrize("stitches", [2, 4])
+def test_a_ring_of_few_stitches_closes_only_as_far_as_it_can(stitches):
+    st = RingWork()
+    for _ in range(stitches):
+        st.stitch()
+    st.close()
+    yy, yb, stretch = st.w.measure()
+    assert st.rg.R < 0.6 * st.R0
+    assert yy < 0.6 * st.w.r

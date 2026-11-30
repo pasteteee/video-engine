@@ -93,7 +93,9 @@ class Ring:
         ct = min(1.0, R / R0); st = np.sqrt(1.0 - ct * ct)
         u1 = u * ct + o * st
         o1 = -u * st + o * ct
-        s0 = (R0 + u) / R0 * R / max(R + u1, 0.25 * R)     # a stitch that keeps its size, in the measure of the ring
+        # a stitch that keeps its size, in the measure of the ring. On the inside of the ring there is no room
+        # for that: there the yarn of a stitch and the room after it are squeezed alike.
+        s0 = min(1.0, (R0 + u) / R0 * R / max(R + u1, 0.25 * R))
         j = np.floor((w - self.hole(0) + 2.4) / self.a)
         h = self.hole(0) + j * self.a
         q = w - h                                    # -2.4 .. 6.2: the stitch itself, then the room after it
