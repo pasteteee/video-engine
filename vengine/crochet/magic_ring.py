@@ -13,24 +13,28 @@ PINCH_TOP = 4.0
 AXIS = unit((0.45, 0.0, 0.85))           # hook: tip -> handle, the working direction
 
 
-def setup(ring_r=RING_R, tension=0.01):
-    """Yarn laid as a loop with the working yarn crossing behind the tail; the crossing is at the lower left where
-    the left thumb and middle finger pinch it. Returns the stage and the indices worth knowing."""
+def setup(ring_r=RING_R, tension=0.01, cross_deg=115.0):
+    """Yarn laid as a loop: the tail comes up from the lower left, goes once round clockwise and the working yarn
+    crosses behind the tail at the upper left, where the left thumb and middle finger pinch the crossing. The first
+    stitches are worked into the ring just to the right of the crossing."""
     w = World()
-    a0 = np.radians(250)
-    ang = np.linspace(a0, a0 + 2 * np.pi, 60)
+    a0 = np.radians(cross_deg)
+    ang = a0 - np.linspace(0.0, 2 * np.pi, 60)
     ring = [(ring_r * np.cos(a), ring_r * np.sin(a), 1.7 - 3.4 * k / 59) for k, a in enumerate(ang)]
     C = np.array(ring[-1])
+    tan = np.array([np.sin(a0), -np.cos(a0), 0.0])
     F = np.array([-6.0, 32.0, -7.0])
-    pts = [(-14, -34, 1.7), (-9, -20, 1.7)] + ring + [tuple(C + np.array([-0.5, 4, -2.2])), tuple(F)]
+    S = np.array(ring[0])
+    pts = [tuple(S - tan * 30 + np.array([-6.0, -4.0, 0.0])), tuple(S - tan * 12)] + ring \
+        + [tuple(C + tan * 3.0 + np.array([0.0, 2.0, -1.5])), tuple(F)]
     w.lay(pts)
     n = w.n
     w.feed = dict(S=w.x[n - 1].copy(), dir=unit(F - C), pull=0.03, tension=tension)
     x = w.x[:n]
-    iA = int(np.argmin(np.linalg.norm(x[:40] - np.array(ring[0]), axis=1)))       # ring starts here (tail side)
+    iA = int(np.argmin(np.linalg.norm(x[:60] - S, axis=1)))                       # ring starts here (tail side)
     iB = int(60 + np.argmin(np.linalg.norm(x[60:] - C, axis=1)))                  # ring ends here (working side)
-    for i in range(iB + 2):                      # the pinch: everything of the ring below the hole's lower edge
-        if x[i, 1] < PINCH_TOP and (i >= iA - 6):
+    for i in range(iB + 2):                      # the pinch
+        if i >= iA - 6 and np.linalg.norm(x[i, :2] - C[:2]) < 7.0:
             w.grips[i] = x[i].copy()
     w.grips[0] = x[0].copy()
     st = Stage(w, Hook((14, 0, 24), AXIS, (0, 1, 0)))

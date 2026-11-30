@@ -21,14 +21,14 @@ import numpy as np
 from numba import njit
 
 # hook shape, local frame: tip at the origin, axis +X towards the handle, throat opens towards +Y
-HOOK_R = 3.0          # shaft radius
-HOOK_TIP_R = 1.7     # tip ball radius
-HOOK_TIP_X = 1.7     # tip ball centre
-HOOK_HEAD_X = 5.0     # where the head reaches the shaft radius
+HOOK_R = 2.2          # shaft radius
+HOOK_TIP_R = 1.25     # tip ball radius
+HOOK_TIP_X = 1.25     # tip ball centre
+HOOK_HEAD_X = 3.7     # where the head reaches the shaft radius
 HOOK_LEN = 150.0
-SLOT_BX, SLOT_BY = 5.8, 0.4      # bottom of the throat
-SLOT_MX, SLOT_MY = 10.8, 4.4       # mouth of the throat
-SLOT_R = 2.1
+SLOT_BX, SLOT_BY = 4.4, 0.0      # bottom of the throat
+SLOT_MX, SLOT_MY = 8.2, 3.3       # mouth of the throat
+SLOT_R = 1.75
 
 
 @njit(cache=True, fastmath=True)

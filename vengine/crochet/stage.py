@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from . import rope
 from .moves import Hook, SLOT_B, blend, ease
 from .sim import World
 
@@ -18,6 +19,7 @@ class Stage:
         self.extra = {}             # anything the choreography wants stored with each frame (hand poses)
         self.max_speed = 0.0
         self.eye = None             # link the hook's throat holds (it may slide through, it cannot jump out)
+        self.loops = []             # [link, x]: loops the hook carries on its shaft, nearest the tip first
         self.relax = 0; self.tol = 0.15       # extra solver passes while the yarn is strained
         world.set_hook(hook.H())
 
@@ -48,8 +50,7 @@ class Stage:
                     w.grips[i] = g0[i] * (1 - s) + np.asarray(p, float) * s
             if on_step is not None:
                 on_step(s)
-            if self.eye is not None:
-                w.grips[self.eye] = self.hook.world(SLOT_B)
+            self._carry()
             if self.cones_fn is not None:
                 c, mu = self.cones_fn()
                 w.set_cones(c, mu)
@@ -58,8 +59,7 @@ class Stage:
                 if float((np.linalg.norm(np.diff(w.x[:w.n], axis=0), axis=1) - w.d).max()) < self.tol:
                     break
                 w.step()
-            if self.eye is not None:
-                self._slide()
+            self._slide()
             if (k + 1) % self.sub == 0 and self.record:
                 self.snap()
 
@@ -73,19 +73,63 @@ class Stage:
             self.w.grips.pop(self.eye, None)
             self.eye = None
 
-    def _slide(self, thr=0.06):
-        """The throat is a pulley, not a clamp: when one side of the held yarn is tauter than the other, the yarn
-        runs through by one link."""
-        w = self.w; e = self.eye; x = w.x
+    def shaft_point(self, x):
+        """Where the top of a loop sits when it hangs on the shaft at x (does not depend on how the hook is rolled)."""
+        h = self.hook
+        u = np.array([0.0, 1.0, 0.0]); u = u - h.axis * (u @ h.axis); u = u / np.linalg.norm(u)
+        return h.tip + h.axis * x + u * (rope.HOOK_R + self.w.r + 0.1)
+
+    def _carry(self):
+        w = self.w
+        if self.eye is not None:
+            w.grips[self.eye] = self.hook.world(SLOT_B)
+        for link, x in self.loops:
+            w.grips[link] = self.shaft_point(x)
+
+    def _slide1(self, e, thr):
+        w = self.w; x = w.x
         if e < 2 or e > w.n - 3:
-            return
+            return e
         sp = np.linalg.norm(x[e + 1] - x[e]) - w.d
         sm = np.linalg.norm(x[e] - x[e - 1]) - w.d
         step = -1 if sp - sm > thr else (1 if sm - sp > thr else 0)
         if step and (e + step) not in w.grips:
-            w.grips.pop(e, None)
-            self.eye = e + step
-            w.grips[self.eye] = self.hook.world(SLOT_B)
+            p = w.grips.pop(e)
+            w.grips[e + step] = p
+            return e + step
+        return e
+
+    def _slide(self, thr=0.06):
+        """The hook is a pulley, not a clamp: when one side of a held yarn is tauter than the other, the yarn runs
+        through by one link."""
+        if self.eye is not None:
+            self.eye = self._slide1(self.eye, thr)
+        for L in self.loops:
+            L[0] = self._slide1(L[0], thr)
+
+    def to_shaft(self, x, frames=10, advance=True):
+        """Guide the loop held in the throat out of the mouth and onto the shaft at x (throat up)."""
+        w = self.w; e = self.eye
+        if e is None:
+            return
+        self.eye = None
+        top = rope.HOOK_R + w.r + 0.1
+        up = Hook(self.hook.tip, self.hook.axis, (0, 1, 0))
+        lA = np.array(SLOT_B, float); lM = np.array([rope.SLOT_MX + 0.6, top, 0.0]); lB = np.array([x, top, 0.0])
+        h0 = self.hook.copy()
+        total = frames * self.sub
+        for k in range(total):
+            s = ease((k + 1) / total)
+            if advance:                      # the hook slides forward through the loop; the loop stays where it is
+                self.hook = Hook(h0.tip - h0.axis * (x - SLOT_B[0]) * s, h0.axis, h0.up)
+            lp = lA + (lM - lA) * (s / 0.5) if s < 0.5 else lM + (lB - lM) * ((s - 0.5) / 0.5)
+            w.grips[e] = Hook(self.hook.tip, self.hook.axis, (0, 1, 0)).world(lp)
+            self._carry()
+            w.set_hook(self.hook.H())
+            w.step()
+            if (k + 1) % self.sub == 0 and self.record:
+                self.snap()
+        self.loops.insert(0, [e, float(x)])
 
     def hold(self, frames):
         self.go(frames)

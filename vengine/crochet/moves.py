@@ -64,8 +64,8 @@ def blend(h0: Hook, h1: Hook, s, pivot_local=None):
     return h
 
 
-SLOT_B = np.array([rope.SLOT_BX, rope.SLOT_BY + 0.35, 0.0])          # where a caught yarn's centre sits
-SLOT_M = np.array([rope.SLOT_MX + 1.2, rope.SLOT_MY + 1.6, 0.0])     # just outside the mouth
+SLOT_B = np.array([rope.SLOT_BX, rope.SLOT_BY + 0.2, 0.0])          # where a caught yarn's centre sits
+SLOT_M = np.array([rope.SLOT_MX + 1.0, rope.SLOT_MY + 1.3, 0.0])     # just outside the mouth
 
 
 def wraps(world: World, hook: Hook, x0=1.0, x1=60.0, min_turn=100.0):
@@ -138,13 +138,25 @@ def catch(stage, q, frames=(12, 6, 8, 8), pivot=None, side=None, clear=1.6, lift
     # b) lift: the yarn lies on the mouth
     Q = w.x[q].copy()
     stage.go(frames[1], hook=stage.hook.placed(SLOT_M + np.array([0.0, -0.8, 0.0]), Q))
-    # c) draw back and up: the yarn slides to the bottom of the throat
+    # c) draw back and up: the lip leads the yarn down to the bottom of the throat, and from here the throat
+    #    holds it (as a pulley: the yarn can run through, it cannot jump out)
     Q = w.x[q].copy()
-    stage.go(frames[2], hook=stage.hook.placed(SLOT_B + np.array([0.3, -0.8, 0.0]), Q))
-    # d) carry it: the yarn now bends over the hook; from here the throat holds it
-    t = in_throat(w, stage.hook)
-    if t >= 0 and hold:
-        stage.hold_in_throat(t)
+    tgt = stage.hook.placed(SLOT_B + np.array([0.3, -0.8, 0.0]), Q)
+    if hold:
+        lo = max(q - 10, 1); hi = min(q + 10, w.n - 2)
+        mouth = stage.hook.world(SLOT_M + np.array([0.0, -0.8, 0.0]))
+        link = int(lo + np.argmin(np.linalg.norm(w.x[lo:hi + 1] - mouth, axis=1)))
+        while link in w.grips and link < hi:
+            link += 1
+        p0 = w.x[link].copy()
+
+        def lead(s_):
+            w.grips[link] = p0 * (1 - s_) + stage.hook.world(SLOT_B) * s_
+        stage.release()
+        stage.go(frames[2], hook=tgt, on_step=lead)
+        stage.hold_in_throat(link)
+    else:
+        stage.go(frames[2], hook=tgt)
     hh = stage.hook
     stage.go(frames[3], hook=hh.placed((0, 0, 0), hh.tip + hh.up * lift + hh.axis * 1.5))
 
