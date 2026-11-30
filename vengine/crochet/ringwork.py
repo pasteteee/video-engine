@@ -384,9 +384,10 @@ class RingWork(Stage):
         self.run(8, hook=caught, **kw); say("caught")
 
         # 5. draw through: the loops slide over the head and lie down as the stitch; the hook comes back over it
-        back = 7.0                                   # the hook draws back a little; the loops are pushed off it
-        off = caught.placed((0, 0, 0), caught.tip + AXIS * back + UP * 3.0)
-        kw = dict(x1=-5.5, d2=1.0)
+        # the loops stay where they are; the hook draws back out of them, and they close as the head leaves
+        back = SH - 4.2 + 5.5 + (GAP if has0 else 0.0)
+        off = caught.placed((0, 0, 0), caught.tip + AXIS * back + UP * 2.0)
+        kw = dict(x1=SH - 4.2 - back, d2=1.0)
         if has0:
             kw["x0"] = -5.5
         self.run(22, hook=off, **kw); say("through")
