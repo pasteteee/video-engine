@@ -20,6 +20,7 @@ class Stage:
         self.max_speed = 0.0
         self.eye = None             # link the hook's throat holds (it may slide through, it cannot jump out)
         self.loops = []             # [link, x]: loops the hook carries on its shaft, nearest the tip first
+        self.slide_thr = 0.06
         self.relax = 0; self.tol = 0.15       # extra solver passes while the yarn is strained
         world.set_hook(hook.H())
 
@@ -99,9 +100,10 @@ class Stage:
             return e + step
         return e
 
-    def _slide(self, thr=0.06):
+    def _slide(self, thr=None):
         """The hook is a pulley, not a clamp: when one side of a held yarn is tauter than the other, the yarn runs
         through by one link."""
+        thr = self.slide_thr if thr is None else thr
         if self.eye is not None:
             self.eye = self._slide1(self.eye, thr)
         for L in self.loops:

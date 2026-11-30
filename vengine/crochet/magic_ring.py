@@ -13,19 +13,20 @@ PINCH_TOP = 4.0
 AXIS = unit((0.45, 0.0, 0.85))           # hook: tip -> handle, the working direction
 
 
-def setup(ring_r=RING_R, tension=0.01, cross_deg=115.0):
-    """Yarn laid as a loop: the tail comes up from the lower left, goes once round clockwise and the working yarn
-    crosses behind the tail at the upper left, where the left thumb and middle finger pinch the crossing. The first
-    stitches are worked into the ring just to the right of the crossing."""
+def setup(ring_r=RING_R, tension=0.01, cross_deg=65.0):
+    """Yarn laid as a loop for a right-handed crocheter: the tail comes up from the lower right, goes once round
+    counter-clockwise and the working yarn crosses behind the tail at the upper right, where the left thumb and
+    middle finger pinch the crossing. The stitches are worked into the ring to the left of the crossing, right to
+    left, and the working yarn runs behind the work to the left hand."""
     w = World()
     a0 = np.radians(cross_deg)
-    ang = a0 - np.linspace(0.0, 2 * np.pi, 60)
+    ang = a0 + np.linspace(0.0, 2 * np.pi, 60)
     ring = [(ring_r * np.cos(a), ring_r * np.sin(a), 1.7 - 3.4 * k / 59) for k, a in enumerate(ang)]
     C = np.array(ring[-1])
-    tan = np.array([np.sin(a0), -np.cos(a0), 0.0])
+    tan = np.array([-np.sin(a0), np.cos(a0), 0.0])
     F = np.array([-6.0, 32.0, -7.0])
     S = np.array(ring[0])
-    pts = [tuple(S - tan * 30 + np.array([-6.0, -4.0, 0.0])), tuple(S - tan * 12)] + ring \
+    pts = [tuple(S - tan * 30 + np.array([6.0, -4.0, 0.0])), tuple(S - tan * 12)] + ring \
         + [tuple(C + tan * 3.0 + np.array([0.0, 2.0, -1.5])), tuple(F)]
     w.lay(pts)
     n = w.n

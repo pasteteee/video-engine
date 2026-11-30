@@ -44,6 +44,9 @@ class World:
         self.len_fed = 0.0
         self.stick = 0.0; self.stick_rest = 0.1      # static friction: moves smaller than this do not happen
         self._drive = None
+        self.lead_max = 1.0
+        self.targets = None                              # (first link, points (m, 3), strength): where the hook and
+                                                         # the fingers lead these links; contacts still decide
 
     # ---- building
     def lay(self, pts):
@@ -113,6 +116,18 @@ class World:
         n = self.n; x = self.x
         xs = x[:n + 64].copy()
         w = self.w
+        tg = self.targets
+        tkey = None
+        if tg is not None:
+            i0, T, k = tg
+            m_t = min(len(T), n - i0)
+            if m_t > 0:
+                # led, not thrown: a link is taken at most `lead_max` mm per step, so contacts always have a say
+                dx = k * (T[:m_t] - x[i0:i0 + m_t])
+                ln = np.linalg.norm(dx, axis=1)
+                dx *= np.minimum(1.0, self.lead_max / np.maximum(ln, 1e-12))[:, None]
+                x[i0:i0 + m_t] += dx
+            tkey = T.tobytes()
         gi = np.fromiter(self.grips.keys(), np.int64, len(self.grips))
         gp = np.array([self.grips[i] for i in gi], float).reshape(-1, 3)
         wsave = w[gi].copy() if len(gi) else None
@@ -173,7 +188,7 @@ class World:
         # fingers, grips and supply all stood still this step) the threshold is `stick_rest`, so a strained yarn
         # holds its shape instead of creeping.
         drive = (None if self.H is None else self.H.tobytes(), self.cones.tobytes(), gp.tobytes(),
-                 None if f is None else f["S"].tobytes(), self.n)
+                 None if f is None else f["S"].tobytes(), self.n, tkey)
         thr = self.stick_rest if drive == self._drive else self.stick
         self._drive = drive
         k0 = min(self.n, len(xs))
