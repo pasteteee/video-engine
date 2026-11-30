@@ -1,4 +1,4 @@
-"""vengine.yarn.details: face, felt, embroidery, appliques and ribbing on the yarn toy.  Needs numba, scipy, amikit."""
+"""vengine.toys.details: face, felt, embroidery, appliques and ribbing on the yarn toy.  Needs numba, scipy, amikit."""
 import json
 import math
 import os
@@ -50,12 +50,12 @@ TOY = {
 
 @pytest.fixture(scope="module")
 def toy():
-    from vengine.yarn.toy import toy_yarn
+    from vengine.toys.toy import toy_yarn
     return toy_yarn(json.loads(json.dumps(TOY)))
 
 
 def _cam(X, az=0.0, el=8.0, dist=2.6):
-    from vengine.yarn.render import Camera
+    from vengine.toys.render import Camera
     lo, hi = X.min(0), X.max(0)
     g = (lo + hi) / 2
     R = float(np.linalg.norm(hi - lo)) / 2
@@ -71,7 +71,7 @@ def test_every_face_item_and_applique_is_built(toy, capsys):
     assert {int(it['row'][1]) for it in det.items} == {0, 1, 2, 3}
     names = [p['part'] for p in t.yarn_pieces]
     assert 'star' not in names                               # sewn on flat: a detail, not rounds of yarn
-    from vengine.yarn.toy import toy_yarn
+    from vengine.toys.toy import toy_yarn
     toy_yarn(json.loads(json.dumps(TOY)))
     assert "'sparkle'" in capsys.readouterr().err
 
@@ -97,7 +97,7 @@ def test_ribbing_makes_posts_two_rounds_tall(toy):
 
 
 def test_render_draws_details_and_is_deterministic(toy):
-    from vengine.yarn.render import Renderer
+    from vengine.toys.render import Renderer
     X, D, C, pal, d, t = toy
     rn = Renderer(160, 160, ss=2, r=d / 2 / 1.2, soft=1.2, palette=pal)
     rn.set_scene(X)
@@ -122,8 +122,8 @@ def test_reveal_is_gradual(toy):
 
 def test_details_do_not_crawl_when_the_camera_turns(toy):
     """A fifth-of-a-pixel turn changes the face smoothly (second difference small, like the yarn's)."""
-    from vengine.yarn.render import Renderer
-    from vengine.yarn.stable import second_diff
+    from vengine.toys.render import Renderer
+    from test_toys import second_diff
     X, D, C, pal, d, t = toy
     rn = Renderer(160, 160, ss=2, r=d / 2 / 1.2, soft=1.2, palette=pal)
     rn.set_scene(X)

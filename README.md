@@ -16,18 +16,18 @@
 | Агенты | `.claude/agents/rs-*.md` |
 | Оркестратор | `.claude/skills/realstory-engine/SKILL.md` |
 
-## Пряжа: анимация вязания игрушки (`vengine/yarn`)
-Кадры роста игрушки петля за петлёй из выкройки amikit: `python -m vengine yarn grow SPEC.json OUT --size 1080x1920 --dur 16 --reveal 3.5 [--frames a:b]` пишет `OUT/%04d.png` и `OUT/plan.json` (раунды, детали, прогресс для подписей и звука). Уже готовые кадры пропускаются, поэтому рендер можно продолжать и делить на куски. Нужны `pip install -r requirements-yarn.txt` и папка с amikit в `$AMIKIT`.
+## Вязание в кадре (`vengine/crochet`)
+Урок вязания: крючок и две руки вяжут кольцо амигуруми и столбики без накида из одной нити. `python -m vengine crochet lesson OUT.mp4 --stitches 6 --size 1080x1920`.
 
 | Что | Как |
 |---|---|
-| Нет ряби и дёрганья цвета | текстура и цвет привязаны к длине нити, а не к пикселям экрана; детали мельче 2 px плавно гаснут; AO и пух без случайного шума; карта теней прикреплена к игрушке; сглаживание 3×3 с гауссом |
-| Цветные зоны выкройки | цвет каждой петли из `toy.chart` amikit (мордочки, полоски, края шапок) |
-| Плавная анимация | кончик нити плавно «наматывается», камера сглажена и не наезжает на мелкие детали, скорость поворота ограничена по сдвигу в пикселях, финальный разворот без скачка скорости, размытие движения при быстрых кадрах |
-| Проверка | `python -m vengine yarn probe SPEC.json OUT` считает мерцание (вторая разность соседних кадров) |
-| Кадр как у студийного фото | объектив 18°, в конце уровень глаз; игрушка стоит на полу с мягкой тенью и занимает около 70% безопасной зоны между подписями |
-| Крючок в кадре | `grow --hook`: 3D-крючок толщиной из спеки (`yarn.hook_mm`) с рабочей нитью цвета текущей детали (`vengine/yarn/hook.py`). Пока ряды идут медленно, кончик крючка сидит на последней петле; когда ряд пролетает быстрее ~10° за кадр, крючок держится на краю ряда со стороны камеры и ныряет в ритме петель (как вязальщица, которая крутит деталь, а не крючок). Между деталями приподнимается, перед мордочкой уходит из кадра |
-| Финал в ракурсе фото | `python -m vengine yarn match SPEC.json PHOTO --out match.json --sheet look.jpg` вырезает игрушку с фото и подбирает азимут и наклон по совпадению силуэтов (IoU); `grow --view match.json --rest S` останавливает разворот в этом ракурсе к секунде S и пишет его в `plan.json` (`final`). Монтаж (`vengine build`) делает это сам, если в раскадровке есть `photos.real`, и открывает «в жизни» наплывом 0,5 с из последнего кадра вязания в фото, совмещённое по силуэту |
+| Нить | цепочка звеньев (`rope.py`, `sim.py`): длина звеньев сохраняется, нить не проходит сквозь себя, крючок и пальцы, а при сжатии немного сплющивается |
+| Крючок и руки | без физики: они ведут нить по форме петли (`guide.py`, `ringwork.py`), пальцы с суставами подбираются под хват (`hands.py`) |
+| Нить не двигается сама | двигается только то, что тянет крючок или палец; готовые петли лежат неподвижно, новая нить приходит из-за кадра через палец (`tests/test_crochet.py`) |
+| Картинка | свой трассировщик лучей (`render.py`), подписи шагов и сборка mp4 (`lesson.py`) |
+
+## Игрушки из пряжи (`vengine/toys`)
+Готовая игрушка, выложенная петля за петлёй по выкройке amikit, её рендер и позы для роликов с игрушками (`channels/amigurumi/stories/`). Проверка вида: `python -m vengine toy still SPEC.json OUT.png`. Нужны numba, scipy (`requirements-yarn.txt`) и amikit (`AMIKIT`).
 
 ## Команды
 ```bash
@@ -56,34 +56,25 @@ python -m pytest -q
 state.json                    одобрения владельца
 ```
 
-## Шортсы амигуруми (формат build_short)
-Ролик 30 с без голоса: крючок (студийное фото, имя игрушки) → игрушка вяжется по настоящей схеме из спеки amikit, всё быстрее, с подписями «Magic ring», «Increase», «+ head»… → «Done!» → фото вживую → CTA amigurumi.ai. Подписи, счётчик петель, чип скорости и музыка (тики петель, дроп на «Done!») считаются из одного `plan.json` вязания, поэтому всегда совпадают.
+## Канал амигуруми (формат crochet_lesson)
+Ролик без голоса: крючок и руки вяжут в кадре (`vengine/crochet`), подписи называют шаг. Цепочка серии: тема → рендер → QA → публикация.
 
 | Что | Где |
 |---|---|
-| Профиль канала, цвета, шрифты, тайминг, CTA, рендер вязания | `channels/amigurumi/channel.json`, `brand/BRANDBOOK.md` |
-| Раскадровка шортса (схема `storyboard`) | `04_shots/storyboard.json` |
-| Контракт рендера вязания (схема `knit_plan`) | `06_render/knit/plan.json` + `0000.png…` |
-| Подписи, события музыки, текст рядов | `vengine/build/storyboard.py` |
-| Точка подключения рендера вязания | `vengine/build/knit.py` (`auto` / `crochetsim` / `yarn` / `command`) |
-| Композитор кадра | `vengine/build/comp.py` |
-| Музыка и звуки петель (numpy) | `vengine/build/audio.py` |
+| Профиль канала, цвета, шрифты, CTA | `channels/amigurumi/channel.json`, `brand/BRANDBOOK.md` |
+| Движок вязания | `vengine/crochet/` |
+| Ролики с игрушками | `channels/amigurumi/stories/`, `vengine/toys/` |
 | Каталог моделей: поиск, инфо, 3D-просмотр, загрузка в серию | `vengine/catalog.py`, `catalog` в channel.json |
-| Агент | `.claude/agents/rs-build.md` |
 
 ```bash
 python -m vengine catalog search amigurumi goat       # модели каталога amigurumi.ai
 python -m vengine catalog info amigurumi goat-sweater-2027      # размер, часы, крючок, пряжа и метры по цветам, ссылки
 python -m vengine catalog view amigurumi goat-sweater-2027      # HTML: крутящаяся 3D-модель + инфо
-python -m vengine init amigurumi goat-sweater-2027    # папка серии
-python -m vengine catalog pull <episode> goat-sweater-2027      # спека, GLB, фото, toy_info.json, черновик раскадровки
+python -m vengine init amigurumi magic-ring           # папка серии
+python -m vengine catalog pull <episode> goat-sweater-2027      # спека, GLB, фото, toy_info.json
+python -m vengine crochet lesson <episode>/06_render/main.mp4 --stitches 6
 python -m vengine validate <episode>
-python -m vengine build knit <episode> --jobs 8       # кадры вязания, можно продолжить после обрыва
-python -m vengine build still <episode> --at 0.8,3,8,12,16,18,21,26
-python -m vengine build all <episode>                 # mp4 + обложка Shorts + превью YouTube + лист кадров
 ```
-Флаги рендера для одной серии лежат в раскадровке: `"knit": {"hook": true, "size": "810x1440", "ss": 2, "mblur": 2}` (крючок в кадре; вязание считается в 810x1440 и масштабируется в 1080x1920, так рендер почти в два раза быстрее).
-Для рендера вязания нужны numba и scipy, пакет crochetsim (`build.knit.src` или `CROCHETSIM_SRC`) и amikit (`AMIKIT`).
 
 ## Новый канал
 Скопировать `channels/realstory/` в `channels/<id>/`, поменять стиль, правила, голос, папку ключей и лимиты. Код движка не трогать.

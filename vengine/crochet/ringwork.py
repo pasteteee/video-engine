@@ -377,8 +377,15 @@ class RingWork(Stage):
         turned = Hook((0, 0, 0), AXIS, unit(SIDE - UP))
         pre = turned.placed((0, 0, 0), Hc + AXIS * 4.0)
         through = flat.placed((DEPTH, 0, 0), Hc)
-        kw = dict(x0=self._x_over(pre, w0)) if has0 else {}
-        self.run(14, hook=pre, **kw); say("ready")
+        if has0:
+            # the tip is behind the work: it comes back to the front over the top edge, then goes down in front
+            # of the ring. Straight down it would go through the stitch before.
+            above = turned.placed((0, 0, 0), pre.tip + UP * 18.0)
+            self.run(8, hook=above, x0=self._x_over(above, w0))
+            self.run(8, hook=pre, x0=self._x_over(pre, w0))
+        else:
+            self.run(14, hook=pre)
+        say("ready")
         kw = dict(x0=self._x_over(through, w0)) if has0 else {}
         self.run(10, hook=turned.placed((DEPTH, 0, 0), Hc), **kw)
         # behind the ring the throat turns up, and the yarn hand lays the strand over the hook, across the mouth

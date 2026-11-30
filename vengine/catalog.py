@@ -9,7 +9,7 @@ The amigurumi channel's catalog is amigurumi.ai (channel.json `catalog`):
     python -m vengine catalog search CHANNEL [QUERY] [--n 12]
     python -m vengine catalog info CHANNEL ID [--json]
     python -m vengine catalog view CHANNEL ID [--out model.html]   3D viewer page (rotate, zoom) + the facts
-    python -m vengine catalog pull EPISODE ID                       spec, GLB, photo, facts and a draft storyboard
+    python -m vengine catalog pull EPISODE ID                       spec, GLB, photo, photo and facts
 
 In the cloud container the catalog hosts may be blocked; the amigurumi_ai MCP tools (search_toys, get_toy) show the
 same cards there. The CLI is for the owner's PC and any machine whose network allows the hosts.
@@ -81,7 +81,7 @@ class Catalog:
             return None
 
     def info(self, toy_id: str) -> dict:
-        """Everything the storyboard and the owner need about one toy, from the card and the package."""
+        """Everything the film and the owner need about one toy, from the card and the package."""
         card, man = self.card(toy_id), self.manifest(toy_id)
         if card is None and man is None:
             raise LookupError(f"toy '{toy_id}' not found in the catalog")
@@ -122,7 +122,7 @@ class Catalog:
     # ---------------------------------------------------------- into an episode
     def pull(self, toy_id: str, folder: Path) -> dict:
         """spec → 02_research/toy.json, GLB → 02_research/model.glb, photo → 02_research/media/, facts →
-        02_research/toy_info.json, and 04_shots/storyboard.json drafted from the facts (kept if it exists)."""
+        02_research/toy_info.json."""
         info = self.info(toy_id)
         res = folder / "02_research"
         (res / "media").mkdir(parents=True, exist_ok=True)
@@ -137,29 +137,7 @@ class Catalog:
             got["photo"] = f"02_research/media/studio{ext}"
         info["local"] = got
         (res / "toy_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
-        sb_path = folder / "04_shots/storyboard.json"
-        if not sb_path.exists():
-            sb_path.parent.mkdir(parents=True, exist_ok=True)
-            sb_path.write_text(json.dumps(draft_storyboard(info), ensure_ascii=False, indent=2), encoding="utf-8")
-            got["storyboard"] = "04_shots/storyboard.json (draft)"
         return info
-
-
-def draft_storyboard(info: dict) -> dict:
-    """A storyboard to edit, not to ship: the title as the hook, the facts as the stats chip."""
-    stats = {k: v for k, v in (("size_cm", info.get("height_cm")), ("hours", info.get("hours")),
-                                 ("yarn_m", info.get("yarn_m")), ("yarn_weight", info.get("yarn_weight"))) if v}
-    if stats.get("size_cm"):
-        stats["size_cm"] = round(float(stats["size_cm"]))
-    title = info["title"]
-    sb = {"toy": {"spec": info.get("local", {}).get("spec", "02_research/toy.json"), "title": title,
-                  "url": info.get("url") or "", "stats": stats},
-          "hook": {"lines": [{"text": title[:28], "size": 120 if len(title) <= 12 else 96, "accent": True},
-                             {"text": "from one strand of yarn", "size": 54}]}}
-    photo = info.get("local", {}).get("photo")
-    if photo:
-        sb["photos"] = {"hook": photo, "real": photo}
-    return sb
 
 
 def format_info(i: dict) -> str:

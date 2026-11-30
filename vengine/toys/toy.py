@@ -1,6 +1,6 @@
 """A whole toy from its pattern, as one yarn per piece, stitch by stitch.
 
-    python -m vengine yarn still SPEC.json OUT.png [--size 900] [--views front,34,back]
+    python -m vengine toy still SPEC.json OUT.png [--size 900] [--views front,34,back]
 
 The pattern (amikit spec: parts with rounds "mr 6", "inc 6 to 54", ...) is expanded into rounds of stitches by amikit,
 and amikit gives the surface each piece takes when stuffed.  Every single crochet of every round is then laid on that

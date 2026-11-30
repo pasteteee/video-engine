@@ -22,7 +22,7 @@ import set3d, toys3d  # noqa: E402
 from toys3d import Toy3D, bmat, K, MM  # noqa: E402
 from engine import P, ease, eout, back_out, spring, wob, keys, clamp, lerp  # noqa: E402
 from acting import life, blink, pop_eyes, shake, hop  # noqa: E402
-from vengine.yarn.dance import rot  # noqa: E402
+from vengine.toys.dance import rot  # noqa: E402
 
 FPS, DUR = 24, 3.5
 sc = bpy.context.scene
