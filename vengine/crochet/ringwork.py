@@ -55,6 +55,7 @@ class RingWork(Stage):
         self.S = x[n - 1].copy()            # the yarn hand
         w.mu_yarn = 0.05; w.mu_hook = 0.03
         w.lead_max = 1.5
+        w.core = 0.74                       # yarn squeezes to three quarters where loops are drawn tight
         w.kshape = 0.0                      # led yarn takes the shape it is led into
         hook = Hook((14, R + 12, 30), AXIS, UP)
         super().__init__(w, hook, fps=fps, sub=sub)
@@ -98,18 +99,32 @@ class RingWork(Stage):
         (drawn 0..1) its second leg does not come back to the work: it still runs on to the yarn hand."""
         hk = self.hook
         bi, bo = fin[0], fin[-1]
-        A = in_throat(hk, bi, bo, lift, flip, (fin[1], fin[7]))
+        stems = [fin[1], fin[7]]
+        if flip:
+            # the hook is down in front of the work: the legs of the working loop drape over the top edge
+            low = self._low(hk.tip + hk.axis * x)
+            if low > 0.0:
+                for k in (0, 1):
+                    q = stems[k]
+                    rad = float(np.hypot(q[0], q[1])); ph = float(np.arctan2(q[1], q[0]))
+                    edge = np.array([(self.rg.R + 9.4) * np.cos(ph), (self.rg.R + 9.4) * np.sin(ph), 5.6 - 2.6 * k])
+                    stems[k] = q * (1 - low) + edge * low
+        A = in_throat(hk, bi, bo, lift, flip, stems)
         if drawn < 1.0:
             out = A[6] + unit(self.S - A[6]) * 3.0
             t = smooth(drawn)
-            A0 = in_throat(hk, bi, out, lift, flip, (fin[1], None))
+            A0 = in_throat(hk, bi, out, lift, flip, (stems[0], None))
             A = A0 * (1 - t) + A * t
         if s <= 0.0:
             return A
-        B = on_shaft(hk, x, bi, bo, self.w.r, slack, flip, (fin[1], fin[7]))
+        B = on_shaft(hk, x, bi, bo, self.w.r, slack, flip, stems)
         C = A * (1 - s) + B * s
         e = smooth((-1.0 - x) / 4.0)             # it lies down only once it is past the tip
         return C * (1 - e) + fin * e
+
+    def _low(self, p):
+        """0 while the point p of the hook is above the top edge of the work, 1 when it is down at the ring."""
+        return smooth((self.rg.Ht + 3.0 - (float(np.hypot(p[0], p[1])) - self.rg.R)) / 8.0)
 
     def way_out(self, g):
         """Where the yarn leaves the last finished stitch (g - 1) on its way to the yarn hand: out under the
@@ -236,7 +251,7 @@ class RingWork(Stage):
         m = min(len(self.goal), self.w.n - self.E - 1)
         return float(np.linalg.norm(self.w.x[self.E + 1:self.E + 1 + m] - self.goal[:m], axis=1).max())
 
-    def calm(self, tol=1.0, most=12):
+    def calm(self, tol=1.0, most=20):
         """Hold everything still until the yarn has finished sliding to where it was led."""
         for _ in range(most):
             if self.lag() < tol:
@@ -251,9 +266,11 @@ class RingWork(Stage):
         return Hook((0, 0, 0), AXIS, UP).placed((SH, 0, 0), rg.W(wq, rg.Ht + HW, 2.6))
 
     def _x_over(self, hook, wq):
-        """Where on the shaft of `hook` a loop sits when it stays over the place wq of the top edge."""
+        """Where on the shaft of `hook` a loop sits when it stays over the place wq of the top edge (in front
+        of the work when the hook is down at the ring)."""
         rg = self.rg
-        return float(max(SH, (rg.W(wq, rg.Ht + HW, 2.6) - hook.tip) @ hook.axis))
+        low = self._low(hook.tip + hook.axis * SH)
+        return float(max(SH, (rg.W(wq, rg.Ht + HW, 2.6 + 4.5 * low) - hook.tip) @ hook.axis))
 
     # ---------------------------------------------------------------------------------------------- a stitch
     def stitch(self, say=lambda *_: None):
@@ -319,12 +336,12 @@ class RingWork(Stage):
         self.run(8, hook=caught, **kw); say("caught")
 
         # 5. draw through: the loops slide over the head and lie down as the stitch; the hook comes back over it
-        back = (SH + GAP if has0 else SH) - 4.2 + 5.5
-        off = caught.placed((0, 0, 0), caught.tip + AXIS * back + UP * 4.0)
-        kw = dict(x1=SH - 4.2 - back, d2=1.0)
+        back = 7.0                                   # the hook draws back a little; the loops are pushed off it
+        off = caught.placed((0, 0, 0), caught.tip + AXIS * back + UP * 3.0)
+        kw = dict(x1=-5.5, d2=1.0)
         if has0:
-            kw["x0"] = SH + GAP - 4.2 - back
-        self.run(int(10 + back * 0.6), hook=off, **kw); say("through")
+            kw["x0"] = -5.5
+        self.run(22, hook=off, **kw); say("through")
         hover = flat.placed((rope.SLOT_BX, 0, 0), rg.W(rg.ptop(g) + 0.5, rg.Ht + HW + 2.0, 1.5))
         self.run(8, hook=hover, feed=rg.W(rg.hole(g) + 4.0, 26.0, -14.0), open=0.0)
         self.calm(); say("settled")
