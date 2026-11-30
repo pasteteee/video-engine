@@ -161,3 +161,21 @@ def test_a_ring_of_few_stitches_closes_only_as_far_as_it_can(stitches):
     yy, yb, stretch = st.w.measure()
     assert st.rg.R < 0.6 * st.R0
     assert yy < 0.6 * st.w.r
+
+
+# ------------------------------------------------------------------------------------------ the edited film
+def test_the_cut_waits_for_the_voice_and_never_runs_backwards():
+    from vengine.crochet import show
+    st = RingWork()
+    for _ in range(3):
+        st.stitch()
+    st.close(); st.rest(5)
+    dur = {k: 0.07 * len(v) for k, v in show.LINES.items()}          # about how long the lines take to say
+    film, voice, cuts = show.plan(st.frames, dur, stitches=2)
+    starts = sorted(voice.items(), key=lambda kv: kv[1])
+    for (k, at), (_, nxt) in zip(starts, starts[1:]):
+        assert nxt - at >= dur[k] + 0.3, k                           # a line is never talked over by the next
+    assert len(film) / show.FPS - starts[-1][1] >= dur[starts[-1][0]]
+    i = [o["i"] for o in film]
+    assert all(b >= a for a, b in zip(i, i[1:])) and i[-1] == len(st.frames) - 1
+    assert film[-1]["done"] == 2 and film[0]["done"] == 0

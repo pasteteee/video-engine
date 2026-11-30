@@ -25,7 +25,7 @@ from .moves import unit
 
 FPS = 30
 VIEW = unit(np.array([-0.045, 0.58, 0.81]))      # from above and in front: how a crocheter sees her own hands
-SIDE = unit(np.array([0.24, 0.56, 0.79]))        # a step to the right: the loops on the hook are seen apart
+SIDE = unit(np.array([-0.34, 0.56, 0.76]))       # a step to the left: the hook hand is out of the way of the loops
 WORK = np.array([1.0, 15.0, 0.0])                # where the stitches are made: the top of the ring
 
 LINES = {

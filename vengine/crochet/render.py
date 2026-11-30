@@ -294,7 +294,7 @@ def _hook_full(px, py, pz, H):
     z = H[6] * qx + H[7] * qy + H[8] * qz
     d = rope.sd_hook_local(x, y, z)
     # soft grip handle from 62 mm on
-    g = rope.sd_round_cone(x, y, z, 66.0, 0.0, 0.0, 124.0, 0.0, 0.0, 4.8, 5.4)
+    g = rope.sd_round_cone(x, y, z, 66.0, 0.0, 0.0, 112.0, 0.0, 0.0, 4.8, 5.4)
     if g < d:
         d = g
     return d
