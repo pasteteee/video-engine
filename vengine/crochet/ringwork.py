@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import rope
-from .guide import Path, Ring, in_throat, on_shaft, on_strand
+from .guide import Path, Ring, catmull, in_throat, on_shaft, on_strand
 from .moves import Hook, blend, ease, unit
 from .sim import World
 from .stage import Stage
@@ -22,6 +22,7 @@ SIDE = np.cross(AXIS, UP)                 # to the crocheter's left and a little
 SH = 12.5                                 # where the working loop rides on the shaft (mm from the tip)
 GAP = 3.4                                 # distance between two loops on the shaft
 DEPTH = 14.0                              # how far the hook goes through the ring
+INSET = 1.8                               # how far past the middle of the stitch the hook goes under the ring
 HW = 7.0                                  # height of the hook above the top edge while it works over it
 
 
@@ -69,7 +70,7 @@ class RingWork(Stage):
         for i in range(iE + 1):
             self._hold(i)
         self.p = dict(open=0.0, has0=False, lift0=1.0, s0=1.0, x0=SH, n1=False, b1=0.0, lift1=0.0, s1=0.0, x1=SH,
-                      n2=False, b2=0.0, lift2=0.0, s2=0.0, x2=SH, d2=0.0)
+                      n2=False, b2=0.0, lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0)
         self.len1 = None; self.len2 = None
         self.info = dict(iB=iE, ring_r=R, log=[])
         self._fabric()
@@ -93,14 +94,14 @@ class RingWork(Stage):
             g[i] = np.array([rho * np.cos(ph + al), rho * np.sin(ph + al), z])
 
     # ------------------------------------------------------------------------------------------- the led yarn
-    def _live(self, fin, lift, s, x, slack=0.0, flip=False, drawn=1.0):
+    def _live(self, fin, lift, s, x, slack=0.0, flip=False, drawn=1.0, drape=True):
         """A loop on its way: in the throat (lift 0..1 raises it to the mouth), onto the shaft (s 0..1), along the
         shaft to x; once x passes the head it is worked off and lies down as `fin`. Until the loop has been drawn
         (drawn 0..1) its second leg does not come back to the work: it still runs on to the yarn hand."""
         hk = self.hook
         bi, bo = fin[0], fin[-1]
         stems = [fin[1], fin[7]]
-        if flip:
+        if flip and drape:
             # the hook is down in front of the work: the legs of the working loop drape over the top edge
             low = self._low(hk.tip + hk.axis * x)
             if low > 0.0:
@@ -122,6 +123,34 @@ class RingWork(Stage):
         e = smooth((-1.0 - x) / 4.0)             # it lies down only once it is past the tip
         return C * (1 - e) + fin * e
 
+    def _over(self, L, fin, x):
+        """The working loop while the hook is down in front of the work: its legs come up through the top loop
+        of the stitch before, so on their way down to the hook they go over that loop's front strand. Two more
+        points on each leg carry them round it."""
+        rg = self.rg; g = self.g
+        if getattr(self, "_front_g", None) != g:
+            X = catmull(np.array(rg.top(g - 2)), per=0.2)
+            self._front = X[X[:, 2] > 2.5]
+            self._front_g = g
+        F = self._front
+        h = rg.hole(g - 1)
+        L = L.copy()
+        out = []
+        for k, (i, j, dw) in enumerate(((1, 2, -0.6), (7, 6, 0.8))):
+            # how steeply the leg rises from the work to the hook: only a leg that leans forward lies on the strand
+            v = L[j] - fin[i]
+            th = np.degrees(np.arctan2(float(np.hypot(L[j][0], L[j][1]) - np.hypot(fin[i][0], fin[i][1])), float(v[2])))
+            low = smooth((62.0 - th) / 24.0)
+            L[i] = L[i] * (1 - low) + fin[i] * low
+            wk = rg.top(g - 1)[i][0] + dw
+            f = F[np.argmin(np.abs(F[:, 0] - wk))]
+            q1 = rg.W(wk, f[1] + 2.1, f[2] - 2.1)
+            q2 = rg.W(wk, f[1] + 2.1, f[2] + 2.1)
+            a = L[i] + (L[j] - L[i]) / 3.0
+            b = L[i] + (L[j] - L[i]) * 2.0 / 3.0
+            out.append((a * (1 - low) + q1 * low, b * (1 - low) + q2 * low))
+        return np.vstack([L[:2], out[0][0], out[0][1], L[2:7], out[1][1], out[1][0], L[7:]])
+
     def _low(self, p):
         """0 while the point p of the hook is above the top edge of the work, 1 when it is down at the ring."""
         return smooth((self.rg.Ht + 3.0 - (float(np.hypot(p[0], p[1])) - self.rg.R)) / 8.0)
@@ -138,7 +167,9 @@ class RingWork(Stage):
         S = self.S
         if p["has0"]:
             T0 = rg.Wn(rg.top(g - 1))
-            L0 = self._live(T0, p["lift0"], p["s0"], p["x0"], p["open"], True)
+            L0 = self._live(T0, p["lift0"], p["s0"], p["x0"], p["open"], True, drape=g < 2)
+            if g >= 2:
+                L0 = self._over(L0, T0, p["x0"])
             P += list(L0[1:])
         post = rg.Wn(rg.post(g))
         pre = rg.Wn(rg.pre(g))
@@ -146,7 +177,22 @@ class RingWork(Stage):
             b = smooth(p["b1"]) if p["n1"] else 0.0
             P.append(self.way_out(g) * (1 - b) + pre[0] * b); pre = pre[1:]
         if p["n1"]:
-            seg = np.vstack([pre, self._live(rg.Wn(rg.leg(g)), p["lift1"], p["s1"], p["x1"], p["open"]), post[:1]])
+            loop = self._live(rg.Wn(rg.leg(g)), p["lift1"], p["s1"], p["x1"], p["open"])
+            seg = np.vstack([pre, loop, post[:1]])
+            t = smooth((p["c1"] - 0.2) / 0.5)
+            if t < 1.0:
+                # the throat is still behind the ring: the yarn it has caught is a plain bend, down the back to
+                # the throat and off to the hand. Only as the hook carries it to the front does it bend under
+                # the ring strand, and the two legs of the loop appear.
+                k = len(pre)
+                st_ = seg.copy()
+                a, b = loop[2], loop[6]
+                st_[k] = pre[-1] + (a - pre[-1]) / 3.0
+                st_[k + 1] = pre[-1] + (a - pre[-1]) * 2.0 / 3.0
+                u = unit(S - b)
+                for q in (1, 2, 3):
+                    st_[k + 6 + q] = b + u * 2.0 * q
+                seg = st_ * (1 - t) + seg * t
             b = smooth(p["b1"])
             if b < 1.0:
                 seg = on_strand(P[-1], S, self.len1) * (1 - b) + seg * b
@@ -277,7 +323,9 @@ class RingWork(Stage):
         """One stitch into the ring: with a loop on the hook it is a single crochet; the very first one (no loop
         yet) is the starting loop and its chain."""
         rg = self.rg; w = self.w; g = self.g; p = self.p
-        Hc = rg.hole_centre(g)
+        # the hook goes in a little further on than the middle of the stitch: on its way out it leans towards
+        # the stitch before, and the first leg of the loop needs room between them
+        Hc = rg.W(rg.hole(g) + INSET, -(rg.r + rope.HOOK_R + 0.5), 0.0)
         has0 = p["has0"]
         w0 = rg.ptop(g - 1) + 1.5
         flat = Hook((0, 0, 0), AXIS, UP)
@@ -288,7 +336,7 @@ class RingWork(Stage):
         pre = turned.placed((0, 0, 0), Hc + AXIS * 4.0)
         through = flat.placed((DEPTH, 0, 0), Hc)
         kw = dict(x0=self._x_over(pre, w0)) if has0 else {}
-        self.run(10, hook=pre, **kw); say("ready")
+        self.run(14, hook=pre, **kw); say("ready")
         kw = dict(x0=self._x_over(through, w0)) if has0 else {}
         self.run(10, hook=turned.placed((DEPTH, 0, 0), Hc), **kw)
         # behind the ring the throat turns up, and the yarn hand lays the strand across it
@@ -307,7 +355,7 @@ class RingWork(Stage):
         # 3. pull up a loop: back through the ring, up to the working place, the loop moves onto the shaft
         out = flat.placed((rope.SLOT_BX, 0, 0), Hc + AXIS * 6.0)
         kw = dict(x0=self._x_over(out, w0)) if has0 else {}
-        self.run(12, hook=out, **kw); say("pulled")
+        self.run(12, hook=out, c1=1.0, **kw); say("pulled")
         wp = flat.placed((SH, 0, 0), rg.W(rg.hole(g) + 0.3, rg.Ht + HW, 2.6))
         S2 = rg.W(rg.hole(g) + 4.0, 26.0, -14.0)
         mid = flat.placed((rope.SLOT_BX, 0, 0), rg.W(rg.hole(g) + 0.3, rg.Ht + HW, 2.6))
@@ -371,4 +419,4 @@ class RingWork(Stage):
         self._fabric()
         self.g += 1
         p.update(open=0.0, has0=True, lift0=0.0, s0=0.0, x0=SH, n1=False, n2=False, b1=0.0, b2=0.0, lift1=0.0, s1=0.0, x1=SH,
-                 lift2=0.0, s2=0.0, x2=SH, d2=0.0)
+                 lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0)
