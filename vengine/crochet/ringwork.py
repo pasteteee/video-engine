@@ -23,6 +23,7 @@ SH = 12.5                                 # where the working loop rides on the 
 GAP = 3.4                                 # distance between two loops on the shaft
 DEPTH = 14.0                              # how far the hook goes through the ring
 INSET = 1.8                               # how far past the middle of the stitch the hook goes under the ring
+FILLET = 5.2                              # radius of the strand's bend over the yarn finger (finger + yarn)
 HW = 7.0                                  # height of the hook above the top edge while it works over it
 
 
@@ -60,11 +61,11 @@ class RingWork(Stage):
         t1 = ring[0]
         tan = unit(ring[1] - ring[0])
         rad = unit(np.array([t1[0], t1[1], 0.0]))
-        # the tail leaves the ring outwards and to the front, clear of the hook all the way round
-        tail = [t1 - tan * 5 + rad * 12 + np.array([9.0, -16.0, 9.0]), t1 - tan * 5 + rad * 9 + np.array([0.0, 0.0, 5.0]),
-                t1 - tan * 3.5 + rad * 3.5 + np.array([0.0, 0.0, 1.5])]
+        # the tail: a short end that leaves the ring outwards and to the front
+        tail = [t1 - tan * 3.0 + rad * 9.0 + np.array([0.0, 0.0, 7.0]), t1 - tan * 2.6 + rad * 4.5 + np.array([0.0, 0.0, 4.2])]
         S0 = np.array([-12.0, R + 24.0, -12.0])
-        w.lay(np.vstack([tail, ring, [S0]]))
+        self.F = np.array([-82.0, -24.0, -192.0])     # the ball of yarn, far outside the picture
+        w.lay(np.vstack([catmull(np.vstack([tail, ring]), per=0.3), [S0]]))
         n = w.n
         x = w.x[:n]
         iE = int(np.argmin(np.linalg.norm(x[20:] - ring[-1], axis=1))) + 20
@@ -245,6 +246,7 @@ class RingWork(Stage):
         w = self.w
         C = self.ctrl()
         S = self.S
+        self.last = C[-1]                                 # where the strand leaves the work for the hand
         dvec = S - C[-1]
         dn = float(np.linalg.norm(dvec))
         u = dvec / dn if dn > 1e-6 else np.array([0.0, 1.0, 0.0])
@@ -253,10 +255,20 @@ class RingWork(Stage):
             X = path.X; L = path.length
         else:
             X = C[-1][None]; L = 0.0
-        k = max(2, int(np.ceil(dn / 0.4)))
-        X = np.vstack([X, C[-1][None] + u[None] * (np.arange(1, k + 1) / k * dn)[:, None]])     # ... and on to the hand
+        # ... straight on to the yarn hand, over its finger (a round bend) and away to the ball
+        f = self.F - S
+        df = float(np.linalg.norm(f)); f = f / df
+        c = float(np.clip(-(u @ f), -0.999, 0.999))          # the strand lies round the finger: a fillet
+        rho = min(FILLET / max(np.sqrt((1 - c) / (1 + c)), 0.35), 0.45 * dn)
+        k = max(2, int(np.ceil((dn - rho) / 0.4)))
+        straight = C[-1][None] + u[None] * (np.arange(1, k + 1) / k * (dn - rho))[:, None]
+        tt = np.linspace(0.0, 1.0, 12)[1:, None]
+        a_, b_ = S - u * rho, S + f * rho
+        bend = (1 - tt) ** 2 * a_ + 2 * tt * (1 - tt) * S + tt ** 2 * b_
+        kf = max(2, int(np.ceil((df - rho) / 0.4)))
+        X = np.vstack([X, straight, bend, b_[None] + f[None] * (np.arange(1, kf + 1) / kf * (df - rho))[:, None]])
         sx = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=1))])
-        m = max(2, int((L + dn) / w.d))                   # links past the fingers
+        m = max(2, int(sx[-1] / w.d))                     # links past the fingers
         want = np.arange(1, m + 1) * w.d
         have = min(m, w.n - self.E - 1)                   # links that are already there
         goal = np.stack([np.interp(want, sx, X[:, c]) for c in range(3)], 1)
@@ -314,6 +326,10 @@ class RingWork(Stage):
             if (k + 1) % self.sub == 0 and self.record:
                 self.snap()
 
+    def snap(self):
+        super().snap()
+        self.frames[-1].update(S=self.S.copy(), C=self.last.copy(), E=self.E, phi0=self.rg.phi0, g=self.g)
+
     def rest(self, frames):
         self.run(frames)
 
@@ -357,6 +373,7 @@ class RingWork(Stage):
 
         # 1. in front of the place, then under the ring. The throat is turned away from the working loop, whose
         # legs then ride over the smooth back of the head and not over the mouth.
+        self.label = "insert" if has0 else "start"
         turned = Hook((0, 0, 0), AXIS, unit(SIDE - UP))
         pre = turned.placed((0, 0, 0), Hc + AXIS * 4.0)
         through = flat.placed((DEPTH, 0, 0), Hc)
@@ -367,12 +384,13 @@ class RingWork(Stage):
         # behind the ring the throat turns up, and the yarn hand lays the strand over the hook, across the mouth
         # of the throat, and holds it down behind the ring on the far side of the hook
         self.run(5, hook=through)
-        S1 = np.array([Hc[0] - 14.0, rg.R - 10.0, -16.0])
+        S1 = np.array([Hc[0] - 13.0, rg.R - 3.0, -17.0])
         self.run(8, feed=S1, m1=1.0); say("in")
 
         # 2. yarn over: the strand drops into the throat
         C = self.ctrl()
         ex = C[-2] if len(C) > 1 else w.x[self.E].copy()
+        self.label = "yarn over"
         self.M1 = self.mouth()
         Lm = float(np.linalg.norm(self.M1 - ex))
         n = 12 if has0 else 13
@@ -381,6 +399,7 @@ class RingWork(Stage):
         self.run(8, hook=through.placed((0, 0, 0), through.tip + UP * 1.2 + AXIS * 2.5), b1=1.0); say("yo")
 
         # 3. pull up a loop: back through the ring, up to the working place, the loop moves onto the shaft
+        self.label = "pull up"
         out = flat.placed((rope.SLOT_BX, 0, 0), Hc + AXIS * 6.0)
         kw = dict(x0=self._x_over(out, w0)) if has0 else {}
         self.run(12, hook=out, c1=1.0, **kw); say("pulled")
@@ -395,6 +414,7 @@ class RingWork(Stage):
 
         # 4. yarn over. The hook, throat up, waits just behind the strand; the yarn hand brings the strand from
         # the front over the hook to the back, and the hook draws back so that it drops into the throat.
+        self.label = "yarn over 2"
         root = self.exit_point()
         lat = float((root - wp.world((SH, 0, 0))) @ SIDE)
         yp = wp.placed((0, 0, 0), wp.tip + SIDE * (lat - 4.8))
@@ -413,6 +433,7 @@ class RingWork(Stage):
 
         # 5. draw through: the loops slide over the head and lie down as the stitch; the hook comes back over it
         # the loops stay where they are; the hook draws back out of them, and they close as the head leaves
+        self.label = "pull through"
         back = SH - 4.2 + 5.5 + (GAP if has0 else 0.0)
         off = caught.placed((0, 0, 0), caught.tip + AXIS * back + UP * 2.0)
         kw = dict(x1=SH - 4.2 - back, d2=1.0)
@@ -424,6 +445,7 @@ class RingWork(Stage):
         self.calm(); say("settled")
 
         # 6. the stitch is finished: the fingers take it, the work turns, the new loop goes onto the shaft
+        self.label = "done"
         nxt = self.phi_for(g + 1)
         self.finish()
         ph = rg.phi0; rg.phi0 = nxt
