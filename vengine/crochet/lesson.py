@@ -233,7 +233,8 @@ def film(frames, F, out_dir, size=(540, 960), aa=2, workers=None, camera=None, l
     sub = []
     for fr in frames:
         g = fr.get("g", 0)
-        sub.append("Magic ring: chain 1" if g == 0 else "Single crochet %d of %d" % (min(g, stitches), stitches))
+        sub.append("Magic ring: close" if "ring_R" in fr else "Magic ring: chain 1" if g == 0
+                   else "Single crochet %d of %d" % (min(g, stitches), stitches))
     idx = list(range(0, len(frames), every))
     _JOB.update(scenes=sc, size=size, aa=aa, camera=camera, look=look, text=text, sub=sub, out=out_dir)
     with get_context("fork").Pool(workers or os.cpu_count()) as pool:
