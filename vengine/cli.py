@@ -8,10 +8,11 @@
   approve   EPISODE_DIR GATE [--note ..] record the owner's approval (topic|script|final)
   revoke    EPISODE_DIR GATE
   channels                              list channel profiles
-  yarn      grow|still ...              crochet-growth frames of a toy (vengine/yarn; `vengine yarn -h`)
+  toy       still SPEC.json OUT.png     look check of a yarn toy (vengine/toys)
+  crochet   lesson OUT.mp4 [--stitches 6] [--size 1080x1920] [--aa 2]   a hook and hands crochet (vengine/crochet)
+  crochet   show OUT.mp4 [--work DIR]   the edited tutorial: shots, captions, voice and music
   catalog   search|info|view CHANNEL ..   the channel's models (amigurumi.ai): find, facts, 3D viewer
-  catalog   pull EPISODE_DIR TOY_ID      spec, GLB, photo and a draft storyboard into the episode
-  build     STEP EPISODE_DIR [...]       build shorts (amigurumi): knit | still | events | video | audio | finish | all
+  catalog   pull EPISODE_DIR TOY_ID      spec, GLB, photo and facts into the episode
 """
 from __future__ import annotations
 
@@ -40,9 +41,29 @@ def _print_problems(probs: list[dict]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
-    if args[:1] == ["yarn"]:                     # its own parser: numba and amikit are needed only there
-        from .yarn.cli import main as yarn_main
-        return yarn_main(args[1:])
+    if args[:1] == ["toy"]:                      # their own parsers: numba and amikit are needed only there
+        ap = argparse.ArgumentParser(prog="vengine toy")
+        ap.add_argument("action", choices=["still"]); ap.add_argument("spec"); ap.add_argument("out")
+        ap.add_argument("--size", type=int, default=900); ap.add_argument("--views", default="front,34,back")
+        ap.add_argument("--rmax", type=int); ap.add_argument("--parts")
+        a = ap.parse_args(args[1:])
+        from .toys.toy import still
+        print(still(a.spec, a.out, a.size, a.views, a.rmax, a.parts))
+        return 0
+    if args[:1] == ["crochet"]:
+        ap = argparse.ArgumentParser(prog="vengine crochet")
+        ap.add_argument("action", choices=["lesson", "show"]); ap.add_argument("out")
+        ap.add_argument("--stitches", type=int, default=6); ap.add_argument("--size", default="1080x1920")
+        ap.add_argument("--aa", type=int, default=2); ap.add_argument("--work")
+        a = ap.parse_args(args[1:])
+        w, h = (int(v) for v in a.size.split("x"))
+        if a.action == "show":                   # the edited tutorial: shots, captions, voice and music
+            from .crochet import show
+            print(show.make(a.out, work=a.work, stitches=a.stitches, size=(w, h), aa=a.aa))
+            return 0
+        from .crochet import lesson
+        print(lesson.make(a.out, stitches=a.stitches, size=(w, h), aa=a.aa))
+        return 0
     ap = argparse.ArgumentParser(prog="vengine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -65,11 +86,6 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("target", help="channel id (search/info/view) or episode folder (pull)")
     p.add_argument("arg", nargs="?", default="", help="query (search) or toy id")
     p.add_argument("--n", type=int, default=12); p.add_argument("--json", action="store_true")
-    p.add_argument("--out")
-    p = sub.add_parser("build", help="build shorts: a toy crocheted on screen")
-    p.add_argument("step", choices=["knit", "still", "events", "video", "audio", "finish", "all", "check"])
-    p.add_argument("episode"); p.add_argument("--jobs", type=int); p.add_argument("--part")
-    p.add_argument("--at", default="0.8,3,8,12,16,18,21,26", help="still: seconds")
     p.add_argument("--out")
 
     a = ap.parse_args(argv)
@@ -188,27 +204,6 @@ def main(argv: list[str] | None = None) -> int:
         out = Path(a.out or f"{a.arg}.html")
         out.write_text(cat.viewer_html(info), encoding="utf-8")
         print(f"viewer: {out.resolve()}")
-        return 0
-
-    if a.cmd == "build":
-        from .build import knit as knit_mod, render
-        ep = Episode(Path(a.episode))
-        if a.step == "knit":
-            print(f"knit frames: {render.run_knit(ep, a.jobs)}")
-            return _print_problems(knit_mod.check(ep.path(render.KNIT_DIR)))
-        if a.step == "check":
-            return _print_problems(knit_mod.check(ep.path(render.KNIT_DIR), schema=False) + contracts.validate_episode(ep, ep.channel))
-        if a.step == "still":
-            print(render.still(ep, [float(v) for v in a.at.split(",")], Path(a.out) if a.out else None))
-            return 0
-        if a.step == "events":
-            print(render.write_events(ep)); return 0
-        if a.step == "video":
-            print(render.video(ep, a.part)); return 0
-        if a.step == "audio":
-            print(render.music(ep)); return 0
-        res = render.finish(ep) if a.step == "finish" else render.run_all(ep, a.jobs)
-        print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0
 
     if a.cmd in ("approve", "revoke"):

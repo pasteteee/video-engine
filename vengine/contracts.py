@@ -53,9 +53,6 @@ def validate_episode(ep: Episode, channel: dict | None = None) -> list[dict]:
         docs[schema] = obj
         probs += validate_obj(schema, obj, rel)
     probs += cross_check(docs, ep, channel)
-    if "storyboard" in docs:
-        from .build.storyboard import check as check_storyboard
-        probs += check_storyboard(docs["storyboard"], ep, docs.get("knit_plan"))
     return probs
 
 

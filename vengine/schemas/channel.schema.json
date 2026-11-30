@@ -110,7 +110,7 @@
         },
         "fonts": {
           "type": "object",
-          "description": "Font names; for build_short the files: display, bold, semibold (relative to dir)"
+          "description": "Font names; for crochet_lesson the files: display, bold, semibold (relative to dir)"
         }
       }
     },
@@ -211,98 +211,10 @@
     "format": {
       "enum": [
         "documentary",
-        "build_short"
+        "crochet_lesson"
       ],
       "default": "documentary",
-      "description": "documentary: narrated long video (realstory). build_short: a vertical short where a toy is crocheted stitch by stitch, no narration (amigurumi)."
-    },
-    "build": {
-      "type": "object",
-      "description": "build_short only: how the knit is rendered and how the short is cut",
-      "required": [
-        "knit"
-      ],
-      "properties": {
-        "knit": {
-          "type": "object",
-          "required": [
-            "renderer"
-          ],
-          "properties": {
-            "renderer": {
-              "type": "string",
-              "description": "'auto' (yarn when installed, else crochetsim), 'crochetsim', 'yarn' (python -m vengine yarn grow) or 'command'"
-            },
-            "command": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "renderer=command: argv with {spec} {out} {dur} {reveal} {size} {part}"
-            },
-            "src": {
-              "type": "string",
-              "description": "Folder with the crochetsim package (env CROCHETSIM_SRC wins)"
-            },
-            "amikit": {
-              "type": "string",
-              "description": "Folder that holds the amikit package (env AMIKIT wins)"
-            },
-            "params": {
-              "type": "object",
-              "description": "Flags for the renderer, flat or per renderer {crochetsim: {...}, yarn: {...}}"
-            },
-            "smooth": {
-              "description": "Temporal blend [prev, this, next], flat or per renderer; [0,1,0] = off",
-              "oneOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "number"
-                  },
-                  "minItems": 3,
-                  "maxItems": 3
-                },
-                {
-                  "type": "object",
-                  "additionalProperties": {
-                    "type": "array",
-                    "items": {
-                      "type": "number"
-                    },
-                    "minItems": 3,
-                    "maxItems": 3
-                  }
-                }
-              ]
-            }
-          }
-        },
-        "fps": {
-          "type": "integer",
-          "default": 30
-        },
-        "size": {
-          "type": "string",
-          "pattern": "^\\d+x\\d+$",
-          "default": "1080x1920"
-        },
-        "timing": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "number"
-          },
-          "description": "Default section lengths in seconds: hook, grow, done, real, cta; beat"
-        },
-        "cta": {
-          "type": "object",
-          "description": "Default call to action: lines, button, chip"
-        },
-        "music": {
-          "type": "object",
-          "description": "Built-in synth: bpm, key, style"
-        }
-      }
+      "description": "documentary: narrated long video (realstory). crochet_lesson: a hook and two hands crochet on screen, stitch by stitch, no narration (amigurumi; vengine/crochet)."
     },
     "catalog": {
       "type": "object",
@@ -326,6 +238,24 @@
           "type": "string"
         }
       }
+    },
+    "lesson": {
+      "type": "object",
+      "description": "crochet_lesson only: what the lesson film shows",
+      "properties": {
+        "stitches": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "single crochets worked into the ring"
+        },
+        "size": {
+          "type": "string",
+          "pattern": "^[0-9]+x[0-9]+$"
+        },
+        "fps": {
+          "type": "integer"
+        }
+      }
     }
   },
   "allOf": [
@@ -333,18 +263,14 @@
       "if": {
         "properties": {
           "format": {
-            "const": "build_short"
+            "const": "crochet_lesson"
           }
         },
         "required": [
           "format"
         ]
       },
-      "then": {
-        "required": [
-          "build"
-        ]
-      },
+      "then": {},
       "else": {
         "required": [
           "voice",

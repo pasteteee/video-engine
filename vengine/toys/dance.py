@@ -97,7 +97,7 @@ class Dancer:
         self.piece_of = np.zeros(len(X), np.int32)
         for k, p in enumerate(self.pieces):
             self.piece_of[p['start']:p['end']] = k
-        # hidden core (as in grow.py): the same yarn pushed inwards, a little darker
+        # hidden core (as when it was grown): the same yarn pushed inwards, a little darker
         self.core = []
         if core > 0:
             for k, p in enumerate(self.pieces):

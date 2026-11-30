@@ -1,6 +1,6 @@
 """Story Shorts engine: yarn toys and crocheted props acting in a photographed set.
 
-* Actors are Dancers (vengine.yarn.dance) posed every frame from a script: walk, hop, squash and stretch, head turns,
+* Actors are Dancers (vengine.toys.dance) posed every frame from a script: walk, hop, squash and stretch, head turns,
   arms that aim at a point and bend at the elbow (a smooth curl, not a rigid stick), legs, ears, eyes that pop or
   blink, props held in a hand or coming out of a mouth.
 * One 3D camera per moment (wide, close-up, push-in, shake); the background photo is cropped to match it.
@@ -21,8 +21,8 @@ os.environ.setdefault('AMIKIT', '/home/user')
 import numpy as np  # noqa: E402
 from PIL import Image, ImageFilter  # noqa: E402
 
-from vengine.yarn.dance import Dancer, Stage, rot  # noqa: E402
-from vengine.yarn.render import Camera, look_at  # noqa: E402
+from vengine.toys.dance import Dancer, Stage, rot  # noqa: E402
+from vengine.toys.render import Camera, look_at  # noqa: E402
 
 ROOT = '/home/user/video-engine/channels/amigurumi'
 OUTW, OUTH = 1080, 1920
@@ -239,7 +239,7 @@ class LiveStage(Stage):
 
     def pose_actors(self, params):
         """params: per actor a P dict.  Returns X, D, Q, details, spheres and per-actor transforms."""
-        from vengine.yarn.details import Details
+        from vengine.toys.details import Details
         X = np.empty_like(self.Xrest)
         D = np.empty_like(self.Drest)
         Q = np.empty_like(self.Q0)

@@ -61,14 +61,12 @@ def test_info_without_package_uses_card_and_unknown_fails():
         c.info("nope")
 
 
-def test_pull_into_episode_drafts_a_valid_storyboard(tmp_path):
-    ep = Episode.init(tmp_path / "goat", "amigurumi", "goat", "build_short")
+def test_pull_into_episode(tmp_path):
+    ep = Episode.init(tmp_path / "goat", "amigurumi", "goat", "crochet_lesson")
     info = cat.Catalog(CFG, fake_get).pull("goat-sweater-2027", ep.folder)
     assert (ep.folder / "02_research/toy.json").exists() and (ep.folder / "02_research/model.glb").read_bytes() == b"glTF"
-    sb = json.loads((ep.folder / "04_shots/storyboard.json").read_text())
-    assert sb["toy"]["stats"] == {"size_cm": 14, "hours": 4, "yarn_m": 120, "yarn_weight": "DK"}
-    assert sb["photos"]["hook"] == info["local"]["photo"]
-    assert not contracts.validate_obj("storyboard", sb)
+    assert (ep.folder / info["local"]["photo"]).exists()
+    assert json.loads((ep.folder / "02_research/toy_info.json").read_text())["title"] == info["title"]
 
 
 def test_cli_catalog(tmp_path, monkeypatch, capsys):
@@ -80,7 +78,7 @@ def test_cli_catalog(tmp_path, monkeypatch, capsys):
     out = tmp_path / "v.html"
     assert main(["catalog", "view", "amigurumi", "goat-sweater-2027", "--out", str(out)]) == 0
     assert "model-viewer" in out.read_text()
-    ep = Episode.init(tmp_path / "g", "amigurumi", "g", "build_short")
+    ep = Episode.init(tmp_path / "g", "amigurumi", "g", "crochet_lesson")
     assert main(["catalog", "pull", str(ep.folder), "goat-sweater-2027"]) == 0
 
 

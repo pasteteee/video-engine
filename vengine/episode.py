@@ -28,19 +28,16 @@ STAGES: list[Stage] = [
     Stage("qa", "rs-qa", "07_qa/qa_report.json", "qa_report", gate="final"),
     Stage("publish", "rs-publisher", "08_publish/publish.json", "publish"),
 ]
-# A build short (amigurumi channel): no narration. The toy is crocheted stitch by stitch on screen, captions and
-# music come from the knit plan. See vengine/build/ and channels/amigurumi/.
-BUILD_STAGES: list[Stage] = [
+# A crochet lesson (amigurumi channel): no narration. A hook and two hands crochet on screen (vengine/crochet).
+LESSON_STAGES: list[Stage] = [
     Stage("topic", "rs-topics", "01_topic/topic_card.json", "topic_card", gate="topic"),
-    Stage("storyboard", "rs-build", "04_shots/storyboard.json", "storyboard", gate="script"),
-    Stage("knit", "rs-build", "06_render/knit/plan.json", "knit_plan"),
-    Stage("render", "rs-build", "06_render/main.mp4", None),
+    Stage("render", "rs-render", "06_render/main.mp4", None),
     Stage("qa", "rs-qa", "07_qa/qa_report.json", "qa_report", gate="final"),
     Stage("publish", "rs-publisher", "08_publish/publish.json", "publish"),
 ]
-FORMATS: dict[str, list[Stage]] = {"documentary": STAGES, "build_short": BUILD_STAGES}
+FORMATS: dict[str, list[Stage]] = {"documentary": STAGES, "crochet_lesson": LESSON_STAGES}
 
-STAGE_BY_KEY = {s.key: s for s in STAGES + BUILD_STAGES}
+STAGE_BY_KEY = {s.key: s for s in STAGES + LESSON_STAGES}
 GATES = list(dict.fromkeys(s.gate for st in FORMATS.values() for s in st if s.gate))
 
 # Secondary files each stage also writes (checked by `validate`, not by `status`).
@@ -53,8 +50,7 @@ SUBDIRS = [
     "01_topic", "02_research/raw", "02_research/media", "03_script", "04_shots",
     "05_voice/lines", "06_render/shorts", "06_render/thumb", "07_qa/frames", "08_publish",
 ]
-BUILD_SUBDIRS = ["01_topic", "02_research/media", "04_shots", "06_render/knit", "06_render/upload", "07_qa/frames",
-                 "08_publish"]
+LESSON_SUBDIRS = ["01_topic", "02_research/media", "06_render/upload", "07_qa/frames", "08_publish"]
 
 
 def stages_for(fmt: str | None) -> list[Stage]:
@@ -102,7 +98,7 @@ class Episode:
     @classmethod
     def init(cls, folder: Path, channel_id: str, slug: str, fmt: str = "documentary") -> "Episode":
         ep = cls(folder)
-        for d in (BUILD_SUBDIRS if fmt == "build_short" else SUBDIRS):
+        for d in (LESSON_SUBDIRS if fmt == "crochet_lesson" else SUBDIRS):
             (ep.folder / d).mkdir(parents=True, exist_ok=True)
         if not ep.state_path.exists():
             ep.save_state({"channel": channel_id, "slug": slug, "format": fmt, "created": _now(), "approvals": {}})
