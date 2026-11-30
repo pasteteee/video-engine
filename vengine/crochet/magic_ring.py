@@ -214,3 +214,36 @@ def home(st, anchor, lift=5.0, frames=12, pull=0.2):
     h = Hook(st.hook.tip, AXIS, (0, 1, 0)).placed(tuple(SLOT_B), np.asarray(anchor, float) + np.array([0.0, lift, 0.0]))
     st.go(frames, hook=h)
     w.feed['pull'] = keep
+
+
+def hold_eye_loop(st, legs=5):
+    """Fingers hold the legs of the loop that hangs in the throat."""
+    w = st.w; e = st.eye
+    pins = []
+    if e is None:
+        return pins
+    for i in (e - legs, e + legs):
+        if 0 < i < w.n - 2 and i not in w.grips:
+            w.grips[i] = w.x[i].copy()
+            pins.append(i)
+    return pins
+
+
+def single_crochet(st, P, rise=6.0, log=None):
+    """One single crochet into the ring at P. Starts and ends with one loop held in the throat."""
+    say = log or (lambda *_: None)
+    st.go(8, feed=F_HIGH)
+    h = Hook(st.hook.tip, AXIS, (0, 1, 0)).placed((13.0, 0, 0), P)
+    pre = h.placed((0, 0, 0), h.tip + AXIS * 15.0)
+    st.go(10, hook=pre); say('pre')
+    pins = hold_eye_loop(st)
+    st.release()
+    st.go(16, hook=h); say('in')
+    pull_up(st, P); say('pulled')
+    top = raise_loop(st, rise=rise); say('raised')
+    pins += hold_loops(st)
+    knot = np.mean([st.w.x[i] for i in pins], axis=0)
+    yarn_over(st, top[1] + 1); say('yo')
+    draw_through(st); say('through')
+    let_go(st, pins)
+    home(st, knot); say('home')
