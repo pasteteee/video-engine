@@ -184,3 +184,33 @@ def snug(st, shaft=11.0, lift=4.5, frames=14, pull=0.25):
     st.go(6)
     w.feed['pull'] = keep
     return B
+
+
+def hold_loops(st, below=3):
+    """The left hand's fingers hold the work just under the hook: the legs of every loop on the shaft are pinned
+    where they are. Returns the pinned links (give them to let_go)."""
+    from .moves import wraps
+    w = st.w
+    pins = []
+    for a, b, _, _ in wraps(w, st.hook):
+        for i in (a - below, b + below):
+            if 0 < i < w.n - 2 and i not in w.grips:
+                w.grips[i] = w.x[i].copy()
+                pins.append(i)
+    return pins
+
+
+def let_go(st, pins):
+    for i in pins:
+        st.w.grips.pop(i, None)
+
+
+def home(st, anchor, lift=5.0, frames=12, pull=0.2):
+    """After a stitch: carry the new loop (held in the throat) back down to just above the stitch while the yarn
+    hand takes up the slack."""
+    w = st.w
+    keep = w.feed['pull']
+    w.feed['pull'] = pull
+    h = Hook(st.hook.tip, AXIS, (0, 1, 0)).placed(tuple(SLOT_B), np.asarray(anchor, float) + np.array([0.0, lift, 0.0]))
+    st.go(frames, hook=h)
+    w.feed['pull'] = keep
