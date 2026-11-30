@@ -201,9 +201,12 @@ _JOB = {}
 def _render_one(i):
     from PIL import Image
     j = _JOB
+    if os.path.exists(os.path.join(j["out"], "%05d.png" % i)):      # a render that was cut short goes on from here
+        return i
     img = Image.fromarray(picture(j["scenes"][i], j["size"], j["aa"], j["camera"], j["look"]))
     img = caption(img, j["text"][i], j["sub"][i])
-    img.save(os.path.join(j["out"], "%05d.png" % i))
+    tmp = os.path.join(j["out"], "%05d.tmp.png" % i)
+    img.save(tmp); os.replace(tmp, os.path.join(j["out"], "%05d.png" % i))
     return i
 
 
