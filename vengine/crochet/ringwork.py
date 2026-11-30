@@ -31,6 +31,19 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+def on_line(pts, lengths):
+    """Points along the polyline `pts` at the given distances from its start (the last piece runs on)."""
+    pts = np.asarray(pts, float)
+    seg = np.linalg.norm(np.diff(pts, axis=0), axis=1)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    out = []
+    for t in lengths:
+        t = float(min(t, cum[-1]))
+        k = int(min(np.searchsorted(cum, t, side="right") - 1, len(seg) - 1))
+        out.append(pts[k] + (pts[k + 1] - pts[k]) * ((t - cum[k]) / max(seg[k], 1e-9)))
+    return np.array(out)
+
+
 class RingWork(Stage):
     def __init__(self, R=12.0, a=8.6, fps=30, sub=6, strength=0.55):
         self.rg = Ring(R, a)
@@ -43,10 +56,13 @@ class RingWork(Stage):
         wc = rg.hole(0) - 7.5
         ww = np.linspace(wc, wc + 2 * np.pi * R, 90)
         fr = (ww - wc) / (2 * np.pi * R)
-        ring = np.array([rg.W(q, 0.0, -3.1 * smooth((f - 0.8) / 0.2)) for q, f in zip(ww, fr)])
+        ring = np.array([rg.W(q, 0.0, 1.6 * (1 - smooth(f / 0.06)) - 3.1 * smooth((f - 0.9) / 0.1)) for q, f in zip(ww, fr)])
         t1 = ring[0]
         tan = unit(ring[1] - ring[0])
-        tail = [t1 - tan * 30 + np.array([4.0, -6.0, 0.0]), t1 - tan * 10]
+        rad = unit(np.array([t1[0], t1[1], 0.0]))
+        # the tail leaves the ring outwards and to the front, clear of the hook all the way round
+        tail = [t1 - tan * 5 + rad * 12 + np.array([9.0, -16.0, 9.0]), t1 - tan * 5 + rad * 9 + np.array([0.0, 0.0, 5.0]),
+                t1 - tan * 3.5 + rad * 3.5 + np.array([0.0, 0.0, 1.5])]
         S0 = np.array([-12.0, R + 24.0, -12.0])
         w.lay(np.vstack([tail, ring, [S0]]))
         n = w.n
@@ -70,7 +86,7 @@ class RingWork(Stage):
         for i in range(iE + 1):
             self._hold(i)
         self.p = dict(open=0.0, has0=False, lift0=1.0, s0=1.0, x0=SH, n1=False, b1=0.0, lift1=0.0, s1=0.0, x1=SH,
-                      n2=False, b2=0.0, lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0)
+                      n2=False, b2=0.0, lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0, m1=0.0)
         self.len1 = None; self.len2 = None
         self.info = dict(iB=iE, ring_r=R, log=[])
         self._fabric()
@@ -176,6 +192,11 @@ class RingWork(Stage):
         if p["has0"]:
             b = smooth(p["b1"]) if p["n1"] else 0.0
             P.append(self.way_out(g) * (1 - b) + pre[0] * b); pre = pre[1:]
+        if p["m1"] > 0.0 and not p["n1"]:
+            # the yarn hand has laid the strand over the hook, across the mouth of the throat
+            M = self.mouth()
+            on = P[-1] + unit(S - P[-1]) * float(np.linalg.norm(M - P[-1]))
+            P.append(on * (1 - smooth(p["m1"])) + M * smooth(p["m1"]))
         if p["n1"]:
             loop = self._live(rg.Wn(rg.leg(g)), p["lift1"], p["s1"], p["x1"], p["open"])
             seg = np.vstack([pre, loop, post[:1]])
@@ -195,7 +216,7 @@ class RingWork(Stage):
                 seg = st_ * (1 - t) + seg * t
             b = smooth(p["b1"])
             if b < 1.0:
-                seg = on_strand(P[-1], S, self.len1) * (1 - b) + seg * b
+                seg = on_line([P[-1], self.M1, S], self.len1) * (1 - b) + seg * b
             P += list(seg)
         if p["n2"]:
             loop = self._live(rg.Wn(rg.top(g)), p["lift2"], p["s2"], p["x2"], 0.0, True, p["d2"])
@@ -207,6 +228,10 @@ class RingWork(Stage):
                 seg = on_strand(P[-1], S, self.len2) * (1 - b) + seg * b
             P += list(seg)
         return np.array(P)
+
+    def mouth(self):
+        """Just above the mouth of the throat: where a strand laid over the hook lies before it drops in."""
+        return self.hook.world(np.array([rope.SLOT_MX + 0.3, rope.SLOT_MY + 1.0, 0.0]))
 
     def exit_point(self):
         return self.ctrl()[-1]
@@ -339,14 +364,17 @@ class RingWork(Stage):
         self.run(14, hook=pre, **kw); say("ready")
         kw = dict(x0=self._x_over(through, w0)) if has0 else {}
         self.run(10, hook=turned.placed((DEPTH, 0, 0), Hc), **kw)
-        # behind the ring the throat turns up, and the yarn hand lays the strand across it
-        ex = self.exit_point()
-        M = through.world(np.array([rope.SLOT_MX + 0.3, rope.SLOT_MY + 1.0, 0.0]))
-        S1 = ex + unit(M - ex) * (np.linalg.norm(M - ex) + 22.0)
-        self.run(6, hook=through, feed=S1); say("in")
+        # behind the ring the throat turns up, and the yarn hand lays the strand over the hook, across the mouth
+        # of the throat, and holds it down behind the ring on the far side of the hook
+        self.run(5, hook=through)
+        S1 = np.array([Hc[0] - 14.0, rg.R - 10.0, -16.0])
+        self.run(8, feed=S1, m1=1.0); say("in")
 
         # 2. yarn over: the strand drops into the throat
-        Lm = float(np.linalg.norm(M - ex))
+        C = self.ctrl()
+        ex = C[-2] if len(C) > 1 else w.x[self.E].copy()
+        self.M1 = self.mouth()
+        Lm = float(np.linalg.norm(self.M1 - ex))
         n = 12 if has0 else 13
         self.len1 = np.maximum(Lm + (np.arange(n) - (n - 6)) * 1.1, 0.25 * (np.arange(n) + 1))
         p["n1"] = True; p["b1"] = 0.0; p["lift1"] = 0.0; p["s1"] = 0.0
@@ -420,4 +448,4 @@ class RingWork(Stage):
         self._fabric()
         self.g += 1
         p.update(open=0.0, has0=True, lift0=0.0, s0=0.0, x0=SH, n1=False, n2=False, b1=0.0, b2=0.0, lift1=0.0, s1=0.0, x1=SH,
-                 lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0)
+                 lift2=0.0, s2=0.0, x2=SH, d2=0.0, c1=0.0, m1=0.0)
