@@ -46,8 +46,9 @@ def on_line(pts, lengths):
 
 
 class RingWork(Stage):
-    def __init__(self, R=12.0, a=8.6, fps=30, sub=6, strength=0.55):
+    def __init__(self, R=20.0, a=8.6, fps=30, sub=6, strength=0.55):
         self.rg = Ring(R, a)
+        self.R0 = float(R)                  # the ring as it is laid; closing it makes rg.R smaller
         rg = self.rg
         w = World()
         self.g = 0
@@ -84,6 +85,8 @@ class RingWork(Stage):
         self.goal = None
         self.far = 2.5
         self.fab = {}                       # link -> (radius, angle - phi0, z): finished work, turned by the fingers
+        self.stitch_of = {}                 # link -> the stitch it was finished in
+        self.closing = None                 # set while the tail is pulled: the finished work follows the ring
         for i in range(iE + 1):
             self._hold(i)
         self.p = dict(open=0.0, has0=False, lift0=1.0, s0=1.0, x0=SH, n1=False, b1=0.0, lift1=0.0, s1=0.0, x1=SH,
@@ -105,6 +108,8 @@ class RingWork(Stage):
         self.fab[i] = (float(np.hypot(p[0], p[1])), float(np.arctan2(p[1], p[0]) - self.rg.phi0), float(p[2]))
 
     def _fabric(self):
+        if self.closing is not None:
+            return self._closed()
         ph = self.rg.phi0
         g = self.w.grips
         for i, (rho, al, z) in self.fab.items():
@@ -328,7 +333,10 @@ class RingWork(Stage):
 
     def snap(self):
         super().snap()
-        self.frames[-1].update(S=self.S.copy(), C=self.last.copy(), E=self.E, phi0=self.rg.phi0, g=self.g)
+        self.frames[-1].update(S=self.S.copy(), C=self.last.copy(), E=self.E, phi0=self.rg.phi0, g=self.g, R=self.R0)
+        if self.closing is not None:
+            self.frames[-1].update(pinch=self.pinch.copy(), pinch_dir=self.pinch_dir.copy(), grab=self.grab,
+                                   ring_R=self.rg.R)
 
     def rest(self, frames):
         self.run(frames)
@@ -464,6 +472,161 @@ class RingWork(Stage):
         self.run(5, lift0=1.0)
         self.run(8, hook=wp2, s0=1.0); say("rest")
 
+    # ------------------------------------------------------------------------------------- closing the ring
+    def _tail(self, R=None, direction=None):
+        """The tail from where it leaves the ring (the crossing): first on along the ring strand, then round to
+        `direction`. Returns points along it and their arc lengths."""
+        rg = self.rg; c = self.closing
+        X = rg.W(c["wc"], 0.0, 1.6)
+        tng = unit(rg.W(c["wc"] - 0.5, 0.0, 1.6) - X)
+        d = unit(direction)
+        b = 4.0
+        tt = np.linspace(0.0, 1.0, 14)[:, None]
+        A, B, C = X, X + tng * b, X + tng * b + d * b
+        bend = (1 - tt) ** 2 * A + 2 * tt * (1 - tt) * B + tt ** 2 * C
+        far = C[None] + d[None] * np.arange(0.5, 140.0, 0.5)[:, None]
+        P = np.vstack([bend, far])
+        return P, np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+
+    @staticmethod
+    def _across(s, L):
+        """How far to the front (+) or the back (-) the ring strand lies, s mm back from where the first stitch
+        takes it, on a ring of circumference L: its last stretch passes behind the tail, its first in front."""
+        return 1.6 * (1 - smooth((L - s) / 7.5)) - 3.1 * smooth((12.5 - s) / 12.5)
+
+    def begin_close(self):
+        """Take the finished work as it lies into the measure of the ring (w, u, o), so that it can follow the
+        ring as the tail is pulled."""
+        rg = self.rg; w = self.w; R0 = rg.R0
+        iB = self.info["iB"]
+        L0 = 2 * np.pi * R0
+        wc = rg.hole(0) - 7.5
+        x = w.x
+        pol = lambda p: ((float(np.arctan2(p[1], p[0])) - rg.phi0) * R0, float(np.hypot(p[0], p[1])) - R0, float(p[2]))
+        st = {}
+        for i, g in self.stitch_of.items():
+            ww, u, o = pol(x[i])
+            ww += L0 * np.round((rg.hole(g) - ww) / L0)
+            st[i] = (ww, u, o)
+        for i in range(iB + 1, self.E + 1):          # (links of the first stitch held before stitch_of was kept)
+            if i not in st:
+                ww, u, o = pol(x[i]); ww += L0 * np.round((rg.hole(0) - ww) / L0); st[i] = (ww, u, o)
+        # the ring strand, by how far back along it each link is from where the first stitch takes it
+        ang = np.unwrap([np.arctan2(x[i][1], x[i][0]) for i in range(iB, -1, -1)])[::-1]
+        turned = (ang[iB] - ang) * R0                 # arc of the ring gone round
+        on = np.array([abs(float(np.hypot(x[i][0], x[i][1])) - R0) < 2.5 and turned[i] <= L0 for i in range(iB + 1)])
+        ic = int(np.argmax(on))                       # first link that lies on the ring
+        s = turned.copy()
+        for i in range(ic - 1, -1, -1):               # the tail: on along the yarn
+            s[i] = s[i + 1] + float(np.linalg.norm(x[i + 1] - x[i]))
+        wc = pol(x[iB])[0] - L0                       # where the ring crosses itself, in the measure of the work
+        wc += L0 * np.round((rg.hole(0) - 7.5 - wc) / L0)
+        ring = {}
+        for i in range(iB + 1):
+            _, u, o = pol(x[i])
+            if i >= ic:
+                ring[i] = (float(s[i]), u, o - self._across(s[i], L0))
+            else:
+                ring[i] = (float(s[i]), 0.0, 0.0)
+        ids = sorted(st)
+        a0 = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(x[ids], axis=0), axis=1))])
+        self.closing = dict(st=st, ring=ring, ic=ic, wc=wc, L0=L0, c=0.0, dir0=None, dir1=None, res={}, ids=ids,
+                            frac=a0 / a0[-1])
+        c = self.closing
+        tip = x[0].copy()
+        X = rg.W(wc, 0.0, 1.6)
+        c["dir0"] = unit(tip - X)
+        c["dir"] = c["dir0"].copy()
+        P, a = self._tail(direction=c["dir0"])
+        for i in range(ic):
+            t_ = s[i] - L0
+            c["res"][i] = x[i] - np.array([np.interp(t_, a, P[:, k]) for k in range(3)])
+        rg.wa = rg.ptop(self.g - 1)                   # the stitch on the hook stays where it is
+        self._fabric()
+
+    def _closed(self):
+        rg = self.rg; c = self.closing; g = self.w.grips
+        # the stitches follow the ring; along them the yarn evens itself out, so no stretch of it is longer
+        # or shorter than the rest
+        ids = c["ids"]
+        Q = np.array([rg.W(*c["st"][i]) for i in ids])
+        a_ = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
+        at = c["frac"] * a_[-1]
+        Q = np.stack([np.interp(at, a_, Q[:, k]) for k in range(3)], 1)
+        for i, q in zip(ids, Q):
+            g[i] = q
+        L = 2 * np.pi * rg.R
+        P, a = self._tail(direction=c["dir"])
+        keep = 1.0 - smooth(c["c"] / 0.25)            # the tail straightens as soon as it is pulled
+        zax = np.array([0.0, 0.0, 1.0])
+        for i, (s, du, do) in c["ring"].items():
+            if s <= L:
+                g[i] = rg.W(c["wc"] - s, du, self._across(s, L) + do)
+            else:
+                t_ = s - L
+                q = np.array([np.interp(t_, a, P[:, k]) for k in range(3)])
+                if i in c["res"]:
+                    q = q + c["res"][i] * keep
+                else:
+                    f = 1.0 - smooth(t_ / 4.0)
+                    X = rg.W(c["wc"], 0.0, 0.0)
+                    q = q + (unit(rg.W(c["wc"], 1.0, 0.0) - X) * du + zax * do) * f
+                g[i] = q
+        s_tip = c["ring"][0][0]
+        t_ = max(s_tip - L - 3.0, 0.0)
+        self.pinch = np.array([np.interp(t_, a, P[:, k]) for k in range(3)])
+        self.pinch_dir = unit(np.array([np.interp(t_ + 1.0, a, P[:, k]) for k in range(3)]) - self.pinch)
+
+    def close(self, reach=20, pull=90, gap=4.0):
+        """Close the ring: the left hand lets go of the work, takes the tail and pulls it. The ring strand runs
+        out through the stitches into the tail and the stitches come round into a circle."""
+        rg = self.rg
+        self.label = "close"
+        self.begin_close()
+        c = self.closing
+        R1 = (self.g * rg.a - c["wc"] + gap) / (2 * np.pi)
+        self.grab = 0.0
+        # the hand comes to the tail: thumb and middle finger at its end, the yarn finger beside it
+        off = np.array([-32.0, 40.0, -12.0])
+        self._close_run(reach, grab=1.0, feed=self.pinch + off)
+        # ... and pulls: outwards from where the ring will be closed, and to the front
+        R0 = rg.R
+        rg.R = R1
+        X1 = rg.W(c["wc"], 0.0, 1.6)
+        on = rg.W(c["wc"] + 1.0, 0.0, 1.6) - X1; out = rg.W(c["wc"], 1.0, 1.6) - X1
+        rg.R = R0
+        on[2] = 0.0; out[2] = 0.0
+        c["dir1"] = unit(0.75 * unit(on) + 0.25 * unit(out) + np.array([0.0, 0.0, 0.6]))
+        up = self.hook.placed((0, 0, 0), self.hook.tip + UP * 1.2)     # the stitch under the hook leans back: room for it
+        self._close_run(pull, R=R1, off=off, hook=up)
+        self.calm(1.0, 10)
+
+    def _close_run(self, frames, R=None, grab=None, feed=None, off=None, hook=None):
+        w = self.w; rg = self.rg; c = self.closing
+        h0 = self.hook.copy()
+        R0 = rg.R; g0 = self.grab; f0 = self.S.copy()
+        total = frames * self.sub
+        for k in range(total):
+            s = ease((k + 1) / total)
+            if R is not None:
+                rg.R = R0 * (1 - s) + R * s
+                c["c"] = s
+                c["dir"] = unit(c["dir0"] * (1 - smooth(s / 0.5)) + c["dir1"] * smooth(s / 0.5))
+            if grab is not None:
+                self.grab = g0 * (1 - s) + grab * s
+            self._fabric()
+            if feed is not None:
+                self.S = f0 * (1 - s) + np.asarray(feed, float) * s
+            if off is not None:
+                self.S = self.pinch + off
+            if hook is not None:
+                self.hook = blend(h0, hook, s)
+            w.set_hook(self.hook.H())
+            self._lead()
+            w.step()
+            if (k + 1) % self.sub == 0 and self.record:
+                self.snap()
+
     def finish(self):
         """Hand the finished stitch to the fingers: everything up to the loop that is still in the throat. That
         loop is the working loop of the next stitch."""
@@ -473,6 +636,7 @@ class RingWork(Stage):
         m = int(head.length / w.d)
         for i in range(self.E + 1, self.E + m + 1):
             self._hold(i)
+            self.stitch_of[i] = self.g
         self.E = self.E + m
         self._fabric()
         self.g += 1

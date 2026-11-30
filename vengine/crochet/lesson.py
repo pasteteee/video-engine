@@ -24,6 +24,7 @@ CAPTIONS = {
     "yarn over 2": "Yarn over again",
     "pull through": "Pull through",
     "done": "",
+    "close": "Pull the tail to close the ring",
 }
 
 
@@ -36,7 +37,7 @@ def _hook_dir(H, local):
 
 
 class Hands:
-    def __init__(self, R=12.0, scale=SCALE):
+    def __init__(self, R=20.0, scale=SCALE):
         self.R = R; self.k = scale
         # the right hand, once and for all, on a hook lying along +x with its throat up
         r = hands.Hand(False, scale)
@@ -76,22 +77,33 @@ class Hands:
         fall = 0.6 * np.maximum(0.0, d[near] - 3.0)
         return float(max(r, (held[near, 2] + r - fall).max())), float(min(-r, (held[near, 2] - r + fall).min()))
 
-    def left_at(self, x, E, S, toF, toC):
+    def left_at(self, x, E, S, toF, toC, fr=None):
         """The left hand for one frame: thumb in front of the work, middle finger behind it, the working yarn
         over the index finger (S: where the strand bends; toC, toF: unit vectors along it to the work and on).
         The hand shifts and turns a little from its home to follow the yarn finger; its skin keeps clear of the
         yarn round it."""
         l = self.left
         zf, zb = self.grip(x, E)
+        pin = self.pin; front = np.array([0.0, 0.0, 1.0])
+        a = float(fr.get("grab", 0.0)) if fr is not None else 0.0
+        if a > 0.0:
+            # closing the ring: thumb and middle finger leave the work and take the end of the tail
+            a = a * a * (3 - 2 * a)
+            pin = self.pin * (1 - a) + fr["pinch"] * a
+            zf = zf * (1 - a) + 1.5 * a; zb = zb * (1 - a) - 1.5 * a
+            d = fr["pinch_dir"]
+            n = front - d * (front @ d)
+            if np.linalg.norm(n) > 0.2:
+                front = unit(front * (1 - a) + unit(n) * a)
         inside = unit(toF + toC)                       # the finger lies in the bend of the strand
         c = float(np.clip(toF @ toC, -0.999, 0.999))
         far = min(FILLET / max(np.sqrt((1 - c) / 2.0), 0.3), 3.0 * FILLET)
         held = x[:E + 1]
-        near = held[np.linalg.norm(held - self.pin, axis=1) < 20.0][::3]
+        near = held[np.linalg.norm(held - pin, axis=1) < 20.0][::3]
         free = x[E + 1:]
         near2 = free[np.linalg.norm(free - S, axis=1) < 26.0][::3]
-        m = l.fit({"thumb": (self.pin + np.array([0.0, 0.0, zf + 0.5]), "pad", {"facing": (0, 0, -1)}),
-                   "middle": (self.pin + np.array([0.0, 0.0, zb - 0.5]), "pad"),
+        m = l.fit({"thumb": (pin + front * (zf + 0.5), "pad", {"facing": tuple(-front)}),
+                   "middle": (pin + front * (zb - 0.5), "pad"),
                    "index": (S + inside * far, "centre", {"across": [toC, toF]})}, home=self.home,
                   avoid=(np.vstack([near, near2]), 1.5 - 0.2, 4.0))
         return l.copy(), m
@@ -102,13 +114,13 @@ def strand_dirs(fr, F):
     return unit(fr["C"] - fr["S"]), unit(F - fr["S"])
 
 
-def pose_hands(frames, F, R=12.0, sigma=0.0):
+def pose_hands(frames, F, R=20.0, sigma=0.0):
     """Hands for every frame: lists of (left, right). The solved poses are lightly smoothed in time."""
     hs = Hands(R)
     L = []; miss = []
     for fr in frames:
         toC, toF = strand_dirs(fr, F)
-        l, m = hs.left_at(fr["x"], fr["E"], fr["S"], toF, toC)
+        l, m = hs.left_at(fr["x"], fr["E"], fr["S"], toF, toC, fr)
         L.append(l); miss.append(m)
     if sigma > 0 and len(L) > 4:
         k = int(3 * sigma) + 1
@@ -145,7 +157,7 @@ def hand_gap(frame, pair, r=1.5, ksm=2.5):
 
 
 # ------------------------------------------------------------------------------------------------- pictures
-CAMERA = dict(eye=(8.0, 75.0, 330.0), target=(-2.0, 12.0, 0.0), fov=15.5)
+CAMERA = dict(eye=(-70.0, 95.0, 430.0), target=(-8.0, 30.0, 0.0), fov=22.0)
 YARN = (0.86, 0.42, 0.55)
 
 
@@ -210,12 +222,12 @@ def _render_one(i):
     return i
 
 
-def film(frames, F, out_dir, size=(540, 960), aa=2, workers=None, camera=None, look=None, every=1, R=12.0,
+def film(frames, F, out_dir, size=(540, 960), aa=2, workers=None, camera=None, look=None, every=1, R=None,
          stitches=6):
     """Render the snapshots to numbered pictures in out_dir. Returns the list of picture paths."""
     from multiprocessing import get_context
     os.makedirs(out_dir, exist_ok=True)
-    pairs, _ = pose_hands(frames, F, R)
+    pairs, _ = pose_hands(frames, F, R or frames[0].get("R", 20.0))
     sc = scenes(frames, pairs)
     text = [CAPTIONS.get(fr.get("label", ""), "") for fr in frames]
     sub = []
@@ -250,7 +262,9 @@ def make(out, stitches=6, size=(540, 960), aa=2, work_dir=None, say=print):
     for k in range(stitches + 1):
         st.stitch()
         say("stitch %d of %d worked, %d frames" % (k, stitches, len(st.frames)))
-    st.rest(20)
+    st.close()
+    say("ring closed, %d frames" % len(st.frames))
+    st.rest(30)
     work_dir = work_dir or (os.path.splitext(out)[0] + "_frames")
     pics = film(st.frames, st.F, work_dir, size=size, aa=aa, stitches=stitches)
     return encode(pics, out, st.fps)

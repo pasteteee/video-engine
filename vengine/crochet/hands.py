@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 
-SKIN = (0.93, 0.70, 0.58)
+SKIN = (0.84, 0.55, 0.43)
 
 # name: (knuckle position (along, lateral towards the thumb), bone lengths, radii at the four joints)
 FINGERS = {
@@ -221,14 +221,22 @@ class Hand:
         if forearm > 0:
             add(self.at(-forearm, 0.0, 2.0), self.at(6.0, 9.0, 0.0), 24.0, 15.5)
             add(self.at(-forearm, 0.0, 2.0), self.at(6.0, -10.0, 0.0), 24.0, 14.5)
+        cuts = [0, len(P)]                          # the palm is one piece of skin, every finger is its own
         for name, (_, _, R) in FINGERS.items():
             p, back = self.finger(name)
             for j in range(3):
                 add(p[j], p[j + 1], R[j], R[j + 1], back if j == 2 else None)
+            for j in (1, 2):                        # the joints are a little thicker than the bones between them
+                add(p[j], p[j] + 0.5 * _unit(p[j + 1] - p[j]), R[j] * 1.07, R[j] * 1.07)
+            cuts.append(len(P))
         p, back = self.thumb_chain()
         R = THUMB[2]
         for j in range(3):
             add(p[j], p[j + 1], R[j], R[j + 1], back if j == 2 else None)
+        add(p[1], p[1] + 0.5 * _unit(p[2] - p[1]), R[1] * 1.06, R[1] * 1.06)
+        add(p[2], p[2] + 0.5 * _unit(p[3] - p[2]), R[2] * 1.07, R[2] * 1.07)
+        cuts.append(len(P))
+        self.cuts = cuts
         return np.array(P), np.array(A)
 
     def copy(self):
@@ -247,7 +255,7 @@ def scene(hands):
     n = 0
     for h in hands:
         p, a = h.prims()
-        P.append(p); A.append(a); G.append([n, n + len(p)]); n += len(p)
+        P.append(p); A.append(a); G.extend([n + c0, n + c1] for c0, c1 in zip(h.cuts[:-1], h.cuts[1:])); n += len(p)
     if not P:
         return np.zeros((0, 8)), np.zeros((0, 7)), np.zeros((0, 2), int)
     return np.vstack(P), np.vstack(A), np.array(G)

@@ -67,15 +67,43 @@ TOP = [(-0.21, 3.33, 1.20), (0.63, 5.13, 2.59), (2.63, 8.50, 3.28),
 class Ring:
     """The frame of round 1: the ring strand is a circle of radius R in the XY plane, centre at the origin.
     phi0 is the angle (radians) of w = 0; the fingers turn the work by changing it."""
-    def __init__(self, R=12.0, a=8.6, r=1.5, phi0=np.pi / 2):
+    def __init__(self, R=20.0, a=8.6, r=1.5, phi0=np.pi / 2):
         self.R = float(R); self.a = float(a); self.r = float(r); self.phi0 = float(phi0)
+        self.R0 = self.R       # the ring as it was laid; closing it makes R smaller
+        self.wa = 0.0          # the place of the work that stays put while the ring closes
         self.Ht = 6.4          # height of the top edge (centre of the V) above the ring strand
         self.apex = (5.6, -3.4)  # (u, o) of the top of the leg loop: it hugs the base of the top loop from behind
         self.lean = 0.9        # the junction sits this many mm further on than the hole
 
     def W(self, w, u, o):
-        ph = self.phi0 + w / self.R
-        return np.array([(self.R + u) * np.cos(ph), (self.R + u) * np.sin(ph), o])
+        if self.R == self.R0:
+            ph = self.phi0 + w / self.R
+            return np.array([(self.R + u) * np.cos(ph), (self.R + u) * np.sin(ph), o])
+        return self._closing(w, u, o) - self._closing(self.wa, self.Ht, 0.0) + self._anchor()
+
+    def _anchor(self):
+        ph = self.phi0 + self.wa / self.R0
+        return np.array([(self.R0 + self.Ht) * np.cos(ph), (self.R0 + self.Ht) * np.sin(ph), 0.0])
+
+    def _closing(self, w, u, o):
+        """The ring has been pulled smaller. A stitch keeps its size, its yarn has no more and no less length
+        than before: so the stitches cannot stand as far out as they did. They lean back round the ring strand,
+        the work cups, and what changes is the room between one stitch and the next."""
+        R, R0 = self.R, self.R0
+        ct = min(1.0, R / R0); st = np.sqrt(1.0 - ct * ct)
+        u1 = u * ct + o * st
+        o1 = -u * st + o * ct
+        s0 = (R0 + u) / R0 * R / max(R + u1, 0.25 * R)     # a stitch that keeps its size, in the measure of the ring
+        j = np.floor((w - self.hole(0) + 2.4) / self.a)
+        h = self.hole(0) + j * self.a
+        q = w - h                                    # -2.4 .. 6.2: the stitch itself, then the room after it
+        if q <= 2.4:
+            we = h + q * s0
+        else:
+            f = (q - 2.4) / (self.a - 4.8)
+            we = h + 2.4 * s0 + f * (self.a - 4.8 * s0)
+        ph = self.phi0 + self.wa / R0 + (we - self.wa) / R
+        return np.array([(R + u1) * np.cos(ph), (R + u1) * np.sin(ph), o1])
 
     def Wn(self, pts):
         return np.array([self.W(*p) for p in pts])

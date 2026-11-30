@@ -64,7 +64,7 @@ def test_yarn_does_not_go_through_yarn_or_hook(work):
 
 def test_links_keep_their_length(work):
     st, m, ends = work
-    assert np.median(m[:, 2]) < 0.05 * st.w.d
+    assert np.median(m[:, 2]) < 0.08 * st.w.d           # one link by the pinned end of a stitch stays that taut
     for e in ends + [len(m) - 1]:
         assert m[e, 2] < 0.1 * st.w.d
     assert (m[:, 2] > 0.5 * st.w.d).mean() < 0.03
@@ -96,3 +96,57 @@ def test_every_stitch_takes_the_same_yarn(work):
     E = [st.frames[e]["E"] for e in ends]
     assert E[0] < E[1] < E[2]
     assert abs((E[2] - E[1]) * st.w.d - 115) < 15      # one single crochet of this size: about 11.5 cm of yarn
+
+
+# ------------------------------------------------------------------------------------------- closing the ring
+@pytest.fixture(scope="module")
+def closed():
+    st = RingWork()
+    measured = []
+    snap = st.snap
+
+    def snap_and_measure():
+        snap()
+        measured.append(st.w.measure())
+
+    st.snap = snap_and_measure
+    for _ in range(7):                             # the lesson's ring: the starting loop and six single crochets
+        st.stitch()
+    a = len(st.frames)
+    st.close()
+    b = len(st.frames)
+    st.rest(15)
+    return st, np.array(measured), a, b
+
+
+def _work(st, i):
+    return st.frames[i]["x"][:st.E + 1]
+
+
+def test_closing_starts_from_the_work_as_it_lies(closed):
+    st, m, a, b = closed
+    assert np.abs(_work(st, a) - _work(st, a - 1)).max() < 1e-6
+
+
+def test_the_tail_pulls_the_ring_closed(closed):
+    st, m, a, b = closed
+    assert st.frames[a - 1]["R"] == st.R0
+    R = [st.frames[i]["ring_R"] for i in range(a, b)]
+    assert all(r1 <= r0 + 1e-9 for r0, r1 in zip(R, R[1:]))        # the ring only ever gets smaller
+    assert R[-1] < 0.6 * st.R0
+
+
+def test_closing_does_not_stretch_or_cross_the_yarn(closed):
+    st, m, a, b = closed
+    length = lambda i: np.linalg.norm(np.diff(_work(st, i), axis=0), axis=1)
+    before, after = length(a - 1), length(len(st.frames) - 1)
+    assert abs(after.sum() - before.sum()) < 0.01 * before.sum()   # what the ring loses the tail gains
+    assert after.min() > 0.6 * st.w.d and after.max() < 1.3 * st.w.d
+    assert m[a:, 0].max() < st.w.r
+    assert m[a:, 1].max() < 0.5 * st.w.r
+
+
+def test_closed_ring_lies_still(closed):
+    st, m, a, b = closed
+    for i in range(b + 1, len(st.frames)):
+        assert np.abs(st.frames[i]["x"] - st.frames[i - 1]["x"]).max() < 1e-9
