@@ -48,9 +48,10 @@ def on_line(pts, lengths):
 
 
 class RingWork(Stage):
-    def __init__(self, R=20.0, a=8.6, fps=30, sub=6, strength=0.55):
+    def __init__(self, R=20.0, a=8.6, fps=30, sub=6, strength=0.55, tempo=1.0):
         self.rg = Ring(R, a)
         self.R0 = float(R)                  # the ring as it is laid; closing it makes rg.R smaller
+        self.tempo = float(tempo)           # every move takes this many times its usual frames (2: half speed)
         rg = self.rg
         w = World()
         self.g = 0
@@ -315,7 +316,7 @@ class RingWork(Stage):
         f0 = self.S.copy()
         p0 = {k: self.p[k] for k in params}
         ph0 = self.rg.phi0
-        total = max(1, frames * self.sub)
+        total = max(1, int(round(frames * self.tempo)) * self.sub)
         for k in range(total):
             s = ease((k + 1) / total)
             if hook is not None:
@@ -609,7 +610,7 @@ class RingWork(Stage):
         R1 = self._tightest((self.g * rg.a - c["wc"] + gap) / (2 * np.pi), squeeze)
         self.grab = 0.0
         # the hand comes to the tail: thumb and middle finger at its end, the yarn finger beside it
-        off = np.array([-32.0, 40.0, -12.0])
+        off = np.array([12.0, 46.0, -12.0])
         self._close_run(reach, grab=1.0, feed=self.pinch + off)
         # ... and pulls: outwards from where the ring will be closed, and to the front
         R0 = rg.R
@@ -627,7 +628,7 @@ class RingWork(Stage):
         w = self.w; rg = self.rg; c = self.closing
         h0 = self.hook.copy()
         R0 = rg.R; g0 = self.grab; f0 = self.S.copy()
-        total = frames * self.sub
+        total = int(round(frames * self.tempo)) * self.sub
         for k in range(total):
             s = ease((k + 1) / total)
             if R is not None:

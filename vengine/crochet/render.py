@@ -294,7 +294,7 @@ def _hook_full(px, py, pz, H):
     z = H[6] * qx + H[7] * qy + H[8] * qz
     d = rope.sd_hook_local(x, y, z)
     # soft grip handle from 62 mm on
-    g = rope.sd_round_cone(x, y, z, 66.0, 0.0, 0.0, 142.0, 0.0, 0.0, 5.2, 6.0)
+    g = rope.sd_round_cone(x, y, z, 66.0, 0.0, 0.0, 124.0, 0.0, 0.0, 4.8, 5.4)
     if g < d:
         d = g
     return d
@@ -391,7 +391,7 @@ def _shade(px, py, pz, vx, vy, vz, bid, bidx, t,
         nx /= nl; ny /= nl; nz /= nl
         groove = 0.80 + 0.20 * ridge
         # fine fibre streaks along the plies
-        fib = 0.96 + 0.04 * np.sin(th * 7.0 + s * 3.1)
+        fib = 0.95 + 0.04 * np.sin(th * 7.0 + s * 3.1) + 0.05 * np.sin(s * 41.0 + phi * 13.0) * np.sin(s * 17.3 - phi * 7.0)
         cr = capattr[c, 8] * groove * fib; cg = capattr[c, 9] * groove * fib; cb = capattr[c, 10] * groove * fib
         selfc = c
         spec = 0.03; gloss = 8.0
@@ -443,8 +443,11 @@ def _shade(px, py, pz, vx, vy, vz, bid, bidx, t,
             q = u * u * u * u + v * v
             if q < 1.0 and dn > 0.0:
                 edge = min(1.0, (1.0 - q) * 6.0)
-                cr = cr * (1 - edge) + 0.98 * edge; cg = cg * (1 - edge) + 0.80 * edge; cb = cb * (1 - edge) + 0.78 * edge
-                spec = 0.05 + 0.30 * edge; gloss = 50.0
+                cr = cr * (1 - edge) + 0.86 * edge; cg = cg * (1 - edge) + 0.52 * edge; cb = cb * (1 - edge) + 0.56 * edge
+                spec = 0.05 + 0.45 * edge; gloss = 70.0
+            elif h > 0.25:                                     # the pad of a fingertip is rosier than the rest
+                t = min(1.0, (h - 0.25) / 0.5) * 0.35
+                cg = cg * (1 - 0.22 * t); cb = cb * (1 - 0.16 * t)
     else:
         nx = upx; ny = upy; nz = upz
         cr = mat[4]; cg = mat[5]; cb = mat[6]
@@ -461,6 +464,8 @@ def _shade(px, py, pz, vx, vy, vz, bid, bidx, t,
                              L[0], L[1], L[2], 1e9, True, 9.0,
                              caps, glo, gdims, gstart, gitems, cs,
                              H, has_hook, prims, pbound, groups, ngroups, gsphere, ksm, plane, has_plane)
+    if bid == ID_PLANE:
+        sh = 0.5 + 0.5 * sh                # the table is lit from all round: shadows on it are light
     occ = _ao_yarn(px, py, pz, nx, ny, nz, caps, glo, gdims, gstart, gitems, cs, 6.0, selfc, capidx)
     # occlusion from the hook and the hands: closeness along the normal, sampled from their distance fields
     for step in range(2):
@@ -492,6 +497,10 @@ def _shade(px, py, pz, vx, vy, vz, bid, bidx, t,
     ab = (light[5] * skyw + light[8] * (1 - skyw)) * ao
     k = dif * sh
     r = cr * (light[0] * k + ar); g = cg * (light[1] * k + ag); b = cb * (light[2] * k + ab)
+    if bid == ID_YARN:
+        # wool is fuzzy: loose fibres catch the light where the surface turns away from the eye
+        fz = (1.0 - abs(nx * vx + ny * vy + nz * vz)) ** 3 * 0.30
+        r += cr * fz * (light[0] * 0.5 + light[3]); g += cg * fz * (light[1] * 0.5 + light[4]); b += cb * fz * (light[2] * 0.5 + light[5])
     if sss > 0.0 and bid == ID_HAND:
         # warm bleed where the light grazes skin
         gz = max(0.0, 1.0 - abs(ndl)) ** 2 * 0.10 * sh

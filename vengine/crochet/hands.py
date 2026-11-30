@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 from scipy.optimize import least_squares
 
-SKIN = (0.84, 0.55, 0.43)
+SKIN = (0.74, 0.45, 0.38)
 
 # name: (knuckle position (along, lateral towards the thumb), bone lengths, radii at the four joints)
 FINGERS = {
@@ -213,28 +213,35 @@ class Hand:
             P.append(np.concatenate([a, b, [ra * k, rb * k]]))
             A.append(np.concatenate([color, [0.0, 0.0, 0.0, 0.0] if nail is None else np.concatenate([[1.0], nail])]))
 
-        # palm: one bone to every knuckle, the ball of the thumb, the heel of the hand
-        for name, ((al, lat), _, R) in FINGERS.items():
-            add(self.at(12.0, lat * 0.62, -1.0), self.at(al, lat), 11.5, R[0] + 0.6)
-        add(self.at(8.0, 16.0, -5.0), self.at(THUMB[0][0] + 16.0, THUMB[0][1] - 4.0, -8.0), 13.0, 13.5)
-        add(self.at(10.0, -17.0, -3.0), self.at(52.0, -22.0, -3.0), 12.0, 10.5)
+        # palm: a bone to every knuckle, flesh between the bones, the ball of the thumb, the heel of the hand
+        # and the web between thumb and forefinger
+        K = list(FINGERS.values())
+        for (al, lat), _, R in K:
+            add(self.at(10.0, lat * 0.60, -1.0), self.at(al, lat), 12.5, R[0] + 1.2)
+        for ((a0, l0), _, R0), ((a1, l1), _, R1) in zip(K[:-1], K[1:]):
+            add(self.at(14.0, (l0 + l1) * 0.30, -2.0), self.at(0.5 * (a0 + a1) - 9.0, 0.5 * (l0 + l1), -2.5), 12.0, 8.6)
+        tp, _ = self.thumb_chain()
+        add(self.at(8.0, 13.0, -6.0), 0.3 * self.at(30.0, 22.0, -9.0) + 0.7 * tp[1], 15.0, 11.5)   # the ball of the thumb
+        add(self.at(10.0, -18.0, -4.0), self.at(56.0, -26.0, -4.0), 13.5, 11.0)
+        add(self.at(THUMB[0][0] + 8.0, THUMB[0][1], -5.0), self.at(FINGERS["index"][0][0] - 12.0, FINGERS["index"][0][1] + 1.0, -3.0),
+            9.0, 7.5)
         if forearm > 0:
-            add(self.at(-forearm, 0.0, 2.0), self.at(6.0, 9.0, 0.0), 24.0, 15.5)
-            add(self.at(-forearm, 0.0, 2.0), self.at(6.0, -10.0, 0.0), 24.0, 14.5)
+            add(self.at(-forearm, 9.0, 1.0), self.at(2.0, 8.0, -1.0), 20.0, 13.5)
+            add(self.at(-forearm, -9.0, 1.0), self.at(2.0, -9.0, -1.0), 20.0, 13.0)
         cuts = [0, len(P)]                          # the palm is one piece of skin, every finger is its own
         for name, (_, _, R) in FINGERS.items():
             p, back = self.finger(name)
             for j in range(3):
                 add(p[j], p[j + 1], R[j], R[j + 1], back if j == 2 else None)
             for j in (1, 2):                        # the joints are a little thicker than the bones between them
-                add(p[j], p[j] + 0.5 * _unit(p[j + 1] - p[j]), R[j] * 1.07, R[j] * 1.07)
+                add(p[j], p[j] + 0.5 * _unit(p[j + 1] - p[j]), R[j] * 1.03, R[j] * 1.03)
             cuts.append(len(P))
         p, back = self.thumb_chain()
         R = THUMB[2]
         for j in range(3):
             add(p[j], p[j + 1], R[j], R[j + 1], back if j == 2 else None)
-        add(p[1], p[1] + 0.5 * _unit(p[2] - p[1]), R[1] * 1.06, R[1] * 1.06)
-        add(p[2], p[2] + 0.5 * _unit(p[3] - p[2]), R[2] * 1.07, R[2] * 1.07)
+        add(p[1], p[1] + 0.5 * _unit(p[2] - p[1]), R[1] * 1.03, R[1] * 1.03)
+        add(p[2], p[2] + 0.5 * _unit(p[3] - p[2]), R[2] * 1.03, R[2] * 1.03)
         cuts.append(len(P))
         self.cuts = cuts
         return np.array(P), np.array(A)

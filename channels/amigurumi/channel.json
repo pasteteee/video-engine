@@ -10,7 +10,7 @@
     "Text on screen is short, one step per caption.",
     "Every number on screen (pieces, stitches, cm, hours, metres) comes from the spec or the pattern page.",
     "The CTA promises only what amigurumi.ai gives for this toy (free pattern, 3D model, PDF).",
-    "Generated images and synthetic music are disclosed in the description and in the upload flag."
+    "Generated images, the synthetic voice and synthetic music are disclosed in the description and in the upload flag."
   ],
   "episodes_root": "/mnt/project-files/channel-video/{slug}",
   "youtube": {
@@ -49,9 +49,9 @@
     ]
   },
   "voice": {
-    "provider": "none",
-    "voice": "none",
-    "base_direction": "No narration: music only."
+    "provider": "gemini",
+    "voice": "Sulafat",
+    "base_direction": "Warm, friendly crochet teacher talking to a beginner sitting next to her: relaxed, clear, unhurried, a smile in the voice. Plain American English."
   },
   "lesson": {
     "stitches": 6,

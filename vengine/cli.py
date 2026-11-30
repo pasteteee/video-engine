@@ -10,6 +10,7 @@
   channels                              list channel profiles
   toy       still SPEC.json OUT.png     look check of a yarn toy (vengine/toys)
   crochet   lesson OUT.mp4 [--stitches 6] [--size 1080x1920] [--aa 2]   a hook and hands crochet (vengine/crochet)
+  crochet   show OUT.mp4 [--work DIR]   the edited tutorial: shots, captions, voice and music
   catalog   search|info|view CHANNEL ..   the channel's models (amigurumi.ai): find, facts, 3D viewer
   catalog   pull EPISODE_DIR TOY_ID      spec, GLB, photo and facts into the episode
 """
@@ -51,12 +52,16 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args[:1] == ["crochet"]:
         ap = argparse.ArgumentParser(prog="vengine crochet")
-        ap.add_argument("action", choices=["lesson"]); ap.add_argument("out")
+        ap.add_argument("action", choices=["lesson", "show"]); ap.add_argument("out")
         ap.add_argument("--stitches", type=int, default=6); ap.add_argument("--size", default="1080x1920")
-        ap.add_argument("--aa", type=int, default=2)
+        ap.add_argument("--aa", type=int, default=2); ap.add_argument("--work")
         a = ap.parse_args(args[1:])
-        from .crochet import lesson
         w, h = (int(v) for v in a.size.split("x"))
+        if a.action == "show":                   # the edited tutorial: shots, captions, voice and music
+            from .crochet import show
+            print(show.make(a.out, work=a.work, stitches=a.stitches, size=(w, h), aa=a.aa))
+            return 0
+        from .crochet import lesson
         print(lesson.make(a.out, stitches=a.stitches, size=(w, h), aa=a.aa))
         return 0
     ap = argparse.ArgumentParser(prog="vengine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

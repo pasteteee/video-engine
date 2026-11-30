@@ -13,7 +13,7 @@ from . import hands, render, rope, skin
 from .moves import unit
 from .ringwork import FILLET
 
-SCALE = 0.55                     # the yarn is bulky: 3 mm links against a hand about 100 mm long
+SCALE = 0.8                      # a 3 mm yarn in a hand about 145 mm long
 PIN = np.radians(205.0)          # where on the ring the left hand holds the work
 
 CAPTIONS = {
@@ -41,19 +41,19 @@ class Hands:
         self.R = R; self.k = scale
         # the right hand, once and for all, on a hook lying along +x with its throat up
         r = hands.Hand(False, scale)
-        r.place((52 + 140 * scale, 55 * scale, -8 * scale), (-0.90, -0.30, 0.25), (-0.30, 0.90, -0.30))
+        r.place((74 + 140 * scale, 55 * scale, -8 * scale), (-0.90, -0.30, 0.25), (-0.30, 0.90, -0.30))
         for n in ("ring", "pinky"):
             r.ang[n] = np.array([0.0, 1.3, 1.5])
         r.ang["middle"] = np.array([0.0, 1.0, 1.2]); r.ang["index"] = np.array([0.0, 0.5, 0.5])
         r.thumb = np.array([0.7, 0.7, 0.3, 0.4])
-        r.fit({"index": ((50, 2.5, 0), "pad", {"facing": (0, -1, 0)}), "thumb": ((60, 0.5, 2.7), "pad", {"facing": (0, 0, -1)}),
-               "middle": ((64, -1.0, -2.7), "pad", {"facing": (0, 0.3, 1)})},
+        r.fit({"index": ((70, 4.0, 0), "pad", {"facing": (0, -1, 0)}), "thumb": ((80, 0.5, 4.2), "pad", {"facing": (0, 0, -1)}),
+               "middle": ((84, -1.0, -4.2), "pad", {"facing": (0, 0.3, 1)})},
               w_pos=0.02, w_rot=3.0)
         self.right_local = r
         # the left hand's home: it comes up from the lower left, palm to the camera, fingers behind the work
         self.pin = np.array([R * np.cos(PIN), R * np.sin(PIN), 0.0])
         l = hands.Hand(True, scale)
-        l.place(self.pin + np.array([-46.0, -37.0, -6.0]), (0.70, 0.61, -0.38), (-0.46, -0.01, -0.89))
+        l.place(self.pin + np.array([-46.0, -37.0, -6.0]) * (scale / 0.55), (0.70, 0.61, -0.38), (-0.46, -0.01, -0.89))
         for n in ("ring", "pinky"):
             l.ang[n] = np.array([0.0, 1.05, 1.25])
         l.ang["middle"] = np.array([0.0, 0.8, 0.9]); l.ang["index"] = np.array([0.0, 0.2, 0.3])
@@ -104,7 +104,8 @@ class Hands:
         near2 = free[np.linalg.norm(free - S, axis=1) < 26.0][::3]
         m = l.fit({"thumb": (pin + front * (zf + 0.5), "pad", {"facing": tuple(-front)}),
                    "middle": (pin + front * (zb - 0.5), "pad"),
-                   "index": (S + inside * far, "centre", {"across": [toC, toF]})}, home=self.home,
+                   "index": (S + inside * far, "centre", {"across": [toC, toF]})},
+                  home=(self.home[0] + (pin - self.pin), self.home[1], self.home[2]),   # the hand goes with its grip
                   avoid=(np.vstack([near, near2]), 1.5 - 0.2, 4.0))
         return l.copy(), m
 
@@ -157,25 +158,40 @@ def hand_gap(frame, pair, r=1.5, ksm=2.5):
 
 
 # ------------------------------------------------------------------------------------------------- pictures
-CAMERA = dict(eye=(-70.0, 95.0, 430.0), target=(-8.0, 30.0, 0.0), fov=22.0)
-YARN = (0.86, 0.42, 0.55)
+CAMERA = dict(eye=(-30.0, -60.0, 560.0), target=(-25.0, 0.0, 0.0), fov=24.0)      # from above the table
+LOOK = dict(light_dir=(-0.35, 0.50, 0.80), plane=(0.95, 0.90, 0.87), bg=(0.95, 0.90, 0.87), grip=(0.80, 0.55, 0.14), bump=0.24)
+YARN = (0.80, 0.34, 0.47)
+TABLE = (0.0, 1.0, 0.0, 150.0)      # the table top under the hands: the plane y = -150
 
 
-def scenes(frames, pairs, color=YARN, r=1.5, d=1.2):
-    """Renderer input for every frame. The yarn's skin is carried from frame to frame so its plies do not crawl."""
+def yarns(frames, keep=None, color=YARN, r=1.8, d=1.2):
+    """What the renderer needs of the yarn in the frames `keep` (all by default). The yarn's skin is carried from
+    frame to frame through every frame, so its plies do not crawl, whichever frames are drawn."""
     sk = skin.Skin(r, d, color=color)
-    out = []
-    for fr, pair in zip(frames, pairs):
+    out = {}
+    for i, fr in enumerate(frames):
         sk.update(fr["x"], fr["sq"])
-        P, A, G = hands.scene(pair)
-        out.append(dict(yarn=sk.curve(fr["x"]), H=fr["H"], prims=P, pattr=A, groups=G, ksm=2.5))
+        if keep is None or i in keep:
+            out[i] = sk.curve(fr["x"])
     return out
+
+
+def scene(fr, pair, yarn):
+    P, A, G = hands.scene(pair)
+    return dict(yarn=yarn, H=fr["H"], prims=P, pattr=A, groups=G, ksm=4.0, plane=TABLE)
+
+
+def scenes(frames, pairs, color=YARN, r=1.8, d=1.2):
+    """Renderer input for every frame."""
+    y = yarns(frames, None, color, r, d)
+    return [scene(fr, pair, y[i]) for i, (fr, pair) in enumerate(zip(frames, pairs))]
 
 
 def picture(scene, size=(540, 960), aa=2, camera=None, look=None):
     c = dict(CAMERA); c.update(camera or {})
     cam = render.camera(c["eye"], c["target"], fov_y=c["fov"])
-    return render.render(scene, cam, size, aa=aa, look=look)
+    lk = dict(LOOK); lk.update(look or {})
+    return render.render(scene, cam, size, aa=aa, look=lk)
 
 
 def caption(img, text, sub=""):
