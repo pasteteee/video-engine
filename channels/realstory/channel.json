@@ -48,7 +48,19 @@
       "episode accent for one word per kinetic line, routes and diagram strokes"
     ],
     "image_style_refs": [],
-    "image_style_prompt": "Editorial documentary illustration in the palette of this episode: ground {ground}, light accents {accent}, soft film grain, cinematic side light, simple bold shapes, archival photo texture, no text, no logos, no watermarks."
+    "image_style_prompt": "Editorial documentary illustration in the palette of this episode: ground {ground}, light accents {accent}, soft film grain, cinematic side light, simple bold shapes, archival photo texture, no text, no logos, no watermarks.",
+    "ident": {
+      "wordmark": "ON THE RECORD",
+      "tagline": "TRUE STORIES, SHOWN WITH THE ORIGINAL RECORDS",
+      "intro_s": 3.5,
+      "intro_after_chapter": "cold",
+      "end_screen_s": 20,
+      "end_screen_labels": {
+        "next": "WATCH NEXT",
+        "archive": "FROM THE ARCHIVE",
+        "subscribe": "SUBSCRIBE"
+      }
+    }
   },
   "voice": {
     "provider": "gemini",

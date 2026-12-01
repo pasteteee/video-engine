@@ -34,7 +34,20 @@
         "kit": {"type": "string", "description": "Path to the Remotion kit for this channel"},
         "tokens": {"type": "object", "additionalProperties": {"type": "string"}},
         "image_style_refs": {"type": "array", "items": {"type": "string"}, "description": "Reference frames passed to the image model"},
-        "image_style_prompt": {"type": "string"}
+        "image_style_prompt": {"type": "string"},
+        "ident": {
+          "type": "object",
+          "description": "On-screen identity the kit renders: the intro ident after the cold open and the end screen. Data only; the kit reads it.",
+          "required": ["wordmark"],
+          "properties": {
+            "wordmark": {"type": "string", "description": "Channel name as shown on screen"},
+            "tagline": {"type": "string"},
+            "intro_s": {"type": "number", "minimum": 0, "description": "Length of the intro ident; 0 = none"},
+            "intro_after_chapter": {"type": "string", "description": "Chapter key (shot params.chapter) the ident follows; usually the cold open"},
+            "end_screen_s": {"type": "number", "minimum": 0, "maximum": 20, "description": "Length of the end screen after the last line; 0 = none"},
+            "end_screen_labels": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        }
       }
     },
     "voice": {
