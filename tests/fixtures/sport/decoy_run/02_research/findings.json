@@ -618,7 +618,7 @@
     "f_e01",
     "f_e13"
    ],
-   "method": "end of the result event minus the start of the first event of the same team's chain (opponent actions that neither move nor win the ball do not end it)",
+   "method": "end of the result event minus the start of the first event of the same team's chain (opponent actions that leave the ball with the team do not end it)",
    "result": "14.8 s"
   }
  ],
@@ -632,7 +632,7 @@
     "f_e13",
     "f_chain_duration"
    ],
-   "reasoning": "Read from the bundle's events: every action from the first one to the result belongs to one team, apart from opponent actions that neither moved nor won the ball.",
+   "reasoning": "Read from the bundle's events: every action from the first one to the result belongs to one team, apart from opponent actions that left the ball with them.",
    "confidence": "high",
    "counterpoint": "Synthetic test data: this describes the fixture, not a real match.",
    "draft": true
@@ -1072,7 +1072,7 @@
     "home_7",
     "home_9"
    ],
-   "score": 0.32,
+   "score": 0.37,
    "summary": "Pass by Home #7 (RW) to Home #9 (ST): complete; through ball, height ground",
    "overlaps": [],
    "suggest": [
