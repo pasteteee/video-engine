@@ -62,7 +62,20 @@ _LIB = [
     SceneType("illus_animated", ILLUSTRATION, "Generated still animated by an image-to-video model", True),
     SceneType("illus_parallax", ILLUSTRATION, "Generated still split in layers, 2.5D move and particles", True),
     SceneType("illus_reconstruction", ILLUSTRATION, "Reconstruction of a moment nobody filmed, marked RECONSTRUCTION", True),
+    # sport: drawn by the sport kit (pasteteee/sport-video-engine, kit/) from a data bundle; the names mirror
+    # sengine/vocab.json scene_types. The bundle is a media item of kind `data` named in media_ids; clip_t,
+    # playback, camera and overlays go in shot.params and become the episode's overlay plan
+    # (`python -m sengine story plan`). Re-creations from measured data count as real records (archival).
+    SceneType("sport.footage", ARCHIVAL, "Real video with graphics locked to the field, under the athletes", True),
+    SceneType("sport.board2d", ARCHIVAL, "Top-down tactical board drawn from tracking data", True),
+    SceneType("sport.pitch3d", ARCHIVAL, "3D re-creation of the play from tracking data, neutral avatars, virtual camera", True),
+    SceneType("sport.xray", ARCHIVAL, "Technique x-ray on athlete video: skeleton, joint angles, phases", True),
+    SceneType("sport.compare", ARCHIVAL, "Two attempts or athletes side by side or overlaid, synced on an event", True),
+    SceneType("sport.race", ARCHIVAL, "Race story from positions over time: gaps, sectors, track map", True),
+    SceneType("sport.stat", BLUEPRINT, "One measured number with its tier marking and source", True, True),
+    SceneType("sport.timeline", BLUEPRINT, "Event timeline of a match, race, season or career", True),
 ]
+SPORT_PREFIX = "sport."
 
 # Variants: each library scene has 2+ ways to look, so two episodes never cut the same.
 VARIANTS: dict[str, tuple[str, ...]] = {
@@ -98,6 +111,15 @@ VARIANTS: dict[str, tuple[str, ...]] = {
     "illus_animated": ("veo",),
     "illus_parallax": ("layers_drift", "light_sweep"),
     "illus_reconstruction": ("marked", "split_with_record"),
+    # sport: board and 3D variants are the sengine camera modes, so the overlay plan gets them as camera.mode
+    "sport.footage": ("clean", "spotlight", "punch_in"),
+    "sport.board2d": ("fixed_top", "follow"),
+    "sport.pitch3d": ("broadcast", "orbit", "follow", "tactical_high"),
+    "sport.xray": ("skeleton", "stroboscope", "phase_strip"),
+    "sport.compare": ("side_by_side", "ghost", "stacked"),
+    "sport.race": ("track_map", "gap_chart", "position_strip"),
+    "sport.stat": ("count_up", "versus_bar", "small_multiples"),
+    "sport.timeline": ("chain", "match_strip"),
 }
 _LIB = [SceneType(s.name, s.register, s.what, s.needs_media, s.static_risk, VARIANTS.get(s.name, ())) for s in _LIB]
 
@@ -117,6 +139,11 @@ def register_of(shot: dict) -> str | None:
         return reg if reg in REGISTERS else BLUEPRINT
     st = LIBRARY.get(shot.get("scene_type"))
     return st.register if st else None
+
+
+def is_sport(name: str | None) -> bool:
+    """Scene types drawn by the sport kit from a data bundle (`sport.*`)."""
+    return bool(name) and str(name).startswith(SPORT_PREFIX)
 
 
 def get(name: str) -> SceneType:

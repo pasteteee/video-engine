@@ -3,7 +3,11 @@
   init      CHANNEL SLUG [--root DIR]   create the episode folder
   status    EPISODE_DIR [--json]        where the episode is and who acts next
   validate  EPISODE_DIR                 schemas + cross-file references
-  variety   SHOTLIST.json [--channel ID] variety rules of the edit plan
+  variety   SHOTLIST.json [--channel ID] [--against OTHER.json]
+                                        variety rules of the edit plan (+ its preset skeleton); with --against,
+                                        how differently two episodes cut (scene order, chapters, overlay mix)
+  presets   [ID]                        list shot-list presets or print one
+  preflight EPISODE_DIR                 publish preconditions (validate, no draft, no synthetic data, channel gates)
   ailint    SCRIPT.json | TEXT_FILE [--json] [--print-rules]
   approve   EPISODE_DIR GATE [--note ..] record the owner's approval (topic|script|final)
   revoke    EPISODE_DIR GATE
@@ -50,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("status"); p.add_argument("episode"); p.add_argument("--json", action="store_true")
     p = sub.add_parser("validate"); p.add_argument("episode")
     p = sub.add_parser("variety"); p.add_argument("shotlist"); p.add_argument("--channel")
+    p.add_argument("--against", help="another shot list: measure how differently the two cut")
+    p = sub.add_parser("presets"); p.add_argument("preset", nargs="?")
+    p = sub.add_parser("preflight"); p.add_argument("episode")
     p = sub.add_parser("look"); p.add_argument("episode"); p.add_argument("--write", action="store_true")
     p = sub.add_parser("shorts"); p.add_argument("episode"); p.add_argument("--n", type=int, default=3)
     p.add_argument("--write", action="store_true"); p.add_argument("--check", action="store_true")
@@ -114,7 +121,31 @@ def main(argv: list[str] | None = None) -> int:
         ch = load_channel(a.channel) if a.channel else None
         res = variety.check(sl, ch)
         print(json.dumps(res["stats"], ensure_ascii=False))
-        return _print_problems(res["problems"])
+        code = _print_problems(res["problems"])
+        if a.against:
+            other = json.loads(Path(a.against).read_text(encoding="utf-8"))
+            cmp = variety.compare(sl, other, ch)
+            print(f"\nagainst {a.against}: " + json.dumps(cmp["stats"], ensure_ascii=False))
+            code = max(code, _print_problems(cmp["problems"]))
+        return code
+
+    if a.cmd == "presets":
+        from . import presets
+        if a.preset:
+            print(json.dumps(presets.load(a.preset), ensure_ascii=False, indent=1))
+            return 0
+        for n in presets.names():
+            pr = presets.load(n)
+            blocks = " > ".join(b["id"] + ("*" if b.get("count", [1, 1])[1] > 1 else "") for b in pr["blocks"])
+            print(f"{n:<10} {pr['name']:<22} {pr['width']}x{pr['height']}  {blocks}")
+        return 0
+
+    if a.cmd == "preflight":
+        from . import preflight
+        probs = preflight.run(Episode(Path(a.episode)))
+        if not probs:
+            print("preflight passed: ready for the publisher")
+        return _print_problems(probs)
 
     if a.cmd == "look":
         from . import look

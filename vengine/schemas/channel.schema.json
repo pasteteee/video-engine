@@ -175,6 +175,27 @@
         },
         "max_static_s": {
           "type": "number"
+        },
+        "custom_min": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Scenes built for this episode's subject"
+        },
+        "unredact_max": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_order_distance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "`variety --against`: least normalized edit distance between the scene-type orders of two episodes"
+        },
+        "min_mix_distance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "`variety --against`: least weighted Jaccard distance of the scene, variant, overlay and beat mix when the chapter counts are equal"
         }
       }
     },
@@ -205,16 +226,21 @@
           },
           "minItems": 2,
           "maxItems": 2
+        },
+        "numbers_need_facts": {
+          "type": "boolean",
+          "description": "Every number in a line or on screen must come from a fact the line cites (its display, spoken form, text or interval); tier C facts need hedged wording"
         }
       }
     },
     "format": {
       "enum": [
         "documentary",
-        "build_short"
+        "build_short",
+        "sport"
       ],
       "default": "documentary",
-      "description": "documentary: narrated long video (realstory). build_short: a vertical short where a toy is crocheted stitch by stitch, no narration (amigurumi)."
+      "description": "documentary: narrated long video (realstory). build_short: a vertical short where a toy is crocheted stitch by stitch, no narration (amigurumi). sport: a narrated breakdown of a play or a technique drawn from sport-video-engine data bundles (sportlab)."
     },
     "build": {
       "type": "object",
@@ -324,6 +350,73 @@
         },
         "locale": {
           "type": "string"
+        }
+      }
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Shot-list presets of this channel (vengine/presets/<id>.json)"
+    },
+    "sport": {
+      "type": "object",
+      "description": "sport format only: where the data engine and the render kit live",
+      "properties": {
+        "engine": {
+          "type": "string",
+          "description": "sport-video-engine checkout (python -m sengine)"
+        },
+        "bundles_dir": {
+          "type": "string",
+          "description": "Episode-relative folder with the copied data bundles"
+        },
+        "overlay_plan": {
+          "type": "string",
+          "description": "Episode-relative path of the overlay plan"
+        },
+        "render_target": {
+          "enum": [
+            "internal",
+            "monetized"
+          ],
+          "description": "License gate used by `sengine validate --target`"
+        }
+      }
+    },
+    "publish": {
+      "type": "object",
+      "properties": {
+        "preconditions": {
+          "type": "array",
+          "description": "Commands `vengine preflight` runs before an upload; any non-zero exit blocks publishing. {episode} is replaced.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "cmd"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "cmd": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              },
+              "cwd": {
+                "type": "string",
+                "description": "Working folder; {engine} is replaced by sport.engine"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
         }
       }
     }

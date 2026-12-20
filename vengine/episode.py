@@ -38,9 +38,23 @@ BUILD_STAGES: list[Stage] = [
     Stage("qa", "rs-qa", "07_qa/qa_report.json", "qa_report", gate="final"),
     Stage("publish", "rs-publisher", "08_publish/publish.json", "publish"),
 ]
-FORMATS: dict[str, list[Stage]] = {"documentary": STAGES, "build_short": BUILD_STAGES}
+# A sport breakdown (sportlab channel): the research is an analysis of data bundles from sport-video-engine
+# (`python -m sengine story findings`), the shot list follows a preset skeleton (vengine/presets/) and its sport.*
+# shots become the overlay plan the sport kit draws (`python -m sengine story plan`, `sengine validate`).
+SPORT_STAGES: list[Stage] = [
+    Stage("topic", "rs-topics", "01_topic/topic_card.json", "topic_card", gate="topic"),
+    Stage("analysis", "rs-sport-analyst", "02_research/findings.json", "findings"),
+    Stage("script", "rs-writer", "03_script/script.json", "script", gate="script"),
+    Stage("shots", "rs-director", "04_shots/shotlist.json", "shotlist"),
+    Stage("overlay", "rs-director", "04_shots/overlay_plan.json", None),
+    Stage("voice", "rs-voice", "05_voice/words.json", "words"),
+    Stage("render", "rs-render", "06_render/main.mp4", None),
+    Stage("qa", "rs-qa", "07_qa/qa_report.json", "qa_report", gate="final"),
+    Stage("publish", "rs-publisher", "08_publish/publish.json", "publish"),
+]
+FORMATS: dict[str, list[Stage]] = {"documentary": STAGES, "build_short": BUILD_STAGES, "sport": SPORT_STAGES}
 
-STAGE_BY_KEY = {s.key: s for s in STAGES + BUILD_STAGES}
+STAGE_BY_KEY = {s.key: s for s in STAGES + BUILD_STAGES + SPORT_STAGES}
 GATES = list(dict.fromkeys(s.gate for st in FORMATS.values() for s in st if s.gate))
 
 # Secondary files each stage also writes (checked by `validate`, not by `status`).
@@ -55,6 +69,8 @@ SUBDIRS = [
 ]
 BUILD_SUBDIRS = ["01_topic", "02_research/media", "04_shots", "06_render/knit", "06_render/upload", "07_qa/frames",
                  "08_publish"]
+SPORT_SUBDIRS = SUBDIRS + ["02_research/bundles"]
+SUBDIRS_BY_FORMAT = {"build_short": BUILD_SUBDIRS, "sport": SPORT_SUBDIRS}
 
 
 def stages_for(fmt: str | None) -> list[Stage]:
@@ -102,7 +118,7 @@ class Episode:
     @classmethod
     def init(cls, folder: Path, channel_id: str, slug: str, fmt: str = "documentary") -> "Episode":
         ep = cls(folder)
-        for d in (BUILD_SUBDIRS if fmt == "build_short" else SUBDIRS):
+        for d in SUBDIRS_BY_FORMAT.get(fmt, SUBDIRS):
             (ep.folder / d).mkdir(parents=True, exist_ok=True)
         if not ep.state_path.exists():
             ep.save_state({"channel": channel_id, "slug": slug, "format": fmt, "created": _now(), "approvals": {}})

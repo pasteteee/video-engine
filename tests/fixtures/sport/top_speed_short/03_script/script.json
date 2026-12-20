@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "slug": "top_speed_short",
+  "language": "en",
+  "title_options": [
+   "32 km/h in one moment",
+   "32 km/h: the number behind this run",
+   "Watch the run closely",
+   "What the data shows about this run"
+  ],
+  "thumbnail_text_options": [
+   "32 km/h",
+   "THE RUN"
+  ],
+  "target_duration_s": 20.5,
+  "draft": true,
+  "draft_note": "Built by sengine story draft from bundle data only: rewrite every line before the script gate."
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "chapter": "hook",
+   "text": "Watch #2.",
+   "emotion": "tense",
+   "fact_ids": [],
+   "hook": "cold_open",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast live | #2 | Watch this run | music"
+  },
+  {
+   "id": "L02",
+   "chapter": "number",
+   "text": "32 km/h.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_m_peak_speed_rb"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top freeze | 32 km/h | - | thud, whoosh"
+  },
+  {
+   "id": "L03",
+   "chapter": "build",
+   "text": "Follow the run.",
+   "emotion": "curious",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d follow slow | #2 | - | whoosh"
+  },
+  {
+   "id": "L04",
+   "chapter": "build",
+   "text": "Keep watching.",
+   "emotion": "curious",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow slow | #2 | - | whoosh"
+  },
+  {
+   "id": "L05",
+   "chapter": "reveal",
+   "text": "Top speed of #2: 32 km/h.",
+   "emotion": "awe",
+   "fact_ids": [
+    "f_m_peak_speed_rb"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.stat count_up stat | - | - | tick"
+  },
+  {
+   "id": "L06",
+   "chapter": "loop",
+   "text": "Again. And this time,",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast replay | - | - | music"
+  }
+ ]
+}

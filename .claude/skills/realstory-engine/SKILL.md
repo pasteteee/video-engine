@@ -48,6 +48,23 @@ No narration: the toy is crocheted stitch by stitch on screen, then the real toy
 The knit renderer is pluggable (`build.knit.renderer` in channel.json): the compositor only reads the frames and
 `plan.json` (schema `knit_plan`), so a better yarn look lands without touching the rest.
 
+## Sport breakdowns (channels with `"format": "sport"`, e.g. sportlab)
+Data first: plays and techniques re-created from sport-video-engine bundles (`pasteteee/sport-video-engine`), every
+number with its confidence tier. `vengine status` shows this chain:
+
+| # | Agent | Writes | Owner stop |
+|---|---|---|---|
+| 1 | rs-topics | `01_topic/topic_card.json` | **topic** |
+| 2 | rs-sport-analyst | `02_research/findings.json` (facts with tiers, beats), `media.json`, `bundles/` | no |
+| 3 | rs-writer | `03_script/script.json` (two-track beat cards, numbers only from facts) | **script** |
+| 4 | rs-director | `04_shots/shotlist.json` (a preset: `python -m vengine presets`) | no |
+| 5 | rs-director | `04_shots/overlay_plan.json` (`python -m sengine story plan`, must pass `sengine validate`) | no |
+| 6-9 | rs-voice, rs-render, rs-qa, rs-publisher | as above; the publisher runs `python -m vengine preflight` first | **final** |
+
+`python -m sengine story draft <bundle> --preset sport_T1 --out <episode>` builds a whole draft folder (findings,
+script, shot list, overlay plan) for tests and as a first cut. Two episodes of one preset must cut differently:
+`python -m vengine variety A/04_shots/shotlist.json --channel sportlab --against B/04_shots/shotlist.json`.
+
 ## Morning flow ("что сегодня")
 rs-analyst → one-paragraph answer: what took off and why (evidence), then rs-topics → 3 topics with a recommendation. Wait for the pick.
 

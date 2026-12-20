@@ -13,7 +13,9 @@
         "language": {"type": "string"},
         "title_options": {"type": "array", "minItems": 3, "items": {"type": "string"}},
         "thumbnail_text_options": {"type": "array", "items": {"type": "string"}},
-        "target_duration_s": {"type": "number"}
+        "target_duration_s": {"type": "number"},
+        "draft": {"type": "boolean", "description": "written by a tool (e.g. `sengine story draft`); must be rewritten before the script gate"},
+        "draft_note": {"type": "string"}
       }
     },
     "lines": {

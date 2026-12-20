@@ -1,0 +1,16 @@
+{
+ "items": [
+  {
+   "id": "b_synthetic_football_20s",
+   "path": "bundles/synthetic_football_20s",
+   "kind": "data",
+   "license": "generated",
+   "shows": "Data bundle synthetic_football_20s: football tracking, events and measures (synthetic)",
+   "credit": "Synthetic football attack (procedural) · synthetic test data, internal only",
+   "generated": {
+    "model": "sengine data generator (Synthetic football attack (procedural))",
+    "prompt": "synthetic bundle synthetic_football_20s; see its README.md and assets.json"
+   }
+  }
+ ]
+}

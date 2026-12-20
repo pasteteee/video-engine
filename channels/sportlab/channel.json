@@ -1,0 +1,106 @@
+{
+  "id": "sportlab",
+  "name": "Sport Lab (working name)",
+  "language": "en",
+  "work_language": "ru",
+  "promise": "One play or one technique, measured: every number on screen comes with how sure we are.",
+  "format": "sport",
+  "rules": [
+    "Every on-screen and spoken number is a measure from a sport-video-engine bundle with its tier: A official, B measured with error, C estimate with range (always said as an estimate), D never shown.",
+    "Data first: board, 3D re-creation and stat scenes are drawn from tracking data with neutral avatars. No broadcast pixels, logos, crests or likenesses unless the bundle's license gate passes for the target.",
+    "Each episode has its own thesis and structure: the analyst picks the beats, the director varies the preset; `vengine variety --against` the previous episode of the same preset must pass.",
+    "Publishing needs `vengine preflight`: the license gate (`sengine validate --target monetized`) on the overlay plan, no tool draft, no synthetic data.",
+    "Synthetic fixtures are for tests only and are never published or monetized.",
+    "Disclosure: label 3D and board scenes on screen as data re-creations. The publisher answers Yes to YouTube's 'AI use' setting when a scene is realistic AI-made or altered (for example a photoreal re-creation of a real match) or the music is AI-generated; clearly animated boards and stylised, non-photoreal 3D scenes do not need it. Once the sengine license gate reports summary.disclosure.required, follow it."
+  ],
+  "episodes_root": "/mnt/project-files/sport_episodes/{slug}",
+  "youtube": {
+    "secrets_dir": "D:\\Work\\sportlab-secrets",
+    "default_privacy": "private",
+    "category_id": "17"
+  },
+  "style": {
+    "guide": "channels/sportlab/brand/STYLE.md",
+    "kit": "../sport-video-engine/kit",
+    "palette": "fixed",
+    "tokens_source": "provisional values from the sport-video-engine research (docs/research/notes/design_storytelling_rendering.md); replace with WP9 kit/src/design/tokens.json when it lands",
+    "tokens": {
+      "INK": "#0B0F14",
+      "PANEL": "#151B23",
+      "BONE": "#F2F4F7",
+      "MUTED": "#8A94A3",
+      "ACCENT": "#C6FF3D",
+      "TEAM_A": "#3D7BFF",
+      "TEAM_B": "#FF6B3D",
+      "TIER_C": "#8A94A3"
+    },
+    "fonts": {
+      "display": "Barlow Condensed 600/700 (titles, numbers)",
+      "text": "Inter 400/600 with tabular figures (labels, callouts)",
+      "mono": "JetBrains Mono 500 (tier marks, sources)"
+    },
+    "motion_frames": {"fast": 6, "base": 12, "slow": 24},
+    "type_rules": [
+      "the accent is never a team colour; teams keep their two defaults or their real colours with a contrast check",
+      "every colour-coded item also has a label or a shape",
+      "tier C numbers carry ≈ or a range and the muted tier mark; tier A numbers carry the source label"
+    ]
+  },
+  "voice": {
+    "provider": "gemini",
+    "voice": "Charon",
+    "voice_alternatives": ["Sadaltager", "Rasalgethi"],
+    "base_direction": "Clear, informed match analyst talking over the tape: plain English, steady and a little brisk, curious rather than hyped. Numbers are said slowly and exactly as written; estimates keep their 'about'. No commentator shouting, no suspense voice.",
+    "one_direction_for_all_lines": true,
+    "max_pause_ms": 400,
+    "emotion_range": "narrow: tags nudge the energy for the reveal and the freeze; never shout, never whisper"
+  },
+  "scene_types": [
+    "sport.footage", "sport.board2d", "sport.pitch3d", "sport.xray", "sport.compare", "sport.race", "sport.stat",
+    "sport.timeline", "chapter_card", "question_card", "kinetic_type", "big_number", "quote_card", "map_zoom",
+    "timeline_scroll", "split_screen", "photo_parallax", "photo_detail_zoom", "custom"
+  ],
+  "variety": {
+    "archival_min_share": 0.5,
+    "min_distinct_types": 7,
+    "max_register_run_s": 40,
+    "shot_min_s": 1.5,
+    "shot_max_s": 7,
+    "max_static_s": 4,
+    "custom_min": 0,
+    "min_order_distance": 0.25,
+    "min_mix_distance": 0.2
+  },
+  "script": {
+    "target_minutes": [6, 10],
+    "open_loop_every_s": 50,
+    "words_per_minute": 155,
+    "max_numbers": 8,
+    "golden_facts": [3, 5],
+    "numbers_need_facts": true
+  },
+  "presets": ["sport_T1", "sport_T2", "sport_T8"],
+  "sport": {
+    "engine": "../sport-video-engine",
+    "bundles_dir": "02_research/bundles",
+    "overlay_plan": "04_shots/overlay_plan.json",
+    "render_target": "monetized"
+  },
+  "publish": {
+    "preconditions": [
+      {
+        "id": "license_gate",
+        "cmd": ["python", "-m", "sengine", "validate", "{episode}/04_shots/overlay_plan.json", "--target", "monetized"],
+        "cwd": "{engine}",
+        "why": "sport-video-engine license gate: no non-commercial or unverified assets, no synthetic numbers, credits complete"
+      }
+    ]
+  },
+  "providers": {
+    "_note": "Same as realstory until the owner decides: Gemini only for the voice, video QA by Claude frame sheets, no image generation.",
+    "video_qa": "claude_frames",
+    "image_gen": "none",
+    "tts": "gemini",
+    "paid_allowed": ["gemini_tts"]
+  }
+}

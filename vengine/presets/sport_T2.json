@@ -1,0 +1,78 @@
+{
+ "id": "sport_T2",
+ "template": "T2",
+ "name": "Technique X-Ray",
+ "what": "How one technique works (swing, serve, start, jump, lift): a stroboscope cold open, then the movement phase by phase at full speed, slowed with the skeleton and frozen with joint angles, compared with a reference, ending on what to copy.",
+ "format": "sport",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "length_s": [240, 480],
+ "main_number_by_s": 20,
+ "needs": ["clip", "pose"],
+ "sources": [
+  "sport-video-engine sengine/vocab.json templates.T2",
+  "sport-video-engine docs/research/notes/design_storytelling_rendering.md, template table T2"
+ ],
+ "blocks": [
+  {"id": "cold_open", "first": true, "count": [1, 1], "shots": [1, 1], "max_s": 6, "beats": ["freeze|slow|live"],
+   "overlay_types": [1, 1],
+   "what": "The whole movement in one frame (stroboscope) or its strangest instant, with one graphic"},
+  {"id": "question", "count": [1, 1], "shots": [1, 2], "end_by_s": 20, "beats": ["card"],
+   "what": "What makes this technique work, and the promise of the one detail that matters"},
+  {"id": "context", "count": [0, 1], "shots": [1, 2], "beats": ["stat|card|live"],
+   "what": "Who, what level, what the movement is for; one data card"},
+  {"id": "chapter", "count": [2, 4], "shots": [3, 7], "beats": ["card?", "live", "slow", "freeze", "stat?", "replay?"],
+   "number": true, "rules": {"freeze": {"callouts": [1, 3]}},
+   "what": "One phase of the movement: full speed, slow motion with the skeleton, freeze with one to three joint angles"},
+  {"id": "compare", "count": [0, 2], "shots": [1, 2], "beats": ["slow|replay|freeze"],
+   "what": "The same phase against a reference attempt, synced on one event"},
+  {"id": "synthesis", "count": [1, 1], "shots": [1, 2], "beats": ["recap|stat|freeze"],
+   "what": "The whole movement again with every phase marked: what to copy"},
+  {"id": "payoff", "last": true, "count": [1, 1], "shots": [1, 2], "max_s": 30, "beats": ["stat|card|freeze"],
+   "what": "The answer in one line; no outro"}
+ ],
+ "beats": {
+  "live": {"speed": [1, 1], "freeze": false, "overlay_types": [0, 2], "what": "full speed"},
+  "slow": {"speed": [0.1, 0.6], "freeze": false, "overlay_types": [1, 3], "transition_in": "rewind",
+           "what": "rewind, then slow motion with the skeleton building"},
+  "freeze": {"freeze": true, "overlay_types": [1, 4], "callouts": [0, 3], "what": "hold on the phase frame, angles tick on"},
+  "replay": {"speed": [1, 1], "freeze": false, "overlay_types": [1, 2], "what": "full speed with the overlay on"},
+  "recap": {"speed": [0.1, 1], "freeze": false, "overlay_types": [1, 4], "what": "the whole movement with every phase marked"},
+  "stat": {"number": true, "what": "one measured number (angle, speed, time) with its tier marking"},
+  "card": {"sport": false, "what": "a card from the channel kit"}
+ },
+ "choices": {
+  "cold_open": {"*": [
+   {"scene_type": "sport.xray", "variants": ["stroboscope", "skeleton"]},
+   {"scene_type": "sport.footage", "variants": ["spotlight"]}
+  ]},
+  "question": {"*": [
+   {"scene_type": "question_card", "variants": ["rise_narrow", "hold_cursor"]},
+   {"scene_type": "kinetic_type", "variants": ["rise_narrow", "stagger_weight"]}
+  ]},
+  "context": {
+   "stat": [{"scene_type": "sport.stat", "variants": ["count_up", "small_multiples"]}],
+   "card": [{"scene_type": "kinetic_type", "variants": ["type_on"]}],
+   "live": [{"scene_type": "sport.footage", "variants": ["clean"]}]
+  },
+  "chapter": {
+   "card": [{"scene_type": "chapter_card", "variants": ["hairline_index", "big_index"]}],
+   "live": [{"scene_type": "sport.footage", "variants": ["clean", "punch_in"]}],
+   "slow": [{"scene_type": "sport.xray", "variants": ["skeleton", "phase_strip"]}],
+   "freeze": [{"scene_type": "sport.footage", "variants": ["spotlight"]}, {"scene_type": "sport.xray", "variants": ["skeleton"]}],
+   "stat": [{"scene_type": "sport.stat", "variants": ["count_up", "small_multiples"]}],
+   "replay": [{"scene_type": "sport.xray", "variants": ["stroboscope", "skeleton"]}, {"scene_type": "sport.footage", "variants": ["clean"]}]
+  },
+  "compare": {"*": [{"scene_type": "sport.compare", "variants": ["side_by_side", "ghost", "stacked"]}]},
+  "synthesis": {"*": [
+   {"scene_type": "sport.xray", "variants": ["phase_strip", "stroboscope"]},
+   {"scene_type": "sport.stat", "variants": ["small_multiples"]}
+  ]},
+  "payoff": {
+   "stat": [{"scene_type": "sport.stat", "variants": ["versus_bar", "count_up"]}],
+   "card": [{"scene_type": "kinetic_type", "variants": ["type_on", "stagger_weight"]}],
+   "freeze": [{"scene_type": "sport.xray", "variants": ["skeleton"]}]
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "id": "sport_T8",
+ "template": "T8",
+ "name": "One Stat, One Moment",
+ "what": "A looping Short: the moment in motion with a short super, rewind to one number, slow motion with a single overlay, freeze on the number, full-speed replay that ends on the first frame.",
+ "format": "sport",
+ "width": 1080,
+ "height": 1920,
+ "fps": 30,
+ "length_s": [20, 40],
+ "main_number_by_s": 6,
+ "loop": true,
+ "sources": [
+  "sport-video-engine sengine/vocab.json templates.T8",
+  "sport-video-engine docs/research/notes/design_storytelling_rendering.md, Short skeleton 'one stat, one moment'"
+ ],
+ "blocks": [
+  {"id": "hook", "first": true, "count": [1, 1], "shots": [1, 1], "max_s": 2.0, "beats": ["live"], "caption_words": [3, 6],
+   "rules": {"live": {"overlay_types": [0, 1]}},
+   "what": "The moment already in motion with a 3-6 word super"},
+  {"id": "number", "count": [1, 1], "shots": [1, 1], "max_s": 5.0, "beats": ["freeze"], "transition_in": "rewind",
+   "number": true, "overlay_types": [1, 1], "rules": {"freeze": {"callouts": [0, 0]}},
+   "what": "Rewind to the start of the move; the one number lands on the athlete"},
+  {"id": "build", "count": [1, 1], "shots": [1, 2], "beats": ["slow"], "overlay_types": [1, 1],
+   "rules": {"slow": {"transition_in": null, "overlay_types": [1, 1]}},
+   "what": "Slow motion with a single overlay building"},
+  {"id": "reveal", "count": [1, 1], "shots": [1, 2], "beats": ["freeze|stat"], "number": true,
+   "what": "Freeze: the number counts up next to its baseline when the data has one"},
+  {"id": "loop", "last": true, "count": [1, 1], "shots": [1, 1], "max_s": 3.0, "beats": ["replay"], "loop": true,
+   "what": "Full-speed replay that ends on the frame the hook starts with, so the Short loops"}
+ ],
+ "beats": {
+  "live": {"speed": [1, 1], "freeze": false, "overlay_types": [0, 2], "what": "full speed"},
+  "slow": {"speed": [0.2, 0.6], "freeze": false, "overlay_types": [1, 3], "transition_in": "rewind",
+           "what": "slow motion while the overlay builds"},
+  "freeze": {"freeze": true, "overlay_types": [1, 4], "callouts": [0, 3], "what": "hold on the key frame"},
+  "replay": {"speed": [1, 1], "freeze": false, "overlay_types": [1, 2], "what": "full speed, the overlay stays on"},
+  "stat": {"number": true, "what": "the number counting up"}
+ },
+ "choices": {
+  "hook": {"*": [
+   {"scene_type": "sport.pitch3d", "variants": ["broadcast", "follow"]},
+   {"scene_type": "sport.footage", "variants": ["clean"]},
+   {"scene_type": "sport.board2d", "variants": ["follow"]}
+  ]},
+  "number": {"*": [
+   {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+   {"scene_type": "sport.pitch3d", "variants": ["tactical_high"]},
+   {"scene_type": "sport.footage", "variants": ["spotlight"]}
+  ]},
+  "build": {"*": [
+   {"scene_type": "sport.pitch3d", "variants": ["follow", "orbit"]},
+   {"scene_type": "sport.board2d", "variants": ["follow", "fixed_top"]},
+   {"scene_type": "sport.footage", "variants": ["punch_in"]}
+  ]},
+  "reveal": {
+   "stat": [{"scene_type": "sport.stat", "variants": ["count_up", "versus_bar"]}],
+   "freeze": [{"scene_type": "sport.board2d", "variants": ["fixed_top"]}, {"scene_type": "sport.pitch3d", "variants": ["tactical_high"]}]
+  },
+  "loop": {"*": [
+   {"scene_type": "sport.pitch3d", "variants": ["broadcast", "follow"]},
+   {"scene_type": "sport.footage", "variants": ["clean"]},
+   {"scene_type": "sport.board2d", "variants": ["follow"]}
+  ]}
+ }
+}
