@@ -1,0 +1,19 @@
+{
+ "channel": "sportlab",
+ "slug": "the_finish",
+ "format": "sport",
+ "created": "2026-12-20T15:20:48+0000",
+ "approvals": {},
+ "draft": {
+  "by": "sengine story draft",
+  "preset": "sport_T1",
+  "seed": 1,
+  "chapters": [
+   "b01",
+   "b04"
+  ],
+  "headline": "m_shot_speed",
+  "order": "reverse",
+  "context": false
+ }
+}

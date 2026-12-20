@@ -37,6 +37,7 @@ python -m vengine init realstory bloop --root ./episodes
 python -m vengine status ./episodes/bloop
 python -m vengine validate ./episodes/bloop
 python -m vengine variety ./episodes/bloop/04_shots/shotlist.json --channel realstory
+python -m vengine preflight ./episodes/bloop        # перед публикацией
 python -m vengine ailint ./episodes/bloop/03_script/script.json
 python -m vengine approve ./episodes/bloop script --note "ок, но убрать вторую цитату"
 python -m pytest -q
@@ -84,6 +85,25 @@ python -m vengine build all <episode>                 # mp4 + обложка Sho
 ```
 Флаги рендера для одной серии лежат в раскадровке: `"knit": {"hook": true, "size": "810x1440", "ss": 2, "mblur": 2}` (крючок в кадре; вязание считается в 810x1440 и масштабируется в 1080x1920, так рендер почти в два раза быстрее).
 Для рендера вязания нужны numba и scipy, пакет crochetsim (`build.knit.src` или `CROCHETSIM_SRC`) и amikit (`AMIKIT`).
+
+## Спортивные разборы (формат sport)
+Канал `channels/sportlab` (рабочее имя): разбор одного эпизода или одной техники по данным из sport-video-engine (`pasteteee/sport-video-engine`). Каждое число на экране и в голосе берётся из бандла вместе с уровнем доверия: A официально, B измерено с погрешностью, C оценка с диапазоном (говорится как оценка), D не показывается.
+
+| Что | Где |
+|---|---|
+| Сцены `sport.*` (зеркало `sengine/vocab.json`) | `vengine/scenes.py` |
+| Скелеты роликов T1 (разбор эпизода), T2 (техника), T8 (шортс-петля) | `vengine/presets/`, проверка `vengine/presets.py` |
+| Аналитик данных | `.claude/agents/rs-sport-analyst.md` |
+| Правила двух дорожек для спорта | `.claude/agents/rs-writer.md`, `rs-director.md` |
+| Проверки уровня C и чисел без факта | `vengine/contracts.py` (`script.numbers_need_facts` в профиле) |
+| Предусловия публикации (лицензии, без черновика и синтетики) | `python -m vengine preflight`, `publish.preconditions` в профиле |
+
+```bash
+python -m vengine presets                         # скелеты T1, T2, T8
+cd ../sport-video-engine && python -m sengine story draft fixtures/synthetic_football_20s --preset sport_T1 --out /tmp/ep_a
+python -m vengine validate /tmp/ep_a
+python -m vengine variety /tmp/ep_a/04_shots/shotlist.json --channel sportlab --against /tmp/ep_b/04_shots/shotlist.json
+```
 
 ## Новый канал
 Скопировать `channels/realstory/` в `channels/<id>/`, поменять стиль, правила, голос, папку ключей и лимиты. Код движка не трогать.

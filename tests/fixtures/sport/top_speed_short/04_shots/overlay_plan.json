@@ -1,0 +1,229 @@
+{
+ "schema": "sengine/overlay_plan@1",
+ "plan_id": "top_speed_short",
+ "fps": 30,
+ "compositions": [
+  {
+   "id": "short_9x16",
+   "width": 1080,
+   "height": 1920,
+   "scenes": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05",
+    "s06"
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "s01",
+   "scene_type": "sport.pitch3d",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "clip_t": [
+    8.72,
+    10.22
+   ],
+   "playback": [
+    {
+     "src": [
+      8.72,
+      10.22
+     ],
+     "speed": 1.0
+    }
+   ],
+   "duration_s": 1.5,
+   "camera": {
+    "mode": "broadcast"
+   },
+   "overlays": [
+    {
+     "component": "spotlight_ring",
+     "entities": [
+      "home_2"
+     ]
+    }
+   ],
+   "caption": "Watch this run closely",
+   "vo_line_ids": [
+    "L01"
+   ],
+   "notes": "beat live; block hook; variant broadcast; transition cut"
+  },
+  {
+   "id": "s02",
+   "scene_type": "sport.board2d",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "clip_t": [
+    7.22,
+    7.22
+   ],
+   "playback": [
+    {
+     "freeze": 7.22,
+     "hold_s": 3.5
+    }
+   ],
+   "duration_s": 3.5,
+   "camera": {
+    "mode": "fixed_top"
+   },
+   "overlays": [
+    {
+     "component": "tag",
+     "entities": [
+      "home_2"
+     ],
+     "measure": "m_peak_speed_rb",
+     "t": [
+      9.72,
+      9.72
+     ]
+    }
+   ],
+   "vo_line_ids": [
+    "L02"
+   ],
+   "notes": "beat freeze; block number; variant fixed_top; transition rewind"
+  },
+  {
+   "id": "s03",
+   "scene_type": "sport.pitch3d",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "clip_t": [
+    7.22,
+    8.72
+   ],
+   "playback": [
+    {
+     "src": [
+      7.22,
+      8.72
+     ],
+     "speed": 0.3
+    }
+   ],
+   "duration_s": 5.0,
+   "camera": {
+    "mode": "follow"
+   },
+   "overlays": [
+    {
+     "component": "trail",
+     "entities": [
+      "home_2"
+     ],
+     "t": [
+      7.22,
+      10.22
+     ]
+    }
+   ],
+   "vo_line_ids": [
+    "L03"
+   ],
+   "notes": "beat slow; block build; variant follow; transition cut"
+  },
+  {
+   "id": "s04",
+   "scene_type": "sport.board2d",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "clip_t": [
+    8.72,
+    10.22
+   ],
+   "playback": [
+    {
+     "src": [
+      8.72,
+      10.22
+     ],
+     "speed": 0.3
+    }
+   ],
+   "duration_s": 5.0,
+   "camera": {
+    "mode": "follow"
+   },
+   "overlays": [
+    {
+     "component": "trail",
+     "entities": [
+      "home_2"
+     ],
+     "t": [
+      7.22,
+      10.22
+     ]
+    }
+   ],
+   "vo_line_ids": [
+    "L04"
+   ],
+   "notes": "beat slow; block build; variant follow; transition cut"
+  },
+  {
+   "id": "s05",
+   "scene_type": "sport.stat",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "duration_s": 4.0,
+   "overlays": [
+    {
+     "component": "stat_card",
+     "measure": "m_peak_speed_rb"
+    }
+   ],
+   "vo_line_ids": [
+    "L05"
+   ],
+   "notes": "beat stat; block reveal; variant count_up; transition cut"
+  },
+  {
+   "id": "s06",
+   "scene_type": "sport.pitch3d",
+   "bundle": "../02_research/bundles/synthetic_football_20s",
+   "clip_t": [
+    7.22,
+    8.72
+   ],
+   "playback": [
+    {
+     "src": [
+      7.22,
+      8.72
+     ],
+     "speed": 1.0
+    }
+   ],
+   "duration_s": 1.5,
+   "camera": {
+    "mode": "broadcast"
+   },
+   "overlays": [
+    {
+     "component": "spotlight_ring",
+     "entities": [
+      "home_2"
+     ]
+    },
+    {
+     "component": "trail",
+     "entities": [
+      "home_2"
+     ],
+     "t": [
+      7.22,
+      10.22
+     ]
+    }
+   ],
+   "vo_line_ids": [
+    "L06"
+   ],
+   "notes": "beat replay; block loop; variant broadcast; transition cut"
+  }
+ ]
+}

@@ -1,0 +1,206 @@
+{
+ "meta": {
+  "slug": "the_finish",
+  "language": "en",
+  "title_options": [
+   "How this goal was really built",
+   "≈87 km/h: the number behind this goal",
+   "Watch the through ball again",
+   "What the data shows about this goal"
+  ],
+  "thumbnail_text_options": [
+   "≈87 km/h",
+   "THE THROUGH BALL"
+  ],
+  "target_duration_s": 57.0,
+  "draft": true,
+  "draft_note": "Built by sengine story draft from bundle data only: rewrite every line before the script gate."
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "chapter": "cold_open",
+   "text": "Shot by #9: goal. Now look at #9: about 87 km/h.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e12",
+    "f_m_shot_speed"
+   ],
+   "hook": "cold_open",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow freeze | #9 | - | thud"
+  },
+  {
+   "id": "L02",
+   "chapter": "question",
+   "text": "5 carries, 5 passes, 14.8 seconds. Which one decided it?",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_chain_carry_count",
+    "f_chain_pass_count",
+    "f_chain_duration"
+   ],
+   "hook": "open_loop",
+   "visual_hint": "kinetic_type stagger_weight card | - | Which one decided it? | hit"
+  },
+  {
+   "id": "L03",
+   "chapter": "chapter_1",
+   "text": "First: the finish.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "visual_hint": "chapter_card big_index card | - | The finish | hit"
+  },
+  {
+   "id": "L04",
+   "chapter": "chapter_1",
+   "text": "Full speed. Shot by #9: goal.",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_e12"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d tactical_high live | #9 | - | music"
+  },
+  {
+   "id": "L05",
+   "chapter": "chapter_1",
+   "text": "Back it up. Watch #9.",
+   "emotion": "curious",
+   "fact_ids": [
+    "f_e12"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top slow | #9 | - | whoosh"
+  },
+  {
+   "id": "L06",
+   "chapter": "chapter_1",
+   "text": "Freeze. Shot speed of #9: about 87 km/h.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e12",
+    "f_m_shot_speed"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast freeze | #9 | - | thud, tick, tick"
+  },
+  {
+   "id": "L07",
+   "chapter": "chapter_1",
+   "text": "Again, at full speed.",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow replay | - | - | music"
+  },
+  {
+   "id": "L08",
+   "chapter": "chapter_2",
+   "text": "Second: the through ball.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "visual_hint": "chapter_card hairline_index card | - | The through ball | hit"
+  },
+  {
+   "id": "L09",
+   "chapter": "chapter_2",
+   "text": "Full speed. Pass by #7 to #9: a through ball.",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_e10"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top live | #7 | - | music"
+  },
+  {
+   "id": "L10",
+   "chapter": "chapter_2",
+   "text": "Back it up. Watch #7.",
+   "emotion": "curious",
+   "fact_ids": [
+    "f_e10"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d orbit slow | #7 | - | whoosh"
+  },
+  {
+   "id": "L11",
+   "chapter": "chapter_2",
+   "text": "Freeze. Look at #7.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e10"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow freeze | #7 | - | thud, tick, tick"
+  },
+  {
+   "id": "L12",
+   "chapter": "chapter_2",
+   "text": "Opponents bypassed: 9.",
+   "emotion": "awe",
+   "fact_ids": [
+    "f_m_players_bypassed"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.stat versus_bar stat | - | - | tick"
+  },
+  {
+   "id": "L13",
+   "chapter": "chapter_2",
+   "text": "Now at full speed.",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast replay | - | - | music"
+  },
+  {
+   "id": "L14",
+   "chapter": "synthesis",
+   "text": "Now all of it together, at full speed.",
+   "emotion": "triumphant",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top recap | - | - | music"
+  },
+  {
+   "id": "L15",
+   "chapter": "payoff",
+   "text": "The goal came from the through ball and the finish.",
+   "emotion": "warm",
+   "fact_ids": [
+    "f_e12",
+    "f_e10"
+   ],
+   "hook": "payoff",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.stat count_up stat | - | - | tick",
+   "closes_loop": "L02"
+  }
+ ]
+}

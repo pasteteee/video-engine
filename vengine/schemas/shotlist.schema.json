@@ -19,6 +19,10 @@
     "height": {
       "type": "integer"
     },
+    "preset": {
+      "type": "string",
+      "description": "Shot-list preset this edit follows (vengine/presets/<id>.json), e.g. sport_T1; `vengine variety` checks the skeleton"
+    },
     "music_cues": {
       "type": "array",
       "items": {
@@ -68,6 +72,17 @@
             "exclusiveMinimum": 0,
             "description": "Planned; the renderer re-times to the voice"
           },
+          "block": {
+            "type": "string",
+            "description": "Preset block this shot belongs to (cold_open, question, chapter, ...)"
+          },
+          "chapter": {
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "Chapter number inside a repeating preset block; a new value starts a new chapter"
+          },
           "media_ids": {
             "type": "array",
             "items": {
@@ -75,7 +90,8 @@
             }
           },
           "params": {
-            "type": "object"
+            "type": "object",
+            "description": "Scene parameters. Sport scenes: beat (live|slow|freeze|replay|recap|stat|timeline|card), clip_t, playback, camera, overlays, caption; `sengine story plan` turns them into the overlay plan"
           },
           "on_screen_text": {
             "type": "array",
@@ -98,8 +114,10 @@
               "match",
               "dissolve",
               "flash",
-              "mask"
-            ]
+              "mask",
+              "rewind"
+            ],
+            "description": "rewind: the clip runs backwards to the start of the next shot's playback (sport replays)"
           },
           "sfx": {
             "type": "array",

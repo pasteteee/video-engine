@@ -17,6 +17,8 @@ DEFAULTS = {
     "max_static_s": 4.0,          # a static-risk shot longer than this needs motion
     "custom_min": 2,              # scenes built for this episode's subject
     "unredact_max": 3,            # the channel signature, used sparingly
+    "min_order_distance": 0.25,   # `--against`: two episodes must not cut in the same scene order
+    "min_mix_distance": 0.20,     # `--against`: ... nor with the same mix when the chapter counts match
 }
 
 
@@ -74,7 +76,7 @@ def check(shotlist: dict, channel: dict | None = None) -> dict:
             v = st.variants[0]
         elif v not in st.variants:
             add("error", f"{s['id']}: {t} has no variant '{v}' (kit has: {', '.join(st.variants)})")
-        if seen.get(t) == v and len(st.variants) > 1:
+        if seen.get(t) == v and len(st.variants) > 1 and s.get("block") != "loop":  # a loop repeats the opening on purpose
             add("warn", f"{s['id']}: {t} again in variant '{v}': pick another one")
         seen[t] = v
 
@@ -118,4 +120,81 @@ def check(shotlist: dict, channel: dict | None = None) -> dict:
     if len(durs) >= 8 and spread < 0.8:
         add("warn", f"shot lengths barely vary (spread {spread:.1f}s): mix quick cuts and long holds")
 
+    if shotlist.get("preset"):
+        from . import presets
+        try:
+            res = presets.check(shotlist, presets.load(shotlist["preset"]), channel)
+        except FileNotFoundError as e:
+            res = {"problems": [{"level": "error", "msg": str(e)}], "stats": {}}
+        probs += [{"level": p["level"], "msg": f"preset {shotlist['preset']}: {p['msg']}"} for p in res["problems"]]
+        stats["preset"] = res["stats"]
+
+    return {"ok": not any(p["level"] == "error" for p in probs), "problems": probs, "stats": stats}
+
+
+# ---------------------------------------------------------------- two episodes against each other
+
+def _order(shotlist: dict) -> list[str]:
+    return [s["scene_type"] for s in shotlist.get("shots", [])]
+
+
+def _levenshtein(a: list[str], b: list[str]) -> int:
+    prev = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        cur = [i]
+        for j, y in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x != y)))
+        prev = cur
+    return prev[-1]
+
+
+def chapter_count(shotlist: dict) -> int:
+    """Chapters: distinct `chapter` values of the shots, else the chapter cards."""
+    marked = {s.get("chapter") for s in shotlist.get("shots", []) if s.get("chapter") is not None}
+    return len(marked) if marked else sum(s["scene_type"] == "chapter_card" for s in shotlist.get("shots", []))
+
+
+def mix(shotlist: dict) -> dict[str, float]:
+    """Screen seconds per scene type, scene variant, overlay component and beat."""
+    out: dict[str, float] = {}
+    for s in shotlist.get("shots", []):
+        d = float(s["duration_s"])
+        params = s.get("params") or {}
+        keys = [f"type:{s['scene_type']}", f"variant:{s['scene_type']}/{s.get('variant')}"]
+        keys += [f"overlay:{o.get('component')}" for o in params.get("overlays") or [] if o.get("component")]
+        if params.get("beat"):
+            keys.append(f"beat:{params['beat']}")
+        for k in dict.fromkeys(keys):
+            out[k] = out.get(k, 0.0) + d
+    return out
+
+
+def compare(a: dict, b: dict, channel: dict | None = None) -> dict:
+    """How differently two episodes cut: scene order, chapter count, overlay mix.
+
+    order_distance  edit distance of the scene-type sequences / the longer length (0 same order, 1 nothing shared)
+    mix_distance    1 - weighted Jaccard of the screen-time mix (scene types, variants, overlays, beats)
+    Two episodes from one preset pass when the order distance reaches min_order_distance and either the chapter
+    counts differ or the mix distance reaches min_mix_distance.
+    """
+    cfg = {**DEFAULTS, **((channel or {}).get("variety") or {})}
+    oa, ob = _order(a), _order(b)
+    order_d = _levenshtein(oa, ob) / max(len(oa), len(ob), 1)
+    ma, mb = mix(a), mix(b)
+    keys = set(ma) | set(mb)
+    inter = sum(min(ma.get(k, 0.0), mb.get(k, 0.0)) for k in keys)
+    union = sum(max(ma.get(k, 0.0), mb.get(k, 0.0)) for k in keys)
+    mix_d = 1 - inter / union if union else 0.0
+    ca, cb = chapter_count(a), chapter_count(b)
+    probs = []
+    if order_d < cfg["min_order_distance"]:
+        probs.append({"level": "error", "msg": f"scene order is {order_d:.0%} different, need at least "
+                                               f"{cfg['min_order_distance']:.0%}: reorder chapters or change scenes"})
+    if ca == cb and mix_d < cfg["min_mix_distance"]:
+        probs.append({"level": "error", "msg": f"same chapter count ({ca}) and the scene/overlay mix is only "
+                                               f"{mix_d:.0%} different, need {cfg['min_mix_distance']:.0%}"})
+    stats = {"order_distance": round(order_d, 3), "mix_distance": round(mix_d, 3), "chapters": [ca, cb],
+             "shots": [len(oa), len(ob)],
+             "overlay_types": [len({k for k in ma if k.startswith("overlay:")}),
+                               len({k for k in mb if k.startswith("overlay:")})]}
     return {"ok": not any(p["level"] == "error" for p in probs), "problems": probs, "stats": stats}

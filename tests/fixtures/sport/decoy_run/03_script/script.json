@@ -1,0 +1,281 @@
+{
+ "meta": {
+  "slug": "decoy_run",
+  "language": "en",
+  "title_options": [
+   "How this goal was really built",
+   "32 km/h: the number behind this goal",
+   "Watch the switch again",
+   "What the data shows about this goal"
+  ],
+  "thumbnail_text_options": [
+   "32 km/h",
+   "THE SWITCH"
+  ],
+  "target_duration_s": 89.8,
+  "draft": true,
+  "draft_note": "Built by sengine story draft from bundle data only: rewrite every line before the script gate."
+ },
+ "lines": [
+  {
+   "id": "L01",
+   "chapter": "cold_open",
+   "text": "Shot by #9: goal. Now look at #2: 32 km/h.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e12",
+    "f_m_peak_speed_rb"
+   ],
+   "hook": "cold_open",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast freeze | #2 | - | thud"
+  },
+  {
+   "id": "L02",
+   "chapter": "question",
+   "text": "5 carries, 5 passes, 14.8 seconds. Which one decided it?",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_chain_carry_count",
+    "f_chain_pass_count",
+    "f_chain_duration"
+   ],
+   "hook": "open_loop",
+   "visual_hint": "question_card rise_narrow card | - | Which one decided it? | hit"
+  },
+  {
+   "id": "L03",
+   "chapter": "context",
+   "text": "The move starts with #4.",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_e01"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.timeline chain timeline | #4 | - | music"
+  },
+  {
+   "id": "L04",
+   "chapter": "chapter_1",
+   "text": "First: the switch.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "visual_hint": "chapter_card hairline_index card | - | The switch | hit"
+  },
+  {
+   "id": "L05",
+   "chapter": "chapter_1",
+   "text": "Full speed. Pass by #10 to #7: a switch.",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_e08"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top live | #10 | - | music"
+  },
+  {
+   "id": "L06",
+   "chapter": "chapter_1",
+   "text": "Back it up. Watch #10.",
+   "emotion": "curious",
+   "fact_ids": [
+    "f_e08"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d orbit slow | #10 | - | whoosh"
+  },
+  {
+   "id": "L07",
+   "chapter": "chapter_1",
+   "text": "Freeze. Look at #10.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e08"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow freeze | #10 | - | thud, tick, tick"
+  },
+  {
+   "id": "L08",
+   "chapter": "chapter_1",
+   "text": "Switch of play: 43 metres.",
+   "emotion": "awe",
+   "fact_ids": [
+    "f_m_switch_distance"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.stat count_up stat | - | - | tick"
+  },
+  {
+   "id": "L09",
+   "chapter": "chapter_1",
+   "text": "Again, at full speed.",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast replay | - | - | music"
+  },
+  {
+   "id": "L10",
+   "chapter": "chapter_2",
+   "text": "Second: the run.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "visual_hint": "chapter_card big_index card | - | The run | hit"
+  },
+  {
+   "id": "L11",
+   "chapter": "chapter_2",
+   "text": "Full speed. Watch #2.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d tactical_high live | #2 | - | music"
+  },
+  {
+   "id": "L12",
+   "chapter": "chapter_2",
+   "text": "Back it up. Watch #2.",
+   "emotion": "curious",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top slow | #2 | - | whoosh"
+  },
+  {
+   "id": "L13",
+   "chapter": "chapter_2",
+   "text": "Freeze. Look at #2.",
+   "emotion": "tense",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast freeze | #2 | - | thud, tick"
+  },
+  {
+   "id": "L14",
+   "chapter": "chapter_2",
+   "text": "Top speed of #2: 32 km/h.",
+   "emotion": "awe",
+   "fact_ids": [
+    "f_m_peak_speed_rb"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.stat versus_bar stat | - | - | tick"
+  },
+  {
+   "id": "L15",
+   "chapter": "chapter_2",
+   "text": "Now at full speed.",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow replay | - | - | music"
+  },
+  {
+   "id": "L16",
+   "chapter": "chapter_3",
+   "text": "Third: the finish.",
+   "emotion": "neutral",
+   "fact_ids": [],
+   "visual_hint": "chapter_card hairline_index card | - | The finish | hit"
+  },
+  {
+   "id": "L17",
+   "chapter": "chapter_3",
+   "text": "Full speed. Shot by #9: goal.",
+   "emotion": "neutral",
+   "fact_ids": [
+    "f_e12"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top live | #9 | - | music"
+  },
+  {
+   "id": "L18",
+   "chapter": "chapter_3",
+   "text": "Back it up. Watch #9.",
+   "emotion": "curious",
+   "fact_ids": [
+    "f_e12"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d orbit slow | #9 | - | whoosh"
+  },
+  {
+   "id": "L19",
+   "chapter": "chapter_3",
+   "text": "Freeze. Shot speed of #9: about 87 km/h.",
+   "emotion": "tense",
+   "fact_ids": [
+    "f_e12",
+    "f_m_shot_speed"
+   ],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d follow freeze | #9 | - | thud, tick, tick"
+  },
+  {
+   "id": "L20",
+   "chapter": "chapter_3",
+   "text": "Once more, full speed.",
+   "emotion": "warm",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.pitch3d broadcast replay | - | - | music"
+  },
+  {
+   "id": "L21",
+   "chapter": "synthesis",
+   "text": "Now all of it together, at full speed.",
+   "emotion": "triumphant",
+   "fact_ids": [],
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "visual_hint": "sport.board2d fixed_top recap | - | - | music"
+  },
+  {
+   "id": "L22",
+   "chapter": "payoff",
+   "text": "The goal came from the switch, the run and the finish.",
+   "emotion": "warm",
+   "fact_ids": [
+    "f_e08",
+    "f_e12"
+   ],
+   "hook": "payoff",
+   "visual_hint": "kinetic_type type_on card | - | The switch / The run / The finish | hit",
+   "closes_loop": "L02"
+  }
+ ]
+}

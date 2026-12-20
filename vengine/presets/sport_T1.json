@@ -1,0 +1,96 @@
+{
+ "id": "sport_T1",
+ "template": "T1",
+ "name": "Play Breakdown",
+ "what": "How one goal or play really happened: the result first, then the decisions that made it, each one at full speed, rewound, slowed with its overlay, frozen with callouts and played again.",
+ "format": "sport",
+ "width": 1920,
+ "height": 1080,
+ "fps": 30,
+ "length_s": [360, 600],
+ "main_number_by_s": 20,
+ "sources": [
+  "sport-video-engine sengine/vocab.json templates.T1",
+  "sport-video-engine docs/research/notes/design_storytelling_rendering.md, long-form breakdown skeleton"
+ ],
+ "blocks": [
+  {"id": "cold_open", "first": true, "count": [1, 1], "shots": [1, 1], "max_s": 6, "beats": ["freeze|slow|live"],
+   "overlay_types": [1, 1],
+   "what": "The result or the strangest frame, already frozen, with exactly one graphic"},
+  {"id": "question", "count": [1, 1], "shots": [1, 2], "end_by_s": 20, "beats": ["card"],
+   "what": "The question, the stakes and the promise of what the viewer is about to see"},
+  {"id": "context", "count": [0, 1], "shots": [1, 3], "beats": ["timeline|stat|card|live"],
+   "what": "Who, where, what was at stake; one data card"},
+  {"id": "chapter", "count": [2, 4], "shots": [4, 8], "beats": ["card?", "live", "slow", "freeze", "stat?", "replay"],
+   "number": true, "rules": {"freeze": {"callouts": [1, 3]}},
+   "what": "One decision: full speed, rewind, slow motion with the overlay, freeze with callouts, full speed again with the overlay still on; one number the voice says aloud"},
+  {"id": "synthesis", "count": [1, 1], "shots": [1, 2], "beats": ["recap"],
+   "what": "Every chapter overlay together on the whole play at full speed: the 'now you can see it' pass"},
+  {"id": "payoff", "last": true, "count": [1, 1], "shots": [1, 2], "max_s": 30, "beats": ["stat|card|freeze"],
+   "what": "The answer in one line and what it implies; no outro, cut on the last line"}
+ ],
+ "beats": {
+  "live": {"speed": [1, 1], "freeze": false, "overlay_types": [0, 2], "what": "full speed, at most two overlay types"},
+  "slow": {"speed": [0.2, 0.6], "freeze": false, "overlay_types": [1, 3], "transition_in": "rewind",
+           "what": "rewind (whoosh), then slow motion while the overlay builds"},
+  "freeze": {"freeze": true, "overlay_types": [1, 4], "callouts": [0, 3],
+             "what": "hold on the key frame (thud), callouts tick on one by one"},
+  "replay": {"speed": [1, 1], "freeze": false, "overlay_types": [1, 2], "what": "full speed again, the overlay stays on"},
+  "recap": {"speed": [1, 1], "freeze": false, "overlay_types": [2, 4],
+            "what": "full speed with the overlays the viewer has already met one by one; the only live beat allowed more than two"},
+  "stat": {"number": true, "what": "one measured number with its tier marking"},
+  "timeline": {"what": "the chain of events on a strip"},
+  "card": {"sport": false, "what": "a card from the channel kit: question, chapter, kinetic type"}
+ },
+ "choices": {
+  "cold_open": {"*": [
+   {"scene_type": "sport.pitch3d", "variants": ["broadcast", "tactical_high"]},
+   {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+   {"scene_type": "sport.footage", "variants": ["spotlight", "clean"]}
+  ]},
+  "question": {"*": [
+   {"scene_type": "question_card", "variants": ["rise_narrow", "hold_cursor"]},
+   {"scene_type": "kinetic_type", "variants": ["rise_narrow", "stagger_weight"]}
+  ]},
+  "context": {
+   "timeline": [{"scene_type": "sport.timeline", "variants": ["chain", "match_strip"]}],
+   "stat": [{"scene_type": "sport.stat", "variants": ["count_up", "small_multiples"]}],
+   "card": [{"scene_type": "kinetic_type", "variants": ["type_on", "stagger_weight"]}],
+   "live": [{"scene_type": "sport.board2d", "variants": ["fixed_top"]}, {"scene_type": "sport.footage", "variants": ["clean"]}]
+  },
+  "chapter": {
+   "card": [{"scene_type": "chapter_card", "variants": ["hairline_index", "big_index"]}],
+   "live": [
+    {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+    {"scene_type": "sport.pitch3d", "variants": ["broadcast", "tactical_high"]},
+    {"scene_type": "sport.footage", "variants": ["clean"]}
+   ],
+   "slow": [
+    {"scene_type": "sport.pitch3d", "variants": ["orbit", "follow"]},
+    {"scene_type": "sport.board2d", "variants": ["follow", "fixed_top"]},
+    {"scene_type": "sport.footage", "variants": ["punch_in"]}
+   ],
+   "freeze": [
+    {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+    {"scene_type": "sport.pitch3d", "variants": ["tactical_high", "broadcast"]},
+    {"scene_type": "sport.footage", "variants": ["spotlight"]}
+   ],
+   "stat": [{"scene_type": "sport.stat", "variants": ["count_up", "versus_bar"]}],
+   "replay": [
+    {"scene_type": "sport.pitch3d", "variants": ["broadcast", "tactical_high"]},
+    {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+    {"scene_type": "sport.footage", "variants": ["clean"]}
+   ]
+  },
+  "synthesis": {"*": [
+   {"scene_type": "sport.pitch3d", "variants": ["tactical_high", "broadcast"]},
+   {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]},
+   {"scene_type": "sport.footage", "variants": ["clean"]}
+  ]},
+  "payoff": {
+   "stat": [{"scene_type": "sport.stat", "variants": ["versus_bar", "small_multiples", "count_up"]}],
+   "card": [{"scene_type": "kinetic_type", "variants": ["type_on", "stagger_weight"]}],
+   "freeze": [{"scene_type": "sport.pitch3d", "variants": ["tactical_high", "broadcast"]}, {"scene_type": "sport.board2d", "variants": ["fixed_top", "follow"]}]
+  }
+ }
+}

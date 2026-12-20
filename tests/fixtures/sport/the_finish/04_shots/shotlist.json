@@ -1,0 +1,591 @@
+{
+ "fps": 30,
+ "width": 1920,
+ "height": 1080,
+ "preset": "sport_T1",
+ "shots": [
+  {
+   "id": "s01",
+   "line_ids": [
+    "L01"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 4.0,
+   "block": "cold_open",
+   "params": {
+    "beat": "freeze",
+    "playback": [
+     {
+      "freeze": 14.75,
+      "hold_s": 4.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "tag",
+      "entities": [
+       "home_9"
+      ],
+      "measure": "m_shot_speed"
+     }
+    ]
+   },
+   "variant": "follow",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "slow push toward the frozen frame",
+   "transition_in": "cut",
+   "sfx": [
+    "thud"
+   ],
+   "sync_word": "#9"
+  },
+  {
+   "id": "s02",
+   "line_ids": [
+    "L02"
+   ],
+   "scene_type": "kinetic_type",
+   "duration_s": 4.0,
+   "block": "question",
+   "params": {
+    "beat": "card"
+   },
+   "variant": "stagger_weight",
+   "motion": "words land one by one",
+   "on_screen_text": [
+    "Which one decided it?"
+   ],
+   "transition_in": "push",
+   "sfx": [
+    "hit"
+   ]
+  },
+  {
+   "id": "s03",
+   "line_ids": [
+    "L03"
+   ],
+   "scene_type": "chapter_card",
+   "duration_s": 2.0,
+   "block": "chapter",
+   "params": {
+    "beat": "card",
+    "index": 1
+   },
+   "chapter": 1,
+   "variant": "big_index",
+   "motion": "index slides in, hairline draws",
+   "on_screen_text": [
+    "The finish"
+   ],
+   "transition_in": "push",
+   "sfx": [
+    "hit"
+   ]
+  },
+  {
+   "id": "s04",
+   "line_ids": [
+    "L04"
+   ],
+   "scene_type": "sport.pitch3d",
+   "duration_s": 4.25,
+   "block": "chapter",
+   "params": {
+    "beat": "live",
+    "playback": [
+     {
+      "src": [
+       11.5,
+       15.75
+      ],
+      "speed": 1.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "spotlight_ring",
+      "entities": [
+       "home_9"
+      ]
+     }
+    ]
+   },
+   "chapter": 1,
+   "variant": "tactical_high",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "camera eases with the play",
+   "transition_in": "cut",
+   "sync_word": "#9"
+  },
+  {
+   "id": "s05",
+   "line_ids": [
+    "L05"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 5.0,
+   "block": "chapter",
+   "params": {
+    "beat": "slow",
+    "playback": [
+     {
+      "src": [
+       13.15,
+       15.15
+      ],
+      "speed": 0.4
+     }
+    ],
+    "overlays": [
+     {
+      "component": "trail",
+      "entities": [
+       "home_9"
+      ],
+      "t": [
+       12.25,
+       15.25
+      ]
+     },
+     {
+      "component": "spotlight_ring",
+      "entities": [
+       "home_9"
+      ]
+     }
+    ]
+   },
+   "chapter": 1,
+   "variant": "fixed_top",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "virtual camera tracks the subject",
+   "transition_in": "rewind",
+   "sfx": [
+    "whoosh"
+   ],
+   "sync_word": "#9"
+  },
+  {
+   "id": "s06",
+   "line_ids": [
+    "L06"
+   ],
+   "scene_type": "sport.pitch3d",
+   "duration_s": 3.0,
+   "block": "chapter",
+   "params": {
+    "beat": "freeze",
+    "playback": [
+     {
+      "freeze": 14.75,
+      "hold_s": 3.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "freeze_callouts",
+      "params": {
+       "items": [
+        {
+         "text": "shot",
+         "entity": "home_9"
+        },
+        {
+         "text": "vs #5",
+         "entity": "away_5"
+        }
+       ]
+      }
+     },
+     {
+      "component": "tag",
+      "entities": [
+       "home_9"
+      ],
+      "measure": "m_shot_speed",
+      "t": [
+       14.75,
+       14.75
+      ]
+     }
+    ]
+   },
+   "chapter": 1,
+   "variant": "broadcast",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "slow push in while callouts tick on",
+   "transition_in": "cut",
+   "sfx": [
+    "thud",
+    "tick",
+    "tick"
+   ],
+   "sync_word": "#9"
+  },
+  {
+   "id": "s07",
+   "line_ids": [
+    "L07"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 4.25,
+   "block": "chapter",
+   "params": {
+    "beat": "replay",
+    "playback": [
+     {
+      "src": [
+       11.5,
+       15.75
+      ],
+      "speed": 1.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "trail",
+      "entities": [
+       "home_9"
+      ],
+      "t": [
+       12.25,
+       15.25
+      ]
+     }
+    ]
+   },
+   "chapter": 1,
+   "variant": "follow",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "camera eases with the play",
+   "transition_in": "cut"
+  },
+  {
+   "id": "s08",
+   "line_ids": [
+    "L08"
+   ],
+   "scene_type": "chapter_card",
+   "duration_s": 2.0,
+   "block": "chapter",
+   "params": {
+    "beat": "card",
+    "index": 2
+   },
+   "chapter": 2,
+   "variant": "hairline_index",
+   "motion": "index slides in, hairline draws",
+   "on_screen_text": [
+    "The through ball"
+   ],
+   "transition_in": "push",
+   "sfx": [
+    "hit"
+   ]
+  },
+  {
+   "id": "s09",
+   "line_ids": [
+    "L09"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 3.5,
+   "block": "chapter",
+   "params": {
+    "beat": "live",
+    "playback": [
+     {
+      "src": [
+       10.5,
+       14.0
+      ],
+      "speed": 1.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "spotlight_ring",
+      "entities": [
+       "home_7"
+      ]
+     }
+    ]
+   },
+   "chapter": 2,
+   "variant": "fixed_top",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "camera eases with the play",
+   "transition_in": "cut",
+   "sync_word": "#7"
+  },
+  {
+   "id": "s10",
+   "line_ids": [
+    "L10"
+   ],
+   "scene_type": "sport.pitch3d",
+   "duration_s": 4.75,
+   "block": "chapter",
+   "params": {
+    "beat": "slow",
+    "playback": [
+     {
+      "src": [
+       10.5,
+       12.4
+      ],
+      "speed": 0.4
+     }
+    ],
+    "overlays": [
+     {
+      "component": "pass_lines",
+      "events": [
+       "e10"
+      ]
+     },
+     {
+      "component": "spotlight_ring",
+      "entities": [
+       "home_7"
+      ]
+     }
+    ]
+   },
+   "chapter": 2,
+   "variant": "orbit",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "virtual camera tracks the subject",
+   "transition_in": "rewind",
+   "sfx": [
+    "whoosh"
+   ],
+   "sync_word": "#7"
+  },
+  {
+   "id": "s11",
+   "line_ids": [
+    "L11"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 3.0,
+   "block": "chapter",
+   "params": {
+    "beat": "freeze",
+    "playback": [
+     {
+      "freeze": 12.0,
+      "hold_s": 3.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "freeze_callouts",
+      "params": {
+       "items": [
+        {
+         "text": "through ball",
+         "entity": "home_7"
+        },
+        {
+         "text": "to #9",
+         "entity": "home_9"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "chapter": 2,
+   "variant": "follow",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "slow push in while callouts tick on",
+   "transition_in": "cut",
+   "sfx": [
+    "thud",
+    "tick",
+    "tick"
+   ],
+   "sync_word": "#7"
+  },
+  {
+   "id": "s12",
+   "line_ids": [
+    "L12"
+   ],
+   "scene_type": "sport.stat",
+   "duration_s": 4.0,
+   "block": "chapter",
+   "params": {
+    "beat": "stat",
+    "overlays": [
+     {
+      "component": "stat_card",
+      "measure": "m_players_bypassed"
+     }
+    ]
+   },
+   "chapter": 2,
+   "variant": "versus_bar",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "number counts up, tier mark lands",
+   "transition_in": "cut",
+   "sfx": [
+    "tick"
+   ]
+  },
+  {
+   "id": "s13",
+   "line_ids": [
+    "L13"
+   ],
+   "scene_type": "sport.pitch3d",
+   "duration_s": 3.5,
+   "block": "chapter",
+   "params": {
+    "beat": "replay",
+    "playback": [
+     {
+      "src": [
+       10.5,
+       14.0
+      ],
+      "speed": 1.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "pass_lines",
+      "events": [
+       "e10"
+      ]
+     }
+    ]
+   },
+   "chapter": 2,
+   "variant": "broadcast",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "camera eases with the play",
+   "transition_in": "cut"
+  },
+  {
+   "id": "s14",
+   "line_ids": [
+    "L14"
+   ],
+   "scene_type": "sport.board2d",
+   "duration_s": 5.25,
+   "block": "synthesis",
+   "params": {
+    "beat": "recap",
+    "playback": [
+     {
+      "src": [
+       10.5,
+       15.75
+      ],
+      "speed": 1.0
+     }
+    ],
+    "overlays": [
+     {
+      "component": "trail",
+      "entities": [
+       "home_9"
+      ],
+      "t": [
+       12.25,
+       15.25
+      ]
+     },
+     {
+      "component": "pass_lines",
+      "events": [
+       "e10"
+      ]
+     }
+    ]
+   },
+   "variant": "fixed_top",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "camera eases with the play",
+   "transition_in": "cut"
+  },
+  {
+   "id": "s15",
+   "line_ids": [
+    "L15"
+   ],
+   "scene_type": "sport.stat",
+   "duration_s": 4.5,
+   "block": "payoff",
+   "params": {
+    "beat": "stat",
+    "overlays": [
+     {
+      "component": "stat_card",
+      "measure": "m_shot_speed"
+     }
+    ]
+   },
+   "variant": "count_up",
+   "media_ids": [
+    "b_synthetic_football_20s"
+   ],
+   "source_line": "DATA: Synthetic football attack (procedural) · synthetic test data, internal only",
+   "motion": "bar grows, number counts up",
+   "transition_in": "cut",
+   "sfx": [
+    "tick"
+   ]
+  }
+ ],
+ "music_cues": [
+  {
+   "at_shot": "s01",
+   "level": 2
+  },
+  {
+   "at_shot": "s03",
+   "level": 3
+  },
+  {
+   "at_shot": "s15",
+   "level": 1
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "channel": "sportlab",
+ "slug": "top_speed_short",
+ "format": "sport",
+ "created": "2026-12-20T15:20:48+0000",
+ "approvals": {},
+ "draft": {
+  "by": "sengine story draft",
+  "preset": "sport_T8",
+  "seed": 0,
+  "chapters": [
+   "b03"
+  ],
+  "headline": "m_peak_speed_rb",
+  "order": "time",
+  "context": true
+ }
+}
