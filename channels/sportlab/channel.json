@@ -11,7 +11,7 @@
     "Each episode has its own thesis and structure: the analyst picks the beats, the director varies the preset; `vengine variety --against` the previous episode of the same preset must pass.",
     "Publishing needs `vengine preflight`: the license gate (`sengine validate --target monetized`) on the overlay plan, no tool draft, no synthetic data.",
     "Synthetic fixtures are for tests only and are never published or monetized.",
-    "Disclose re-creations: 3D and board scenes are labelled as data re-creations; set the altered/synthetic content flag when the publisher asks."
+    "Disclosure: label 3D and board scenes on screen as data re-creations. The publisher answers Yes to YouTube's 'AI use' setting when a scene is realistic AI-made or altered (for example a photoreal re-creation of a real match) or the music is AI-generated; clearly animated boards and stylised, non-photoreal 3D scenes do not need it. Once the sengine license gate reports summary.disclosure.required, follow it."
   ],
   "episodes_root": "/mnt/project-files/sport_episodes/{slug}",
   "youtube": {
