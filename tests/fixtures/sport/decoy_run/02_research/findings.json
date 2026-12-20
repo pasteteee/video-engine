@@ -618,7 +618,7 @@
     "f_e01",
     "f_e13"
    ],
-   "method": "end of the result event minus the start of the first event of the same team's chain",
+   "method": "end of the result event minus the start of the first event of the same team's chain (opponent actions that neither move nor win the ball do not end it)",
    "result": "14.8 s"
   }
  ],
@@ -632,7 +632,7 @@
     "f_e13",
     "f_chain_duration"
    ],
-   "reasoning": "Read from the bundle's events: every action from the first one to the result belongs to one team.",
+   "reasoning": "Read from the bundle's events: every action from the first one to the result belongs to one team, apart from opponent actions that neither moved nor won the ball.",
    "confidence": "high",
    "counterpoint": "Synthetic test data: this describes the fixture, not a real match.",
    "draft": true
