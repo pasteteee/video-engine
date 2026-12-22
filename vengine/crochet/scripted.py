@@ -43,6 +43,9 @@ SKIN = np.array([0.93, 0.72, 0.60])
 LOOK = dict(light_dir=(-0.35, 0.55, 0.75), plane=(0.95, 0.91, 0.87), bg=(0.95, 0.91, 0.87), grip=(0.20, 0.42, 0.78),
             bump=0.26, exposure=0.50)
 CAMERA = dict(eye=(-32.0, 92.0, 150.0), target=(1.0, 9.0, 0.0), fov=27.0)
+TOP = dict(eye=(-25.0, 175.0, 80.0), target=(0.0, 6.0, -4.0), fov=27.0)     # looks over the top of the ring: the
+                                                                              # first yarn over happens behind it
+TOP_STITCHES = 2                         # the first stitches show the yarn over from above, the rest stay in front
 
 
 # --------------------------------------------------------------------------------------------------- frames
@@ -96,10 +99,10 @@ def _top_loop(n=NL):
     """The loop that lies on top of the ring between a stitch and the one before it (the 'V' you work into next
     round). Stitch frame of the newer stitch: it reaches towards +x, where the older stitch is."""
     a = 0.5 * R * DPHI
-    c = np.array([a * 0.95, R + 4.9, 0.0])
+    c = np.array([a * 0.95, R + 5.6, -0.6])
     th = np.radians(np.linspace(-55.0, 250.0, n))
-    p = np.stack([c[0] + a * 0.80 * np.cos(th), np.full(n, c[1]), 2.3 * np.sin(th)], 1)
-    p[:, 1] -= p[:, 0] ** 2 / (2 * (R + 4.9))           # follow the curve of the ring
+    p = np.stack([c[0] + a * 0.80 * np.cos(th), np.full(n, c[1]), c[2] + 2.0 * np.sin(th)], 1)
+    p[:, 1] -= p[:, 0] ** 2 / (2 * (R + 5.6))           # follow the curve of the ring
     return p
 
 
@@ -107,15 +110,16 @@ FINAL = {
     "E": [-0.7, R + 3.4, -2.6],
     "Of": [-0.6, R + 1.2, -3.1],
     "O": [-0.5, R - 2.4, -3.2],
-    "Hh": [0.9, R - 4.6, -0.6],
-    "Hh2": [-0.9, R - 4.6, -0.6],
+    "Hh": [0.5, R - 4.6, -0.6],
+    "Hh2": [-0.5, R - 4.6, -0.6],
     "B2": [-1.3, R - 3.6, -3.3],
     "Ob": [-1.7, R + 2.4, -3.2],
 }
 # the front of the stitch: the loop pulled up through the ring, now an upside-down U over the front of the ring
-P_FINAL = np.array([[1.2, R - 3.4, 3.0], [1.3, R - 0.6, 3.2], [1.2, R + 2.2, 3.1], [0.7, R + 3.9, 2.4],
-                    [0.0, R + 4.4, 1.6], [-0.7, R + 3.9, 2.4], [-1.2, R + 2.2, 3.1], [-1.3, R - 0.6, 3.2],
-                    [-1.2, R - 3.4, 3.0]])
+P_FINAL = np.array([[0.9, R - 3.0, 2.8], [1.6, R + 0.0, 3.2], [2.3, R + 2.8, 3.0], [2.1, R + 4.4, 2.0],
+                    [0.0, R + 5.0, 1.0], [-2.1, R + 4.4, 2.0], [-2.3, R + 2.8, 3.0], [-1.6, R + 0.0, 3.2],
+                    [-0.9, R - 3.0, 2.8]])          # narrow at the ring's inner edge, open at the top: the 'V'
+                                                    # you see on the front of every single crochet
 
 CHAIN = ([("Tp", i) for i in range(NL)] + [("E", 0), ("Of", 0), ("O", 0), ("Hh", 0)] + [("P", i) for i in range(NL)]
          + [("Hh2", 0), ("B2", 0), ("Ob", 0)] + [("T", i) for i in range(NL)])
@@ -140,7 +144,7 @@ IN = Pose([-1.0, R - 8.4, -11.0], [0.26, 0.17, 0.95], [-0.1, 1.0, 0.2])
 CATCH1 = Pose([-1.0, R - 8.2, -11.0], [0.26, 0.17, 0.95], [-0.1, 1.0, -0.35])
 OUT = Pose([0.9, R - 5.4, 6.0], [0.30, 0.20, 0.93], [0.0, 0.6, -1.0])
 TWO = Pose([1.2, R + 6.5, 6.0], [0.75, 0.45, 0.48], [-0.2, -0.3, -1.0])
-FINGER_HIGH = np.array([-5.0, R + 32.0, -12.0])      # where the yarn crosses the yarn hand's index finger
+FINGER_HIGH = np.array([-5.0, R + 34.0, -22.0])      # where the yarn crosses the yarn hand's index finger
 WORK = np.array([0.0, R, 0.0])
 BACK = np.array([-1.2, R - 3.4, -3.6])               # the yarn coming out of the ring behind the stitch
 X_CATCH = (16.5, 11.5)                               # loops slide up the shaft while the hook reaches over the top
@@ -275,8 +279,12 @@ def stitch_keys(first=False, tempo=1.0):
 def ring_path():
     """The tail, two turns of the magic ring and the yarn that leaves the ring for the first loop on the hook.
     Ring frame (turns with the work)."""
-    pts = [np.array([R + 9.0, -R - 9.0, 1.0]), np.array([R + 6.0, -R + 1.0, 1.2])]
     a0 = -0.95
+    # the tail: a short end that lies along the outside of the ring, so it travels round with the ring as the
+    # work turns instead of swinging out
+    pts = [np.array([(R + RW + 3.4) * np.cos(a + np.pi / 2), (R + RW + 3.4) * np.sin(a + np.pi / 2), -1.2])
+           for a in (a0 - 1.05, a0 - 0.75, a0 - 0.45)]
+    pts.append(np.array([(R + RW + 1.6) * np.cos(a0 - 0.18 + np.pi / 2), (R + RW + 1.6) * np.sin(a0 - 0.18 + np.pi / 2), -0.4]))
     n = 60
     for k in range(2 * n + 1):
         a = a0 + 2 * np.pi * 2 * k / (2 * n)
@@ -320,6 +328,20 @@ class Lesson:
         self.duration = t + self.close + self.outro
         self.fin = final_points()
         self.ring = ring_path()
+
+    # --- the camera
+    def camera(self, t, blend=0.45):
+        """The front view, and for the first stitches a look over the top while the hook catches the yarn behind
+        the ring and pulls the loop through (from the yarn over to the pull-up)."""
+        w = 0.0
+        for sg in self.segs[:TOP_STITCHES]:
+            a, b = sg["times"][2], sg["times"][4]
+            w = max(w, ease(np.clip((t - a + blend) / blend, 0, 1)) * ease(np.clip((b + blend - t) / blend, 0, 1)))
+        out = {}
+        for key in ("eye", "target"):
+            out[key] = tuple(np.array(CAMERA[key]) * (1 - w) + np.array(TOP[key]) * w)
+        out["fov"] = CAMERA["fov"] * (1 - w) + TOP["fov"] * w
+        return out
 
     # --- where are we
     def closing(self, t):
@@ -413,7 +435,8 @@ class Lesson:
         if dr > 0:                            # the ring is pulled closed: everything slides towards the centre
             pts = [p - dr * _radial(p) for p in pts]
             tail = unit(pts[0] - pts[1])
-            pts[0] = pts[0] + tail * dr * 2.5; pts[1] = pts[1] + tail * dr * 1.2
+            for q, k in enumerate((2.5, 1.8, 1.1, 0.5)):          # the tail is what is pulled: it gets longer
+                pts[q] = pts[q] + tail * dr * k
         f = st["finger"]
         pts += [f] + over_finger(f)
         mix += [st["live_mix"]] * 3
@@ -519,7 +542,7 @@ def scene(lesson: Lesson, t):
 
 
 def picture(lesson, t, size=(540, 960), aa=2, camera=None):
-    c = dict(CAMERA); c.update(camera or {})
+    c = lesson.camera(t); c.update(camera or {})
     cam = render.camera(c["eye"], c["target"], fov_y=c["fov"])
     sc, st = scene(lesson, t)
     return render.render(sc, cam, size, aa=aa, look=LOOK), st
