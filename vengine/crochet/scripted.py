@@ -45,6 +45,21 @@ LOOK = dict(light_dir=(-0.35, 0.55, 0.75), plane=(0.95, 0.91, 0.87), bg=(0.95, 0
 CAMERA = dict(eye=(-32.0, 92.0, 150.0), target=(1.0, 9.0, 0.0), fov=27.0)
 TOP = dict(eye=(-25.0, 175.0, 80.0), target=(0.0, 6.0, -4.0), fov=27.0)     # looks over the top of the ring: the
                                                                               # first yarn over happens behind it
+SHOTS = {                                # view direction (from the work to the eye), distance, follow the hook
+    "wide": ((-0.20, 0.55, 1.0), 175.0, 0.25),
+    "front": ((-0.20, 0.45, 1.0), 135.0, 0.45),
+    "insert": ((-0.35, 0.40, 1.0), 115.0, 0.55),
+    "top": ((-0.15, 1.0, 0.45), 110.0, 0.35),       # over the top: the first yarn over happens behind the ring
+    "pullup": ((-0.45, 0.20, 1.0), 110.0, 0.6),
+    "loops": ((0.05, 0.35, 1.0), 95.0, 0.75),        # close on the two loops on the hook
+    "yo2": ((-0.30, 1.0, 0.40), 110.0, 0.5),
+    "side": ((-0.90, 0.35, 0.30), 115.0, 0.6),       # across the hook: the hook draws back through both loops
+    "snug": ((-0.20, 0.55, 1.0), 130.0, 0.3),
+}
+MOVE_SHOTS = ["wide", "insert", "insert", "top", "pullup", "loops", "loops", "yo2", "side", "side", "snug", "front"]
+CLOSE_STITCHES = 2                       # stitches filmed move by move; the rest from the front (and the side
+                                         # for the pull-through)
+TURN_SPLIT = 0.55                        # share of the turn spent turning; the rest the fingers move back
 TOP_STITCHES = 2                         # the first stitches show the yarn over from above, the rest stay in front
 
 
@@ -175,6 +190,14 @@ class Key:
     live: float = 1.0                           # how much of the 'stitch in work' shade the live yarn has
 
 
+def head_r(x):
+    """Radius of the hook at distance x from the tip: the round tip, the head widening to the shaft."""
+    from .rope import HOOK_TIP_R, HOOK_TIP_X, HOOK_HEAD_X
+    if x <= HOOK_TIP_X:
+        return HOOK_TIP_R
+    return HOOK_TIP_R + (HOOK_R - HOOK_TIP_R) * min(1.0, (x - HOOK_TIP_X) / (HOOK_HEAD_X - HOOK_TIP_X))
+
+
 def _radial(p):
     v = np.array([p[0], p[1], 0.0])
     n = np.linalg.norm(v)
@@ -258,19 +281,34 @@ def stitch_keys(first=False, tempo=1.0):
     keys.append(Key(0.9 * s, CATCH2, finger2, hold(CATCH2, tp=tl_c2, E=("H", tl_c2[-1] * [1, 1.15, 1.15]),
                                                    Of=over_front, O=over_back, p=p_c2, Hh=hole1, Hh2=hole2, B2=back,
                                                    Ob=("W", ob), t=at_throat), "Yarn over"))
-    # 5: pull through both loops; they slide off the hook head and close on the new loop where they are
-    tp_w = ("W", np.array([CATCH2.world(q) for q in tl_c2]))
-    p_w = ("W", np.array([CATCH2.world(q) for q in p_c2]))
-    mid = Pose(CATCH2.tip + (THROUGH.tip - CATCH2.tip) * 0.5, CATCH2.axis, CATCH2.up)
-    keys.append(Key(0.7 * s, mid, finger2 + (FINGER_HIGH - finger2) * 0.3,
-                    hold(mid, tp=tp_w, E=("W", CATCH2.world(tl_c2[-1] * [1, 1.15, 1.15])), Of=over_front,
-                         O=over_back, p=p_w, Hh=hole1, Hh2=hole2, B2=back, Ob=("W", ob), t=at_throat),
-                    "Pull through both loops"))
+    # 5: pull through both loops. The hook draws straight back along its shaft; the two loops stay where they are
+    # in the air, slide down the shaft, over the narrowing head and off the tip, and close round the new loop
+    # (holder "S": where the hook is decides how wide the loop is, nothing else)
+    def slide(loop_local, x):
+        c = CATCH2.world([x, 0.0, 0.0])
+        ang = np.arctan2(loop_local[:, 2], loop_local[:, 1])
+        return [("S", c, a) for a in ang]
+    tp_s = slide(tl_c2, X_CATCH[0]); p_s = slide(p_c2, X_CATCH[1])
+    back_off = X_CATCH[0] + 6.0
+    mid = Pose(CATCH2.tip + CATCH2.axis * (X_CATCH[1] + 1.0), CATCH2.axis, CATCH2.up)
+    through = Pose(CATCH2.tip + CATCH2.axis * back_off, CATCH2.axis, CATCH2.up)
+
+    def hold_s(pose, **kw):
+        h = hold(pose, **kw)
+        for i in range(NL):
+            h[("Tp", i)] = tp_s[i]; h[("P", i)] = p_s[i]
+        return h
+    common = dict(E=("W", CATCH2.world(tl_c2[-1] * [1, 1.15, 1.15])), Of=over_front, O=over_back, Hh=hole1,
+                  Hh2=hole2, B2=back, Ob=("W", ob), t=at_throat)
+    keys.append(Key(0.8 * s, mid, finger2, hold_s(mid, **common), "Pull through both loops"))
+    keys.append(Key(0.8 * s, through, finger2, hold_s(through, **common), "Pull through both loops"))
+    # 6: the yarn hand takes up the slack: the finger draws the yarn back and the new stitch snugs down on the ring
     tpf = ("W", np.array([fin[("Tp", i)] for i in range(NL)]))
     pf = ("W", np.array([fin[("P", i)] for i in range(NL)]))
     fin_hold = dict(tp=tpf, p=pf, E=W("E"), Of=W("Of"), O=W("O"), Hh=W("Hh"), Hh2=W("Hh2"), B2=W("B2"), Ob=W("Ob"))
-    keys.append(Key(0.8 * s, THROUGH, FINGER_HIGH, hold(THROUGH, t=at_throat, **fin_hold), "Pull through both loops"))
-    # 6: back to rest with the new loop on the hook: one single crochet made
+    tug = FINGER_HIGH + unit(FINGER_HIGH - WORK) * 9.0
+    keys.append(Key(0.7 * s, through, tug, hold(through, t=at_throat, **fin_hold), "Tighten: the yarn hand pulls"))
+    # 7: back to rest with the new loop on the hook: one single crochet made
     keys.append(Key(0.8 * s, REST, FINGER_HIGH, hold(REST, t=tp_rest, **fin_hold), "1 single crochet", 0.0))
     return keys
 
@@ -304,7 +342,7 @@ def ring_path():
 class Lesson:
     stitches: int = 6
     tempo: tuple = (0.55, 0.8, 1.1, 1.5, 1.5, 1.5)    # the first stitch slowest
-    turn: float = 0.6
+    turn: float = 1.3
     intro: float = 1.6
     close: float = 2.2          # pulling the tail closes the ring
     closed: float = 5.5         # radius the ring is pulled down to
@@ -330,18 +368,36 @@ class Lesson:
         self.ring = ring_path()
 
     # --- the camera
-    def camera(self, t, blend=0.45):
-        """The front view, and for the first stitches a look over the top while the hook catches the yarn behind
-        the ring and pulls the loop through (from the yarn over to the pull-up)."""
-        w = 0.0
-        for sg in self.segs[:TOP_STITCHES]:
-            a, b = sg["times"][2], sg["times"][4]
-            w = max(w, ease(np.clip((t - a + blend) / blend, 0, 1)) * ease(np.clip((b + blend - t) / blend, 0, 1)))
-        out = {}
-        for key in ("eye", "target"):
-            out[key] = tuple(np.array(CAMERA[key]) * (1 - w) + np.array(TOP[key]) * w)
-        out["fov"] = CAMERA["fov"] * (1 - w) + TOP["fov"] * w
-        return out
+    def shot(self, t):
+        """(view direction, distance, how much it looks at the hook's head rather than the top of the ring) for the
+        move under way at time t. Each move of the first stitches has its own close view; later stitches are
+        filmed from the front."""
+        if t < self.intro or t > self.close_at:
+            return SHOTS["wide"]
+        sg = self.seg_at(t)
+        times = sg["times"]
+        if t > times[-1]:
+            return SHOTS["wide"]
+        i = int(np.clip(np.searchsorted(times, t), 1, len(times) - 1))
+        name = MOVE_SHOTS[i]
+        if sg["k"] > CLOSE_STITCHES:
+            name = "side" if name == "side" else "front"
+        return SHOTS[name]
+
+    def camera(self, t, window=0.4, n=9):
+        """Eye and target, smoothed over a short window so every cut is a glide: the target follows the hook's head,
+        the view swings to the side that shows the move best."""
+        ts = t + np.linspace(-window, window, n)
+        w = np.exp(-0.5 * (np.linspace(-2, 2, n)) ** 2)
+        d = np.zeros(3); dist = 0.0; tg = np.zeros(3)
+        for tt, ww in zip(ts, w):
+            v, ds, follow = self.shot(float(np.clip(tt, 0, self.duration)))
+            st = self.state(float(np.clip(tt, 0, self.duration)))
+            head = st["pose"].world([8.0, 0.0, 0.0])
+            work = WORK - self.shrink(tt) * _radial(WORK)
+            d += unit(v) * ww; dist += ds * ww; tg += (head * follow + work * (1 - follow)) * ww
+        d = unit(d); dist /= w.sum(); tg /= w.sum()
+        return dict(eye=tuple(tg + d * dist), target=tuple(tg), fov=24.0)
 
     # --- where are we
     def closing(self, t):
@@ -357,7 +413,7 @@ class Lesson:
         kc = 1.0
         for sg in self.segs[:-1]:
             a, b = sg["turn"]
-            kc += ease(np.clip((t - a) / (b - a), 0, 1))
+            kc += ease(np.clip((t - a) / ((b - a) * TURN_SPLIT), 0, 1))     # the fingers turn it, then re-grip
         return kc
 
     def seg_at(self, t):
@@ -389,6 +445,12 @@ class Lesson:
                 return pose.world(h[1])
             if h[0] == "W":
                 return Rw @ h[1]
+            if h[0] == "S":                   # a loop held in the air by the work, sliding off the hook
+                c = Rw @ h[1]
+                x = (c - pose.tip) @ pose.axis
+                rr = head_r(x) + YR + 0.1 if x > -YR else 2 * YR + 0.1
+                rot = pose.rot
+                return c + rr * (np.cos(h[2]) * rot[:, 1] + np.sin(h[2]) * rot[:, 2])
             return None
 
         pts = []
@@ -527,17 +589,104 @@ def over_finger(f):
     """Where the yarn goes after the finger: along its top and away to the rest of the yarn hand."""
     d = FINGER_DIR
     n = unit(np.array([0.0, 1.0, 0.0]) - d * d[1])
-    return [f - d * 16.0 + n * 0.4, f - d * 70.0 - n * 30.0]
+    return [f - d * 16.0 + n * 1.2, f - d * 70.0 + n * 8.0]
+
+
+def _finger(tip, d, n, radii=(7.6, 6.9, 6.3, 5.6), lengths=(34.0, 14.0, 10.0), nail=True):
+    """A finger as three round cones, from its knuckle to the ball of the tip at `tip`, pointing along d; n is the
+    nail side."""
+    J = [tip]
+    for L in lengths[::-1]:
+        J.insert(0, J[0] - d * L)
+    prims = [np.concatenate([J[i], J[i + 1], [radii[i], radii[i + 1]]]) for i in range(3)]
+    pattr = [np.concatenate([SKIN, [0.0, 0, 0, 0]])] * 2 + [np.concatenate([SKIN, [1.0 if nail else 0.0], n])]
+    return prims, pattr
+
+
+GRIP = np.pi / 2 - 1.5 * DPHI          # where the left thumb and middle finger pinch the ring (right of the work)
+
+
+def holding_hand(lesson, t):
+    """The left thumb (in front) and middle finger (behind) that pinch the ring. They turn the ring between stitches:
+    they hold it and turn it, then let go and move back to their place. Nothing else turns the ring."""
+    ang, lift = GRIP, 0.0
+    for sg in lesson.segs[:-1]:
+        a, b = sg["turn"]
+        if a <= t <= b:
+            u = (t - a) / (b - a)
+            if u < TURN_SPLIT:
+                ang = GRIP - DPHI * ease(u / TURN_SPLIT)
+            else:
+                v = (u - TURN_SPLIT) / (1 - TURN_SPLIT)
+                ang = GRIP - DPHI * (1 - ease(v)); lift = 5.0 * np.sin(np.pi * v)
+    rr = R - lesson.shrink(t)
+    rad = np.array([np.cos(ang), np.sin(ang), 0.0])
+    ring_pt = rad * rr
+    prims, pattr = [], []
+    for side in (1.0, -1.0):                       # thumb in front, middle finger behind
+        ez = np.array([0.0, 0.0, side])
+        r_tip = 5.8 if side > 0 else 5.4
+        tip = ring_pt + ez * (YR + r_tip + 0.6 + lift) + rad * 0.5
+        d = unit(-rad + np.array([0.0, 0.25 if side > 0 else -0.1, 0.0]) - ez * 0.12)   # lies along the ring
+        n = unit(ez - d * (ez @ d))
+        P, A = _finger(tip, d, n, radii=(8.0, 7.2, 6.5, 5.8) if side > 0 else (7.4, 6.6, 6.0, 5.4))
+        prims += P; pattr += A
+    return prims, pattr
+
+
+def tail_pinch(lesson, t, tail_end, tail_dir):
+    """The fingers that pull the tail to close the ring: they come in, take the tail's end and draw it out."""
+    c = np.clip((t - (lesson.close_at - 0.7)) / 0.7, 0, 1)
+    if c <= 0:
+        return [], []
+    tip0 = tail_end + tail_dir * 3.0
+    come = (1 - ease(c)) * 60.0
+    prims, pattr = [], []
+    for side in (1.0, -1.0):
+        ez = np.array([0.0, 0.0, side])
+        tip = tip0 + ez * (YR + 5.0) + tail_dir * come
+        d = unit(-tail_dir * 0.9 - ez * 0.4)
+        n = unit(ez - d * (ez @ d))
+        P, A = _finger(tip, d, n, radii=(7.0, 6.4, 5.8, 5.2))
+        prims += P; pattr += A
+    return prims, pattr
+
+
+def push_out(p, prims, gap=0.05, rounds=4):
+    """No yarn inside a finger: move every yarn sample that a finger overlaps to the finger's surface. This is a
+    fit, not physics; with the fingers placed on the yarn it only flattens the contact."""
+    p = p.copy()
+    for c in list(prims) * rounds:              # a sample pushed out of one bone can land in the next one
+        a, b, ra, rb = c[:3], c[3:6], c[6], c[7]
+        ab = b - a; L2 = ab @ ab
+        u = np.clip((p - a) @ ab / L2, 0, 1)
+        q = a + u[:, None] * ab
+        v = p - q
+        dist = np.linalg.norm(v, axis=1)
+        need = ra + (rb - ra) * u + YR + gap
+        hit = dist < need
+        if hit.any():
+            dirn = v[hit] / np.maximum(dist[hit], 1e-9)[:, None]
+            p[hit] = q[hit] + dirn * need[hit][:, None]
+    return p
 
 
 def scene(lesson: Lesson, t):
     P, M, st = lesson.yarn(t)
     p, s, mix = curve(P, M)
     col = YARN[None, :] * (1 - mix[:, None]) + LIVE[None, :] * mix[:, None]
+    fp, fa = finger_prims(st["finger"])
+    hp, ha = holding_hand(lesson, t)
+    tp, ta = tail_pinch(lesson, t, P[0], unit(P[0] - P[1]))
+    prims = np.array(list(fp) + hp + tp); pattr = np.array(list(fa) + ha + ta)
+    p = push_out(p, prims)
     m = frame_vectors(p)
-    prims, pattr = finger_prims(st["finger"])
+    groups = [[0, len(fp)]]
+    k = len(fp)
+    for n in [3] * ((len(hp) + len(tp)) // 3):
+        groups.append([k, k + n]); k += n
     sc = dict(yarn=dict(p=p, r=np.full(len(p), YR), s=s, m=m, col=col), H=st["pose"].H(), prims=prims, pattr=pattr,
-              groups=np.array([[0, len(prims)]]), ksm=3.0, plane=(0.0, 0.0, 1.0, 90.0))
+              groups=np.array(groups), ksm=3.0, plane=(0.0, 0.0, 1.0, 90.0))
     return sc, st
 
 

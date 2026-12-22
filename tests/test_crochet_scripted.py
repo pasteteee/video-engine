@@ -83,3 +83,28 @@ def test_yarn_curve_is_even():
     p, s, mix = S.curve(P, M)
     seg = np.linalg.norm(np.diff(p, axis=0), axis=1)
     assert seg.max() < S.D * 1.05 and len(p) > 100
+
+
+def test_ring_turns_only_in_the_fingers():
+    """The ring turns only while the thumb holds it, and by exactly as much as the thumb moves."""
+    L = _lesson()
+    a, b = L.segs[0]["turn"]
+    ts = np.linspace(a - 0.3, a + (b - a) * S.TURN_SPLIT, 40)      # until the fingers let go
+    ang = lambda t: np.arctan2(*S.holding_hand(L, t)[0][2][3:5][::-1])     # thumb's fingertip
+    for t0, t1 in zip(ts[:-1], ts[1:]):
+        dk = (L.turned(t1) - L.turned(t0)) * S.DPHI
+        if abs(dk) > 1e-9:
+            assert abs((ang(t1) - ang(t0)) + dk) < 1e-6           # turning: the thumb goes round with the ring
+
+
+def test_no_yarn_inside_a_finger():
+    L = _lesson()
+    for t in (0.5, 4.0, 6.0, 9.0, 13.0, L.segs[0]["turn"][0] + 0.4, L.duration - 0.2):
+        sc, _ = S.scene(L, t)
+        p = sc["yarn"]["p"]
+        for c in sc["prims"]:
+            a, b, ra, rb = c[:3], c[3:6], c[6], c[7]
+            ab = b - a
+            u = np.clip((p - a) @ ab / (ab @ ab), 0, 1)
+            d = np.linalg.norm(p - (a + u[:, None] * ab), axis=1) - (ra + (rb - ra) * u)
+            assert d.min() > S.YR - 0.45, (t, d.min())       # a fingertip may dent the yarn a little
