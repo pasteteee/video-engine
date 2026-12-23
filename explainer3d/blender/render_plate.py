@@ -28,6 +28,8 @@ os.makedirs(outd, exist_ok=True)
 # object ids for masks (by material): 1 hero ball, 2 wall, 3 goal + net, 4 other props, 5 turf/ground, 0 sky
 gmat = {'plastic_yellow': 2, 'steel': 2, 'alu': 3, 'net': 3, 'cone': 4, 'ball': 4, 'turf': 5, 'ground': 5, 'dirt': 5,
         'table': 5, 'ceramic': 4, 'coffee': 4, 'paper': 4, 'cover': 4, 'pencil': 4}
+gmat.update({'cannon_01': 2, 'boulder_01': 4, 'grass': 5, 'sea': 6})
+if os.environ.get('GMAT'): gmat.update(json.loads(os.environ['GMAT']))
 HERO = os.environ.get('HERO', 'ball')   # the hero object and its children get index 1
 hero_set = {HERO} | {c.name for c in S.objects.get(HERO).children_recursive} if S.objects.get(HERO) else {HERO}
 for o in S.objects:

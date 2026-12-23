@@ -77,6 +77,9 @@ void main(){
   pencil *= 1.0 - tooth * 0.35;                              // graphite skips over the paper tooth
   col = mix(col, graphite, clamp(pencil, 0.0, 1.0) * 0.9);
   col += fresh * max(ln.r, ln.g) * 0.12;                     // a little sheen on the freshest stroke
+  // outside the plate (when the view zooms out past it): bare page
+  vec2 ins = smoothstep(vec2(-0.0015), vec2(0.0015), pu) * smoothstep(vec2(-0.0015), vec2(0.0015), 1.0 - pu);
+  col = mix(page, col, ins.x * ins.y);
   // vignette of the page
   vec2 d = sc - 0.5; col *= 1.0 - paperP * 0.12 * dot(d, d) * 2.5;
   gl_FragColor = vec4(col, 1.0);
