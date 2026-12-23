@@ -26,10 +26,13 @@ if TN > 1:
     S.render.border_min_y, S.render.border_max_y = 1 - (TI + 1) / TN, 1 - TI / TN   # tile 0 = top band
 os.makedirs(outd, exist_ok=True)
 # object ids for masks (by material): 1 hero ball, 2 wall, 3 goal + net, 4 other props, 5 turf/ground, 0 sky
-gmat = {'plastic_yellow': 2, 'steel': 2, 'alu': 3, 'net': 3, 'cone': 4, 'ball': 4, 'turf': 5, 'ground': 5, 'dirt': 5}
+gmat = {'plastic_yellow': 2, 'steel': 2, 'alu': 3, 'net': 3, 'cone': 4, 'ball': 4, 'turf': 5, 'ground': 5, 'dirt': 5,
+        'table': 5, 'ceramic': 4, 'coffee': 4, 'paper': 4, 'cover': 4, 'pencil': 4}
+HERO = os.environ.get('HERO', 'ball')   # the hero object and its children get index 1
+hero_set = {HERO} | {c.name for c in S.objects.get(HERO).children_recursive} if S.objects.get(HERO) else {HERO}
 for o in S.objects:
     m = o.material_slots[0].material.name if o.material_slots and o.material_slots[0].material else ''
-    o.pass_index = 1 if o.name == 'ball' else gmat.get(m, 5 if o.name.startswith('turf') else 0)
+    o.pass_index = 1 if o.name in hero_set else gmat.get(m, 5 if o.name.startswith('turf') else 0)
 vl = S.view_layers[0]; vl.use_pass_z = True; vl.use_pass_normal = True; vl.use_pass_object_index = True
 S.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; S.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; S.render.image_settings.color_depth = '32'
 tag = f'plate_{frame:04d}' + ('_nodof' if NODOF else '') + (f'_t{TI}of{TN}' if TN > 1 else '')
@@ -40,8 +43,8 @@ rr.save_render(os.path.join(outd, tag + '.png'), scene=S)
 cam = S.camera; cd = cam.data
 W, H = S.render.resolution_x, S.render.resolution_y
 fov_h = 2 * math.atan(cd.sensor_width / 2 / cd.lens); fov_v = 2 * math.atan(math.tan(fov_h / 2) * H / W)
-ball = S.objects['ball']
+ball = S.objects.get(HERO)
 json.dump({'frame': frame, 'W': W, 'H': H, 'matrix_world': [list(r) for r in cam.matrix_world],
            'fov_v_deg': math.degrees(fov_v), 'lens': cd.lens, 'clip': [cd.clip_start, cd.clip_end],
-           'ball': list(ball.matrix_world.translation)}, open(os.path.join(outd, f'camera_{frame:04d}.json'), 'w'), indent=1)
+           'ball': list(ball.matrix_world.translation) if ball else None, 'hero': HERO}, open(os.path.join(outd, f'camera_{frame:04d}.json'), 'w'), indent=1)
 print('plate done', exr)

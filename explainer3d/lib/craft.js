@@ -53,8 +53,8 @@ void main(){
   vec3 thin = mix(page, tinted, 0.25 + 0.3 * smoothstep(0.35, 0.7, nz));
   wc = mix(wc, mix(tinted, thin, bg), settleP);
   float wf = washP * 1.25 - rv - 0.08 * (nz - 0.5);
-  float wm = smoothstep(0.0, 0.05, wf);
-  float rim = exp(-pow(wf / 0.025 - 0.6, 2.0)) * step(washP, 0.999);
+  float wm = smoothstep(0.0, 0.05, wf) * step(0.001, washP);
+  float rim = exp(-pow(wf / 0.025 - 0.6, 2.0)) * step(washP, 0.999) * step(0.001, washP);
   vec3 col = mix(photoP, wc, wm);
   col *= 1.0 - rim * 0.22;                                   // pigment collects at the drying edge
   // --- hatching in shadows (pencil), after the wash ---
@@ -70,8 +70,8 @@ void main(){
   vec2 jit = (vec2(vnoise(p / 30.0 + boil * 7.1), vnoise(p / 30.0 + 31.0 + boil * 3.7)) - 0.5) * 2.0 / res;
   vec3 ln = texture2D(tLines, uv + jit).rgb;
   float lf = lineP * 1.2 - rv;
-  float lm = smoothstep(0.0, 0.04, lf);
-  float fresh = exp(-pow(lf / 0.03 - 0.5, 2.0)) * step(lineP, 0.999);
+  float lm = smoothstep(0.0, 0.04, lf) * step(0.001, lineP);
+  float fresh = exp(-pow(lf / 0.03 - 0.5, 2.0)) * step(lineP, 0.999) * step(0.001, lineP);
   float pencil = max(ln.r, ln.g * 0.75) * lm;
   pencil *= 0.7 + 0.45 * vnoise(p / 5.0 + boil * 11.0);      // pressure
   pencil *= 1.0 - tooth * 0.35;                              // graphite skips over the paper tooth
