@@ -126,14 +126,20 @@ export class Ink {
     g.globalAlpha = o.alpha ?? 1; if (g.globalAlpha <= 0.002) { g.restore(); return; }
     g.font = `${o.weight || 600} ${size}px Hand`;
     g.textBaseline = 'middle';
-    const w = g.measureText(text).width;
+    // "_X" writes X as a subscript (F_M, C_L)
+    const parts = []; String(text).split(/(_\w)/).forEach(sg => { if (!sg) return; if (/^_\w$/.test(sg)) parts.push([sg[1], 1]); else parts.push([sg, 0]); });
+    const sub = `${o.weight || 600} ${size * 0.62}px Hand`;
+    const wOf = ([s2, k]) => { g.font = k ? sub : `${o.weight || 600} ${size}px Hand`; return g.measureText(s2).width + (k ? size * 0.04 : 0); };
+    const w = parts.reduce((a, q) => a + wOf(q), 0);
     let x = A[0] + (o.offset ? o.offset[0] * u : 0), y = A[1] + (o.offset ? o.offset[1] * u : 0);
     if (o.align === 'center') x -= w / 2; else if (o.align === 'right') x -= w;
     if (o.bg) { const ga = g.globalAlpha; g.fillStyle = o.bg; g.globalAlpha = 0.85 * p * ga; g.fillRect(x - 10 * u, y - size * 0.55, w + 20 * u, size * 1.1); g.globalAlpha = ga; }
-    g.beginPath(); g.rect(x - 4 * u, y - size, (w + 8 * u) * p, size * 2); g.clip();
+    g.beginPath(); g.rect(x - 4 * u, y - size, (w + 8 * u + size * 0.3) * p, size * 2); g.clip();
     g.fillStyle = o.color || INK.blue;
-    g.translate(x, y); g.rotate((o.tilt ?? sn(text.length * 1.7) * 0.025));
-    g.fillText(text, 0, 0);
+    g.translate(x, y); g.rotate((o.tilt ?? sn(String(text).length * 1.7) * 0.025));
+    let cx = 0;
+    for (const q of parts) { const ww = wOf(q); g.fillText(q[0], cx + (q[1] ? size * 0.02 : 0), q[1] ? size * 0.28 : 0); cx += ww; }
+    g.font = `${o.weight || 600} ${size}px Hand`;
     if (o.underline) { g.strokeStyle = g.fillStyle; g.lineWidth = 3 * u; g.beginPath(); g.moveTo(0, size * 0.5); g.lineTo(w, size * 0.45); g.stroke(); }
     g.restore();
   }

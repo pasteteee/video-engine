@@ -21,7 +21,7 @@ export async function boot(sceneUrl, W, H, fps) {
   window.frame = async (t, quality = 0.9) => {
     ink.begin(t);
     const look = (await mod.renderAt(t, ctx)) || {};
-    stage.render(look, t);
+    if (mod.draw) await mod.draw(t, ctx, look); else stage.render(look, t);
     g2.clearRect(0, 0, W, H);
     g2.drawImage(gl, 0, 0, W, H);
     ink.flush();
