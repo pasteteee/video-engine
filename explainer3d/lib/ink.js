@@ -82,7 +82,7 @@ export class Ink {
     g.lineCap = 'round'; g.lineJoin = 'round';
     g.strokeStyle = o.color || INK.blue; g.globalAlpha = (o.alpha ?? 1) * 0.92;
     g.lineWidth = (o.width || 4) * u;
-    if (o.dash) g.setLineDash(o.dash.map(d => d * u));
+    if (o.dash) { g.setLineDash(o.dash.map(d => d * u)); g.lineDashOffset = (o.dashOffset || 0) * u; }
     if (o.glow) { g.shadowColor = o.glow; g.shadowBlur = 10 * u; }
     g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);

@@ -1,8 +1,11 @@
 # Sound design for the free-kick test shot: park ambience, the kick, slow motion, then frozen time.
 #   python3 sound_freekick.py out.wav
 import sys, numpy as np, wave
-SR, D, TK = 48000, 8.0, 1.6
-T1, T2 = TK + 1.0, TK + 1.5          # slow motion ends, freeze complete
+import os
+SR = 48000
+D, TK = float(os.environ.get('D', 8.0)), float(os.environ.get('TK', 1.6))
+T1 = float(os.environ.get('T1', TK + 1.0)); T2 = float(os.environ.get('T2', TK + 1.5))   # slow motion ends, freeze complete
+HARD = os.environ.get('HARD') == '1'   # dead stop: flight sounds are cut at the freeze
 N = int(SR * D); t = np.arange(N) / SR
 rng = np.random.default_rng(7)
 def lp(x, fc):
@@ -61,8 +64,11 @@ for b in np.arange(0.9, D - T2 - 0.4, 1.05):
         i = int((b + off) * SR); m = int(0.18 * SR); u = np.arange(m) / SR
         heart[i:i + m] += np.sin(2 * np.pi * 48 * u) * np.exp(-u * 22) * 0.35 * g
 mono = np.zeros(N)
-place(mono, 0, sw); place(mono, TK, kick); place(mono, TK + 0.02, whomp); place(mono, TK + 0.05, whoosh)
-place(mono, T2 - 0.6, rev); place(mono, T2, glass + drone + shimmer + heart)
+fl = np.zeros(N); place(fl, TK, kick); place(fl, TK + 0.02, whomp); place(fl, TK + 0.05, whoosh)
+if HARD: fl *= np.clip((T2 + 0.03 - t) / 0.03, 0, 1)
+mono += fl
+place(mono, 0, sw)
+place(mono, T2 - 0.6, rev * (0.4 if HARD else 1.0)); place(mono, T2, glass + drone + shimmer + heart)
 # stereo: ambience decorrelated, the rest centred with a slight whoosh pan
 amb2 = np.roll(amb, 1200)
 L = mono + amb; Rr = mono + amb2

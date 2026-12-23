@@ -6,7 +6,8 @@ from mathutils import Vector, Euler, Matrix
 
 ASSETS = os.environ.get('ASSETS', os.path.expanduser('~/work/assets'))
 OUT = os.environ.get('OUT', os.path.dirname(os.path.abspath(__file__)))
-FPS, DUR = 30, 8.0
+SHOT = os.environ.get('SHOT', 'orbit')   # 'orbit' (first test) or 'hardstop' (fast flight, dead stop mid-air)
+FPS, DUR = 30, (2.7 if SHOT == 'hardstop' else 8.0)
 NF = int(FPS * DUR)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -322,7 +323,13 @@ for i in range(70):
 # ---------------- animation, keyed per frame ----------------
 cam_data = bpy.data.cameras.new('cam'); cam = bpy.data.objects.new('cam', cam_data); S.collection.objects.link(cam); S.camera = cam
 cam_data.sensor_width = 36; cam_data.dof.use_dof = True
-from shot_freekick import camera_at, TK
+if SHOT == 'hardstop':
+    import shot_hardstop as SH
+    warp = SH.warp
+    track = SH.camera_track(NF, FPS, lambda tt: FL.at(SH.warp(tt)))
+    camera_at = lambda tt, P: track[min(NF - 1, int(round(tt * FPS)))]
+else:
+    from shot_freekick import camera_at, TK
 for f in range(1, NF + 1):
     t = (f - 1) / FPS
     s = warp(t)
@@ -348,5 +355,6 @@ for o in list(bpy.data.objects):
             for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
 S.frame_set(1)
 bpy.ops.file.pack_all() if '--pack' in sys.argv else None
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, 'freekick.blend'))
-print('saved', os.path.join(OUT, 'freekick.blend'), NF, 'frames')
+BL = os.path.join(OUT, 'freekick.blend' if SHOT == 'orbit' else f'freekick_{SHOT}.blend')
+bpy.ops.wm.save_as_mainfile(filepath=BL)
+print('saved', BL, NF, 'frames')
