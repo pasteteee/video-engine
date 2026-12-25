@@ -35,7 +35,11 @@
       "YELLOW": "#ffd23f",
       "RED": "#c8323a",
       "GROUND_TOP": "#f9f3e8",
-      "GROUND_BOTTOM": "#eee4d4"
+      "GROUND_BOTTOM": "#eee4d4",
+      "LESSON_RING": "#8fb0c9",
+      "LESSON_YARN": "#e0523f",
+      "LESSON_PAPER": "#f6eee0",
+      "LESSON_PAPER_EDGE": "#e3d3bd"
     },
     "fonts": {
       "dir": "channels/amigurumi/brand/fonts",
