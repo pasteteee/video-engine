@@ -22,8 +22,13 @@ def _film(run, channel):
     os.environ.setdefault('NUMBA_NUM_THREADS', '1')      # one thread per worker process
     from ..episode import load_channel
     from .film import Film, Style
+    from .lesson import STEPS
     from .moves import load_run
-    return Film(load_run(run), style=Style(load_channel(channel) if channel else None))
+    records, steps = load_run(run), STEPS
+    if records[0].move[0].isdigit():                     # stitches of a toy (`python -m vengine toy lesson`)
+        from ..toy.lesson import steps as told
+        steps = told(records)
+    return Film(records, steps, Style(load_channel(channel) if channel else None))
 
 
 def _render(args):

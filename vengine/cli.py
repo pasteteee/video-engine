@@ -10,6 +10,7 @@
   channels                              list channel profiles
   yarn      grow|still ...              crochet-growth frames of a toy (vengine/yarn; `vengine yarn -h`)
   stitches  solve|sheet|check|film ...  one stitch step by step: the hook moves the yarn (`vengine stitches -h`)
+  toy       shape|solve|check|film ...  a whole toy, every stitch made by the hook (`vengine toy -h`)
   catalog   search|info|view CHANNEL ..   the channel's models (amigurumi.ai): find, facts, 3D viewer
   catalog   pull EPISODE_DIR TOY_ID      spec, GLB, photo and a draft storyboard into the episode
   build     STEP EPISODE_DIR [...]       build shorts (amigurumi): knit | still | events | video | audio | finish | all
@@ -47,6 +48,9 @@ def main(argv: list[str] | None = None) -> int:
     if args[:1] == ["stitches"]:                 # likewise: numba and scipy
         from .stitches.cli import main as stitches_main
         return stitches_main(args[1:])
+    if args[:1] == ["toy"]:
+        from .toy.cli import main as toy_main
+        return toy_main(args[1:])
     ap = argparse.ArgumentParser(prog="vengine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
 

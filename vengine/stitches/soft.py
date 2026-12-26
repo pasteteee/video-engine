@@ -163,7 +163,7 @@ def _root(records):
         close = np.nonzero(d.min(1) < 2 * R + 0.4)[0]
         if len(close):
             first = close[0]
-    return first - 2
+    return max(first - 2, 0)
 
 
 def _to_hand(x, S):

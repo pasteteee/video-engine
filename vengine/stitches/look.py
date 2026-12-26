@@ -383,12 +383,13 @@ def _across(x, y, z, tx, ty, tz):
 
 
 @njit(cache=True, fastmath=True)
-def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light_hook, Q, cam, L):
-    """Colour of every pixel that shows yarn or hook, in linear light."""
+def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light_hook, Q, cam, L, every=2, box=raster.EVERYWHERE):
+    """Colour of every pixel (in the box) that shows yarn or hook, in linear light.  The light map has a row for every second
+    point of P, or for every one."""
     Hh, W = depth.shape
     k = Hh / 2 / cam[12]
-    for y in range(Hh):
-        for x in range(W):
+    for y in range(box[2], min(Hh, box[3])):
+        for x in range(box[0], min(W, box[1])):
             i = idx[y, x]
             if i == raster.NOTHING:
                 continue
@@ -431,7 +432,7 @@ def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light
             ib = int(b); fb = b - ib
             ib %= ROUND
             jb = (ib + 1) % ROUND
-            a = (j + f) * 0.5
+            a = (j + f) / every
             ia = min(light_yarn.shape[0] - 2, int(a)); fa = a - ia
             w00 = (1 - fa) * (1 - fb); w01 = (1 - fa) * fb; w10 = fa * (1 - fb); w11 = fa * fb
             key = (light_yarn[ia, ib, 0] * w00 + light_yarn[ia, jb, 0] * w01
