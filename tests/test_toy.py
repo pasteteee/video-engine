@@ -90,6 +90,19 @@ def test_check_reports_what_is_too_close():
     assert [p.split(':')[0] for p in check.problems(rows)] == ['picture 6', 'picture 7']
 
 
+def test_the_strand_to_the_hand_lies_over_the_work():
+    """Where it would go through yarn it is lifted, straight up, and its ends stay where they are."""
+    x = np.c_[np.arange(80.0), np.zeros((80, 2))]
+    across = np.linspace(-15, 15, 61)
+    fabric = np.vstack([np.c_[np.full(61, 24 + 2.3 * k), np.full(61, 0.8), across] for k in range(4)])
+    hook = np.r_[-1, 0, 0, 0, 1, 0, 0, 0, -1, -60, 0, 0.0]
+    y = scenes.drape(x, 6, fabric, np.array((0, 1.0, 0)), hook)
+    assert np.linalg.norm(x[:, None] - fabric, axis=2).min() < 0.9
+    assert np.linalg.norm(y[:, None] - fabric, axis=2).min() > 2.2
+    assert np.allclose(y[[0, -1]], x[[0, -1]]) and np.allclose(y[:, [0, 2]], x[:, [0, 2]])
+    assert np.abs(np.diff(y[:, 1], 2)).max() < 0.5                                  # no sharp bend
+
+
 def test_every_stitch_is_heard_and_the_drop_is_on_a_bar(tiny, tmp_path):
     row = [(None, 'begin', j, 'Magic ring', '') for j in range(60)]
     row += [(None, f's{s:03d}.pkl', j, f'Round {2 + s // 10}', '') for s in range(20) for j in range(50 if s < 2 else 6)]

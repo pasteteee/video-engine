@@ -135,7 +135,7 @@ def lag(part, places, begin=None):
 def drape(x, a, fabric, up, Q, c=2.35):
     """The strand to the hand (nodes from a on) lies over the rim of the work: where it would go through yarn it is lifted along
     `up`, like a string that is held at both ends."""
-    g = np.nonzero(gaps(x[a:], Q) < 4.5)[0]
+    g = np.nonzero(gaps(x[a:], Q) < 3.0)[0]
     a = min(a + (int(g.max()) + 2 if len(g) else 0), len(x) - 30)
     p = x[a:]
     line = (p[-1] - p[0]) - ((p[-1] - p[0]) @ up) * up
@@ -159,7 +159,7 @@ def drape(x, a, fabric, up, Q, c=2.35):
         lift = lift + (more[i, None] * tent).max(0)
         if turn < 2:
             z = np.exp(-0.5 * (np.arange(-9, 10) / 3.0) ** 2)
-            lift = np.convolve(np.pad(lift, 9, 'edge'), z / z.sum(), 'valid') * np.minimum(1, way / 3.0)
+            lift = np.convolve(np.pad(lift, 9, 'edge'), z / z.sum(), 'valid') * np.minimum(1, np.minimum(way, L - way) / 3.0)
     x = x.copy()
     x[a:] += lift[:, None] * up
     return x

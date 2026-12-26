@@ -38,11 +38,12 @@ def linear_hex(s):
 
 # ---------------------------------------------------------------- how thick the yarn can be
 @njit(cache=True)
-def _room(P, Q, r, skip):
-    """Radius the yarn has room for at every point: never into the hook, never past the middle to another strand."""
+def _room(P, Q, r, skip, first=0):
+    """Radius the yarn has room for at every point from `first` on: never into the hook, never past the middle to another
+    strand."""
     n = len(P)
     out = np.full(n, r)
-    for i in range(n):
+    for i in range(first, n):
         qx = P[i, 0] - Q[9]; qy = P[i, 1] - Q[10]; qz = P[i, 2] - Q[11]
         X = Q[0] * qx + Q[1] * qy + Q[2] * qz
         if -4.0 < X < LENGTH + 10:
