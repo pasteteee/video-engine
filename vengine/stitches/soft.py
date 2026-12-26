@@ -91,7 +91,7 @@ def _held(d, X, Q, first, room):
     for turn in range(6):
         P = X.copy()
         P[first:] += d * f[:, None]
-        short = (_room(P, Q, R, SKIP) < need)[first:]
+        short = (_room(P, Q, R, SKIP, first) < need)[first:]
         if not short.any():
             break
         f[short] = f[short] * 0.5 if turn < 4 else 0.0
@@ -163,7 +163,7 @@ def _root(records):
         close = np.nonzero(d.min(1) < 2 * R + 0.4)[0]
         if len(close):
             first = close[0]
-    return first - 2
+    return max(first - 2, 0)
 
 
 def _to_hand(x, S):
@@ -194,8 +194,9 @@ def follow(film, fps):
                 if not tail.go(Z[::-1], blend(Q0, Q, s / STEPS), dt):
                     raise ValueError(f'the tail of the ring is in the way of the hook in picture {n}')
         k, live = min(len(X), len(X0)), i0 - root
+        first = tail.n + live
         P = np.vstack([tail.x[::-1], X])
-        room = _room(P, Q, R + 0.8, SKIP)[tail.n:]
+        room = _room(P, Q, R + 0.8, SKIP, first)[tail.n:]        # finished yarn stays where it is and needs no room
         free = np.maximum(room - R, 0)
         if not still or np.abs(V).max() > 0.05:
             last = len(X) - 1 - np.argmax(free[::-1] < 0.05)        # the last node that touches something
@@ -204,7 +205,6 @@ def follow(film, fps):
             grow = np.vstack([X0[:k], X[k:]])                        # yarn that came in at the far end begins at its place
             Y, V = np.vstack([Y[:k], X[k:]]), np.vstack([V[:k], np.zeros((len(X) - k, 3))])
             _lag(grow[live:], X[live:], Y[live:], V[live:], speed[live:], hold[live:], dt, STEPS)
-        first = tail.n + live
         P[first:] += _held((Y - X)[live:], P, Q, first, np.r_[np.full(first, 0.0), room[live:]])
         M = np.empty_like(P)
         a = tail.n + len(x) - root

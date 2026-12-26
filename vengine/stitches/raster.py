@@ -15,6 +15,7 @@ from .hook import LENGTH, sd_world
 
 NOTHING, HOOK = -1, -2                      # values of the index map besides the number of a capsule
 FAR = 1e9
+EVERYWHERE = (0, 1 << 30, 0, 1 << 30)         # the box that holds every pixel
 
 
 def camera(eye, target, up=(0, 1, 0), fov=30.0):
@@ -65,6 +66,47 @@ def _box(a, b, r, cam, W, H):
     return max(0, int(x0)), min(W - 1, int(x1) + 1), max(0, int(y0)), min(H - 1, int(y1) + 1)
 
 
+@njit(cache=True, fastmath=True)
+def _capsule(i, a, b, r, cam, W, H, x0, x1, y0, y1, depth, idx, par):
+    """Capsule number i, drawn into the pixels x0..x1, y0..y1 of the maps."""
+    bx = b[0] - a[0]; by = b[1] - a[1]; bz = b[2] - a[2]
+    ox = cam[0] - a[0]; oy = cam[1] - a[1]; oz = cam[2] - a[2]
+    bb = bx * bx + by * by + bz * bz
+    bo = bx * ox + by * oy + bz * oz
+    oo = ox * ox + oy * oy + oz * oz
+    cc = bb * oo - bo * bo - r * r * bb
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            dx, dy, dz = ray(cam, W, H, x, y)
+            bd = bx * dx + by * dy + bz * dz
+            od = ox * dx + oy * dy + oz * dz
+            k = bb - bd * bd
+            q = bb * od - bo * bd
+            h = q * q - k * cc
+            if h < 0.0 or k < 1e-12:
+                continue
+            t = (-q - math.sqrt(h)) / k
+            s = bo + t * bd
+            if s < 0.0:                                  # the round end at a
+                h = od * od - (oo - r * r)
+                if h < 0.0:
+                    continue
+                t = -od - math.sqrt(h)
+                s = 0.0
+            elif s > bb:                                 # the round end at b
+                px = ox - bx; py = oy - by; pz = oz - bz
+                q = px * dx + py * dy + pz * dz
+                h = q * q - (px * px + py * py + pz * pz - r * r)
+                if h < 0.0:
+                    continue
+                t = -q - math.sqrt(h)
+                s = bb
+            if 0.1 < t < depth[y, x]:
+                depth[y, x] = t
+                idx[y, x] = i
+                par[y, x] = s / bb
+
+
 @njit(cache=True, fastmath=True, parallel=True)
 def capsules(A, B, R, cam, W, H, bands=48):
     """Capsules A-B with the radii R -> (distance along the ray, capsule number, place along the capsule 0..1)."""
@@ -80,58 +122,30 @@ def capsules(A, B, R, cam, W, H, bands=48):
         r1 = H * (band + 1) // bands
         for i in range(n):
             y0 = max(r0, box[i, 2]); y1 = min(r1 - 1, box[i, 3])
-            if y0 > y1 or box[i, 0] > box[i, 1]:
-                continue
-            bx = B[i, 0] - A[i, 0]; by = B[i, 1] - A[i, 1]; bz = B[i, 2] - A[i, 2]
-            ox = cam[0] - A[i, 0]; oy = cam[1] - A[i, 1]; oz = cam[2] - A[i, 2]
-            bb = bx * bx + by * by + bz * bz
-            bo = bx * ox + by * oy + bz * oz
-            oo = ox * ox + oy * oy + oz * oz
-            r = R[i]
-            cc = bb * oo - bo * bo - r * r * bb
-            for y in range(y0, y1 + 1):
-                for x in range(box[i, 0], box[i, 1] + 1):
-                    dx, dy, dz = ray(cam, W, H, x, y)
-                    bd = bx * dx + by * dy + bz * dz
-                    od = ox * dx + oy * dy + oz * dz
-                    a = bb - bd * bd
-                    q = bb * od - bo * bd
-                    h = q * q - a * cc
-                    if h < 0.0 or a < 1e-12:
-                        continue
-                    t = (-q - math.sqrt(h)) / a
-                    s = bo + t * bd
-                    if s < 0.0:                          # the round end at A
-                        h = od * od - (oo - r * r)
-                        if h < 0.0:
-                            continue
-                        t = -od - math.sqrt(h)
-                        s = 0.0
-                    elif s > bb:                         # the round end at B
-                        px = ox - bx; py = oy - by; pz = oz - bz
-                        q = px * dx + py * dy + pz * dz
-                        h = q * q - (px * px + py * py + pz * pz - r * r)
-                        if h < 0.0:
-                            continue
-                        t = -q - math.sqrt(h)
-                        s = bb
-                    if 0.1 < t < depth[y, x]:
-                        depth[y, x] = t
-                        idx[y, x] = i
-                        par[y, x] = s / bb
+            if y0 <= y1 and box[i, 0] <= box[i, 1]:
+                _capsule(i, A[i], B[i], R[i], cam, W, H, box[i, 0], box[i, 1], y0, y1, depth, idx, par)
     return depth, idx, par
 
 
+@njit(cache=True, fastmath=True)
+def more_capsules(ids, A, B, R, cam, W, H, depth, idx, par):
+    """The capsules with the numbers ids, drawn into maps that are there already; a radius of 0 is no capsule."""
+    for i in ids:
+        if R[i] > 0:
+            x0, x1, y0, y1 = _box(A[i], B[i], R[i], cam, W, H)
+            _capsule(i, A[i], B[i], R[i], cam, W, H, x0, x1, y0, y1, depth, idx, par)
+
+
 @njit(cache=True, fastmath=True, parallel=True)
-def hook(Q, cam, W, H, depth, idx):
-    """The hook, drawn into the maps of the yarn."""
+def hook(Q, cam, W, H, depth, idx, box=EVERYWHERE):
+    """The hook, drawn into the maps of the yarn (box: only into these pixels, from x to x, from y to y)."""
     ox = cam[0] - Q[9]; oy = cam[1] - Q[10]; oz = cam[2] - Q[11]
     bx = Q[0] * LENGTH; by = Q[1] * LENGTH; bz = Q[2] * LENGTH
     bb = bx * bx + by * by + bz * bz
     bo = bx * ox + by * oy + bz * oz
     c = bb * (ox * ox + oy * oy + oz * oz) - bo * bo - 25.0 * bb          # a cylinder of radius 5 holds hook and grip
-    for y in prange(H):
-        for x in range(W):
+    for y in prange(box[2], min(H, box[3])):
+        for x in range(box[0], min(W, box[1])):
             dx, dy, dz = ray(cam, W, H, x, y)
             bd = bx * dx + by * dy + bz * dz
             a = bb - bd * bd

@@ -38,11 +38,12 @@ def linear_hex(s):
 
 # ---------------------------------------------------------------- how thick the yarn can be
 @njit(cache=True)
-def _room(P, Q, r, skip):
-    """Radius the yarn has room for at every point: never into the hook, never past the middle to another strand."""
+def _room(P, Q, r, skip, first=0):
+    """Radius the yarn has room for at every point from `first` on: never into the hook, never past the middle to another
+    strand."""
     n = len(P)
     out = np.full(n, r)
-    for i in range(n):
+    for i in range(first, n):
         qx = P[i, 0] - Q[9]; qy = P[i, 1] - Q[10]; qz = P[i, 2] - Q[11]
         X = Q[0] * qx + Q[1] * qy + Q[2] * qz
         if -4.0 < X < LENGTH + 10:
@@ -383,12 +384,13 @@ def _across(x, y, z, tx, ty, tz):
 
 
 @njit(cache=True, fastmath=True)
-def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light_hook, Q, cam, L):
-    """Colour of every pixel that shows yarn or hook, in linear light."""
+def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light_hook, Q, cam, L, every=2, box=raster.EVERYWHERE):
+    """Colour of every pixel (in the box) that shows yarn or hook, in linear light.  The light map has a row for every second
+    point of P, or for every one."""
     Hh, W = depth.shape
     k = Hh / 2 / cam[12]
-    for y in range(Hh):
-        for x in range(W):
+    for y in range(box[2], min(Hh, box[3])):
+        for x in range(box[0], min(W, box[1])):
             i = idx[y, x]
             if i == raster.NOTHING:
                 continue
@@ -431,7 +433,7 @@ def shade(img, depth, idx, par, links, C, CT, P, M, N, s, col, light_yarn, light
             ib = int(b); fb = b - ib
             ib %= ROUND
             jb = (ib + 1) % ROUND
-            a = (j + f) * 0.5
+            a = (j + f) / every
             ia = min(light_yarn.shape[0] - 2, int(a)); fa = a - ia
             w00 = (1 - fa) * (1 - fb); w01 = (1 - fa) * fb; w10 = fa * (1 - fb); w11 = fa * fb
             key = (light_yarn[ia, ib, 0] * w00 + light_yarn[ia, jb, 0] * w01

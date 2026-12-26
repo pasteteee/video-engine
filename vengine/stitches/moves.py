@@ -43,17 +43,29 @@ class Record(NamedTuple):
     W: np.ndarray                           # work frame -> screen frame, 3 x 4
 
 
-def save_run(path, records):
-    """All records in one .npz (nodes as float32: a tenth of a micrometre is enough)."""
-    np.savez_compressed(path, move=np.array([r.move for r in records]), n=np.array([len(r.x) for r in records]),
-                        x=np.vstack([r.x for r in records]).astype(np.float32), Q=np.stack([r.Q for r in records]),
+def save_run(path, records, packed=False):
+    """All records in one .npz (nodes as float32: a tenth of a micrometre is enough).  packed: sorted by nodes and not by steps,
+    so that yarn that stands still takes next to no room."""
+    n = np.array([len(r.x) for r in records])
+    if packed:
+        track = np.full((n.max(), 3, len(n)), np.nan, np.float32)
+        for k, r in enumerate(records):
+            track[:n[k], :, k] = r.x
+        nodes = dict(track=track)
+    else:
+        nodes = dict(x=np.vstack([r.x for r in records]).astype(np.float32))
+    np.savez_compressed(path, move=np.array([r.move for r in records]), n=n, **nodes, Q=np.stack([r.Q for r in records]),
                         S=np.stack([r.S for r in records]), W=np.stack([r.W for r in records]),
                         i0=np.array([r.i0 for r in records]), path=np.array([r.path for r in records]))
 
 
 def load_run(path) -> list[Record]:
     with np.load(path, allow_pickle=False) as d:
-        x = np.split(d['x'], np.cumsum(d['n'])[:-1])
+        if 'track' in d:
+            track = d['track']
+            x = [np.ascontiguousarray(track[:m, :, k]) for k, m in enumerate(d['n'])]
+        else:
+            x = np.split(d['x'], np.cumsum(d['n'])[:-1])
         return [Record(str(m), *rest)
                 for m, *rest in zip(d['move'], x, d['Q'], d['S'], d['i0'].tolist(), d['path'].tolist(), d['W'])]
 

@@ -158,8 +158,9 @@ def test_yarn_is_drawn_no_thicker_than_there_is_room(hand):
     assert 0.4 < a.min() <= a.max() <= 1.0 + 1e-9
 
 
-def test_run_is_saved_and_read_back(hand, tmp_path):
-    moves.save_run(tmp_path / 'run.npz', hand.records[::50])
+@pytest.mark.parametrize('packed', (False, True))
+def test_run_is_saved_and_read_back(hand, tmp_path, packed):
+    moves.save_run(tmp_path / 'run.npz', hand.records[::50], packed)
     back = moves.load_run(tmp_path / 'run.npz')
     assert len(back) == len(hand.records[::50])
     for a, b in zip(hand.records[::50], back):

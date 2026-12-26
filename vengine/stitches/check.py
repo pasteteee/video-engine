@@ -57,6 +57,7 @@ def _gaps(P, C, r, links, Q, skip):
     plies = len(C) // n
     hook = 9.0
     yarn = 9.0
+    far = (2 * look.R + 0.7) ** 2
     for k in range(plies):
         for i in range(n):
             a = C[k * n + i] - Q[9:12]
@@ -65,8 +66,7 @@ def _gaps(P, C, r, links, Q, skip):
                 hook = min(hook, sd_local(X, Q[3:6] @ a, Q[6:9] @ a) - r[k * links + min(i, links - 1)])
     for i in range(links):
         for j in range(i + skip, links):
-            d = P[i] - P[j]
-            if d @ d > (2 * look.R + 0.7) ** 2:
+            if (P[i, 0] - P[j, 0]) ** 2 + (P[i, 1] - P[j, 1]) ** 2 + (P[i, 2] - P[j, 2]) ** 2 > far:
                 continue
             for a in range(plies):
                 for b in range(plies):
@@ -98,7 +98,7 @@ def measure(film, numbers=None):
             resting += 1
             worst['resting'] = (resting, n)
         x0, _, Q0, _ = film.drawn(n - 1)
-        d = _sideways(x0, x)
+        d = sideways(x0, x)
         note('step', d, n)
         if travel(Q0, Q) > 0.3:
             note('ahead', d / travel(Q0, Q), n)
@@ -107,7 +107,7 @@ def measure(film, numbers=None):
     return worst
 
 
-def _sideways(x0, x):
+def sideways(x0, x):
     """Longest way across the strand that any yarn near the work goes between two pictures."""
     k = min(len(x), len(x0))
     x, x0 = np.asarray(x[:k], float), np.asarray(x0[:k], float)
